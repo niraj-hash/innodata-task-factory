@@ -1,0 +1,1 @@
+[oracle] solution.patch applied

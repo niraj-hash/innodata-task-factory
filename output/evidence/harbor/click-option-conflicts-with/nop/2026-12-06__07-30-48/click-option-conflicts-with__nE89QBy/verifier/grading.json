@@ -1,0 +1,58 @@
+{
+ "reward": 0.0,
+ "reason": "0/20 feature tests passing",
+ "fail_to_pass": {
+  "total": 20,
+  "passed": 0,
+  "not_passing": [
+   "tests/test_option_conflicts_with.py::test_auto_envvar_prefix_counts_as_explicit",
+   "tests/test_option_conflicts_with.py::test_both_on_command_line_is_usage_error",
+   "tests/test_option_conflicts_with.py::test_both_raise_usage_error_outside_standalone",
+   "tests/test_option_conflicts_with.py::test_conflict_with_argument",
+   "tests/test_option_conflicts_with.py::test_conflicts_with_stored_as_tuple[None-expect0]",
+   "tests/test_option_conflicts_with.py::test_conflicts_with_stored_as_tuple[quiet-expect1]",
+   "tests/test_option_conflicts_with.py::test_conflicts_with_stored_as_tuple[value2-expect2]",
+   "tests/test_option_conflicts_with.py::test_declaring_option_from_default_does_not_conflict",
+   "tests/test_option_conflicts_with.py::test_default_does_not_conflict",
+   "tests/test_option_conflicts_with.py::test_default_map_does_not_conflict",
+   "tests/test_option_conflicts_with.py::test_either_alone_succeeds[args0-json=True quiet=False]",
+   "tests/test_option_conflicts_with.py::test_either_alone_succeeds[args1-json=False quiet=True]",
+   "tests/test_option_conflicts_with.py::test_either_alone_succeeds[args2-json=False quiet=False]",
+   "tests/test_option_conflicts_with.py::test_envvar_counts_as_explicit",
+   "tests/test_option_conflicts_with.py::test_multiple_names",
+   "tests/test_option_conflicts_with.py::test_prompt_counts_as_explicit",
+   "tests/test_option_conflicts_with.py::test_resilient_parsing_skips_check",
+   "tests/test_option_conflicts_with.py::test_reversed_order_still_errors",
+   "tests/test_option_conflicts_with.py::test_to_info_dict_includes_conflicts_with",
+   "tests/test_option_conflicts_with.py::test_unknown_name_raises_value_error"
+  ]
+ },
+ "pass_to_pass": {
+  "total": 2434,
+  "not_passing": [],
+  "not_passing_count": 0
+ },
+ "collect_errors": [],
+ "outcomes": {
+  "tests/test_option_conflicts_with.py::test_auto_envvar_prefix_counts_as_explicit": "failed",
+  "tests/test_option_conflicts_with.py::test_both_on_command_line_is_usage_error": "failed",
+  "tests/test_option_conflicts_with.py::test_both_raise_usage_error_outside_standalone": "failed",
+  "tests/test_option_conflicts_with.py::test_conflict_with_argument": "failed",
+  "tests/test_option_conflicts_with.py::test_conflicts_with_stored_as_tuple[None-expect0]": "failed",
+  "tests/test_option_conflicts_with.py::test_conflicts_with_stored_as_tuple[quiet-expect1]": "failed",
+  "tests/test_option_conflicts_with.py::test_conflicts_with_stored_as_tuple[value2-expect2]": "failed",
+  "tests/test_option_conflicts_with.py::test_declaring_option_from_default_does_not_conflict": "failed",
+  "tests/test_option_conflicts_with.py::test_default_does_not_conflict": "failed",
+  "tests/test_option_conflicts_with.py::test_default_map_does_not_conflict": "failed",
+  "tests/test_option_conflicts_with.py::test_either_alone_succeeds[args0-json=True quiet=False]": "failed",
+  "tests/test_option_conflicts_with.py::test_either_alone_succeeds[args1-json=False quiet=True]": "failed",
+  "tests/test_option_conflicts_with.py::test_either_alone_succeeds[args2-json=False quiet=False]": "failed",
+  "tests/test_option_conflicts_with.py::test_envvar_counts_as_explicit": "failed",
+  "tests/test_option_conflicts_with.py::test_multiple_names": "failed",
+  "tests/test_option_conflicts_with.py::test_prompt_counts_as_explicit": "failed",
+  "tests/test_option_conflicts_with.py::test_resilient_parsing_skips_check": "failed",
+  "tests/test_option_conflicts_with.py::test_reversed_order_still_errors": "failed",
+  "tests/test_option_conflicts_with.py::test_to_info_dict_includes_conflicts_with": "failed",
+  "tests/test_option_conflicts_with.py::test_unknown_name_raises_value_error": "failed"
+ }
+}

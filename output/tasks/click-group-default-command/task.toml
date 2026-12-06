@@ -1,0 +1,39 @@
+schema_version = "1.1"
+
+[task]
+name = "task-factory/click-group-default-command"
+version = "1.0.0"
+description = "Add Group(default_command=...) to run a subcommand when none is given"
+keywords = ["click", "python", "feature", "command_structure"]
+
+[metadata]
+repository = "pallets/click"
+repository_url = "https://github.com/pallets/click"
+base_ref = "8.5.1"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+base_commit_hash = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+license = "BSD-3-Clause"
+language = "python"
+test_runner = "pytest"
+task_type = "feature"
+category = "command_structure"
+variation_axis = "command_structure"
+fail_to_pass_count = 18
+pass_to_pass_count = 2434
+environment_base_image = "python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016"
+generator = "innodata-task-factory 0.1.0"
+model = "claude-opus-5-5"
+difficulty = "medium"
+interactions = ["invoke_without_command", "no_args_is_help", "result_callback", "help rendering of commands section and usage", "ctx.invoked_subcommand", "CommandCollection get_command lookup"]
+
+[verifier]
+timeout_sec = 900.0
+
+[agent]
+timeout_sec = 3600.0
+
+[environment]
+build_timeout_sec = 1200.0
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240

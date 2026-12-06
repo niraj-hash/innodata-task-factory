@@ -1,0 +1,239 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+...............................................................FFFFFFFFF [ 23%]
+FFFFFFF................................................................. [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+....................................................ssssssssssssssssssss [ 64%]
+s..................ss................................................... [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+.......................s................................................ [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 98%]
+...........................                                              [100%]
+=================================== FAILURES ===================================
+__________________ test_context_show_envvar_defaults_to_none ___________________
+
+    def test_context_show_envvar_defaults_to_none():
+        ctx = click.Context(click.Command("cli"))
+>       assert ctx.show_envvar is None
+               ^^^^^^^^^^^^^^^
+E       AttributeError: 'Context' object has no attribute 'show_envvar'
+
+tests/test_context_show_envvar_setting.py:15: AttributeError
+________________ test_context_show_envvar_inherited_from_parent ________________
+
+    def test_context_show_envvar_inherited_from_parent():
+>       parent = click.Context(click.Command("cli"), show_envvar=True)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Context.__init__() got an unexpected keyword argument 'show_envvar'
+
+tests/test_context_show_envvar_setting.py:19: TypeError
+_______________ test_context_show_envvar_child_overrides_parent ________________
+
+    def test_context_show_envvar_child_overrides_parent():
+>       parent = click.Context(click.Command("cli"), show_envvar=True)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Context.__init__() got an unexpected keyword argument 'show_envvar'
+
+tests/test_context_show_envvar_setting.py:25: TypeError
+___________________ test_option_show_envvar_defaults_to_none ___________________
+
+    def test_option_show_envvar_defaults_to_none():
+>       assert click.Option(["--port"]).show_envvar is None
+E       AssertionError: assert False is None
+E        +  where False = <Option port>.show_envvar
+E        +    where <Option port> = <class 'click.core.Option'>(['--port'])
+E        +      where <class 'click.core.Option'> = click.Option
+
+tests/test_context_show_envvar_setting.py:31: AssertionError
+_________________ test_context_settings_shows_explicit_envvar __________________
+
+runner = <click.testing.CliRunner object at 0xffff9a77dd00>
+
+    def test_context_settings_shows_explicit_envvar(runner):
+        result = runner.invoke(_cli(), ["--help"])
+>       assert result.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'show_envvar'")>.exit_code
+
+tests/test_context_show_envvar_setting.py:36: AssertionError
+___________________ test_context_settings_shows_auto_envvar ____________________
+
+runner = <click.testing.CliRunner object at 0xffff9a841f40>
+
+    def test_context_settings_shows_auto_envvar(runner):
+        @click.command(context_settings={"show_envvar": True})
+        @click.option("--port")
+        def cli(port):
+            pass
+    
+        result = runner.invoke(cli, ["--help"], auto_envvar_prefix="APP")
+>       assert result.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'show_envvar'")>.exit_code
+
+tests/test_context_show_envvar_setting.py:47: AssertionError
+___________________ test_option_false_overrides_context_true ___________________
+
+runner = <click.testing.CliRunner object at 0xffff9427e9f0>
+
+    def test_option_false_overrides_context_true(runner):
+        result = runner.invoke(_cli(show_envvar=False), ["--help"])
+>       assert result.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'show_envvar'")>.exit_code
+
+tests/test_context_show_envvar_setting.py:53: AssertionError
+___________________ test_option_true_without_context_setting ___________________
+
+    def test_option_true_without_context_setting():
+        opt = click.Option(["--port"], envvar="APP_PORT", show_envvar=True)
+        ctx = click.Context(click.Command("cli", params=[opt]))
+>       assert ctx.show_envvar is None
+               ^^^^^^^^^^^^^^^
+E       AttributeError: 'Context' object has no attribute 'show_envvar'
+
+tests/test_context_show_envvar_setting.py:60: AttributeError
+___________________ test_option_true_overrides_context_false ___________________
+
+    def test_option_true_overrides_context_false():
+        opt = click.Option(["--port"], envvar="APP_PORT", show_envvar=True)
+>       ctx = click.Context(click.Command("cli", params=[opt]), show_envvar=False)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Context.__init__() got an unexpected keyword argument 'show_envvar'
+
+tests/test_context_show_envvar_setting.py:66: TypeError
+_________________ test_subcommand_inherits_from_group_context __________________
+
+runner = <click.testing.CliRunner object at 0xffff9427cf50>
+
+    def test_subcommand_inherits_from_group_context(runner):
+        @click.group(context_settings={"show_envvar": True})
+        def cli():
+            pass
+    
+        @cli.command()
+        @click.option("--name", envvar="APP_NAME")
+        def sub(name):
+            pass
+    
+        result = runner.invoke(cli, ["sub", "--help"])
+>       assert result.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'show_envvar'")>.exit_code
+
+tests/test_context_show_envvar_setting.py:81: AssertionError
+_________________ test_error_hint_includes_envvar_from_context _________________
+
+runner = <click.testing.CliRunner object at 0xffff9427e720>
+
+    def test_error_hint_includes_envvar_from_context(runner):
+        result = runner.invoke(_cli(), ["--port", "abc"])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'show_envvar'")>.exit_code
+
+tests/test_context_show_envvar_setting.py:87: AssertionError
+____________________ test_error_hint_respects_option_false _____________________
+
+runner = <click.testing.CliRunner object at 0xffff9427fe90>
+
+    def test_error_hint_respects_option_false(runner):
+        result = runner.invoke(_cli(show_envvar=False), ["--port", "abc"])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'show_envvar'")>.exit_code
+
+tests/test_context_show_envvar_setting.py:93: AssertionError
+___________________ test_get_error_hint_uses_context_setting ___________________
+
+    def test_get_error_hint_uses_context_setting():
+        opt = click.Option(["--port"], envvar="APP_PORT")
+>       ctx = click.Context(click.Command("cli", params=[opt]), show_envvar=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Context.__init__() got an unexpected keyword argument 'show_envvar'
+
+tests/test_context_show_envvar_setting.py:99: TypeError
+__________ test_get_error_hint_without_context_treats_unset_as_false ___________
+
+    def test_get_error_hint_without_context_treats_unset_as_false():
+        opt = click.Option(["--port"], envvar="APP_PORT")
+>       assert opt.show_envvar is None
+E       assert False is None
+E        +  where False = <Option port>.show_envvar
+
+tests/test_context_show_envvar_setting.py:105: AssertionError
+___________________ test_option_without_envvar_shows_nothing ___________________
+
+runner = <click.testing.CliRunner object at 0xffff94282d50>
+
+    def test_option_without_envvar_shows_nothing(runner):
+        @click.command(context_settings={"show_envvar": True})
+        @click.option("--port", help="The port.")
+        def cli(port):
+            pass
+    
+        result = runner.invoke(cli, ["--help"])
+>       assert result.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'show_envvar'")>.exit_code
+
+tests/test_context_show_envvar_setting.py:116: AssertionError
+_______________________ test_default_behaviour_unchanged _______________________
+
+runner = <click.testing.CliRunner object at 0xffff94280d10>
+
+    def test_default_behaviour_unchanged(runner):
+        @click.command()
+        @click.option("--port", type=int, envvar="APP_PORT", help="The port.")
+        @click.pass_context
+        def cli(ctx, port):
+            click.echo(f"show_envvar={ctx.show_envvar}")
+    
+        result = runner.invoke(cli, [], auto_envvar_prefix="APP")
+>       assert result.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result AttributeError("'Context' object has no attribute 'show_envvar'")>.exit_code
+
+tests/test_context_show_envvar_setting.py:128: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_context_show_envvar_setting.py::test_context_show_envvar_defaults_to_none
+FAILED tests/test_context_show_envvar_setting.py::test_context_show_envvar_inherited_from_parent
+FAILED tests/test_context_show_envvar_setting.py::test_context_show_envvar_child_overrides_parent
+FAILED tests/test_context_show_envvar_setting.py::test_option_show_envvar_defaults_to_none
+FAILED tests/test_context_show_envvar_setting.py::test_context_settings_shows_explicit_envvar
+FAILED tests/test_context_show_envvar_setting.py::test_context_settings_shows_auto_envvar
+FAILED tests/test_context_show_envvar_setting.py::test_option_false_overrides_context_true
+FAILED tests/test_context_show_envvar_setting.py::test_option_true_without_context_setting
+FAILED tests/test_context_show_envvar_setting.py::test_option_true_overrides_context_false
+FAILED tests/test_context_show_envvar_setting.py::test_subcommand_inherits_from_group_context
+FAILED tests/test_context_show_envvar_setting.py::test_error_hint_includes_envvar_from_context
+FAILED tests/test_context_show_envvar_setting.py::test_error_hint_respects_option_false
+FAILED tests/test_context_show_envvar_setting.py::test_get_error_hint_uses_context_setting
+FAILED tests/test_context_show_envvar_setting.py::test_get_error_hint_without_context_treats_unset_as_false
+FAILED tests/test_context_show_envvar_setting.py::test_option_without_envvar_shows_nothing
+FAILED tests/test_context_show_envvar_setting.py::test_default_behaviour_unchanged
+16 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 2.65s

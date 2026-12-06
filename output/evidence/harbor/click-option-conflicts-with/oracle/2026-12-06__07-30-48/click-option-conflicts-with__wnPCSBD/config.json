@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/Users/niraj/Documents/new-service/innodata-task-factory/runs/click-8.5.1/tasks/click-option-conflicts-with"
+    },
+    "trial_name": "click-option-conflicts-with__wnPCSBD",
+    "trials_dir": "/Users/niraj/Documents/new-service/innodata-task-factory/runs/click-8.5.1/evidence/harbor/click-option-conflicts-with/oracle/2026-12-06__07-30-48",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "632217a1-ebac-4661-99e2-2635299dc975"
+}

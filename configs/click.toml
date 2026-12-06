@@ -1,0 +1,35 @@
+# Task Factory run configuration for pallets/click.
+# Change [repo].ref to start from another release; everything else is derived.
+
+[repo]
+name = "click"
+slug = "pallets/click"
+url = "https://github.com/pallets/click.git"
+ref = "8.5.1"                 # release tag; resolved to a full 40-character commit hash
+upstream_branch = "main"      # proposed features are checked against this branch
+license = "BSD-3-Clause"
+language = "python"
+source_dirs = ["src/click"]
+test_dir = "tests"
+docs = ["CHANGES.md", "docs"]
+
+[environment]
+base_image = "python:3.12-slim"
+system_packages = ["git", "less"]   # less: Click's pager tests call it
+pip_install = ["pytest==8.4.2"]
+
+[model]
+name = "claude-opus-5-5"
+effort_ideate = "high"
+effort_implement = "high"
+effort_review = "high"
+
+[factory]
+tasks = 5
+candidates = 14
+max_agent_turns = 60
+max_repair_rounds = 3
+oracle_repeats = 3
+mutants_per_task = 24
+seed = 20261206
+workers = 4

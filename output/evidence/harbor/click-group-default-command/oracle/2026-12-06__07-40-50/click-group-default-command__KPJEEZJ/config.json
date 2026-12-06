@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/Users/niraj/Documents/new-service/innodata-task-factory/runs/click-8.5.1/tasks/click-group-default-command"
+    },
+    "trial_name": "click-group-default-command__KPJEEZJ",
+    "trials_dir": "/Users/niraj/Documents/new-service/innodata-task-factory/runs/click-8.5.1/evidence/harbor/click-group-default-command/oracle/2026-12-06__07-40-50",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "efcb3b04-b332-4953-9090-6365fd0ac13b"
+}

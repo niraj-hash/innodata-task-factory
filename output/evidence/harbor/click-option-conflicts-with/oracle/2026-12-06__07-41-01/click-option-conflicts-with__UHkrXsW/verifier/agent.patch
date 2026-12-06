@@ -1,0 +1,146 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..5b3bfeb 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -171,6 +171,50 @@ def iter_params_for_processing(
+     return sorted(declaration_order, key=sort_key)
+ 
+ 
++def _check_option_conflicts(ctx: Context, params: cabc.Sequence[Parameter]) -> None:
++    """Raise a :exc:`UsageError` if an option declaring ``conflicts_with`` and
++    one of the parameters it names were both explicitly provided.
++
++    A value is explicit when it comes from the command line, an environment
++    variable or a prompt. Defaults and :attr:`Context.default_map` values never
++    conflict.
++
++    :raise ValueError: A name in ``conflicts_with`` does not match any
++        parameter of the command.
++    """
++    explicit_sources = {
++        ParameterSource.COMMANDLINE,
++        ParameterSource.ENVIRONMENT,
++        ParameterSource.PROMPT,
++    }
++    params_by_name = {param.name: param for param in params if param.name}
++
++    for param in params:
++        if not isinstance(param, Option) or not param.conflicts_with:
++            continue
++
++        for name in param.conflicts_with:
++            if name not in params_by_name:
++                raise ValueError(
++                    f"{param.name!r} conflicts_with refers to unknown parameter"
++                    f" {name!r}."
++                )
++
++        if ctx.get_parameter_source(param.name) not in explicit_sources:
++            continue
++
++        for name in param.conflicts_with:
++            if ctx.get_parameter_source(name) in explicit_sources:
++                other = params_by_name[name]
++                raise UsageError(
++                    _("Option {option} cannot be used together with {other}.").format(
++                        option=param.get_error_hint(ctx),
++                        other=other.get_error_hint(ctx),
++                    ),
++                    ctx,
++                )
++
++
+ class ParameterSource(enum.IntEnum):
+     """This is an :class:`~enum.IntEnum` that indicates the source of a
+     parameter's value.
+@@ -1370,8 +1414,9 @@ class Command:
+ 
+         parser = self.make_parser(ctx)
+         opts, args, param_order = parser.parse_args(args=args)
++        params = self.get_params(ctx)
+ 
+-        for param in iter_params_for_processing(param_order, self.get_params(ctx)):
++        for param in iter_params_for_processing(param_order, params):
+             _, args = param.handle_parse_result(ctx, opts, args)
+ 
+         # We now have all parameters' values into `ctx.params`, but the data may contain
+@@ -1384,6 +1429,9 @@ class Command:
+             if value is UNSET:
+                 ctx.params[name] = None
+ 
++        if not ctx.resilient_parsing:
++            _check_option_conflicts(ctx, params)
++
+         if args and not ctx.allow_extra_args and not ctx.resilient_parsing:
+             ctx.fail(
+                 ngettext(
+@@ -2932,8 +2980,17 @@ class Option(Parameter):
+                                context.
+     :param help: the help string.
+     :param hidden: hide this option from help outputs.
++    :param conflicts_with: Name, or sequence of names, of other parameters of
++        the same command (their Python names, like ``"quiet"``) that must not
++        be explicitly provided together with this option. Values from the
++        command line, an environment variable or a prompt are explicit;
++        defaults and :attr:`Context.default_map` values are not. A conflict
++        raises a :exc:`UsageError`.
+     :param attrs: Other command arguments described in :class:`Parameter`.
+ 
++    .. versionchanged:: 8.6.0
++        Added the ``conflicts_with`` parameter.
++
+     .. versionchanged:: 8.4.0
+         Non-basic ``flag_value`` types (not ``str``, ``int``, ``float``, or
+         ``bool``) are passed through unchanged instead of being stringified.
+@@ -2979,6 +3036,7 @@ class Option(Parameter):
+     show_default: bool | str | None
+     show_choices: bool
+     show_envvar: bool
++    conflicts_with: tuple[str, ...]
+ 
+     def __init__(
+         self,
+@@ -2999,6 +3057,7 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        conflicts_with: str | cabc.Sequence[str] | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3010,6 +3069,13 @@ class Option(Parameter):
+             **attrs,
+         )
+ 
++        if conflicts_with is None:
++            self.conflicts_with = ()
++        elif isinstance(conflicts_with, str):
++            self.conflicts_with = (conflicts_with,)
++        else:
++            self.conflicts_with = tuple(conflicts_with)
++
+         # Phase 1: prompt-related attributes. ``_infer_flag_kind`` reads ``self.prompt``
+         # and ``self.prompt_required`` so this must run first.
+         if prompt is True:
+@@ -3199,6 +3265,10 @@ class Option(Parameter):
+ 
+     def to_info_dict(self) -> dict[str, t.Any]:
+         """
++        .. versionchanged:: 8.6.0
++            Includes ``conflicts_with`` as a list when the option declares
++            conflicts.
++
+         .. versionchanged:: 8.5.0
+             ``default`` and ``flag_value`` reflect the auto-derived values (``False``
+             for unset boolean-flag defaults, ``True`` for unset boolean-flag activation
+@@ -3217,6 +3287,10 @@ class Option(Parameter):
+             count=self.count,
+             hidden=self.hidden,
+         )
++
++        if self.conflicts_with:
++            info_dict["conflicts_with"] = list(self.conflicts_with)
++
+         return info_dict
+ 
+     def get_default(

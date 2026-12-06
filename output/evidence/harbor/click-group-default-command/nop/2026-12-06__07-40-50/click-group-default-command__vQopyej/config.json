@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/Users/niraj/Documents/new-service/innodata-task-factory/runs/click-8.5.1/tasks/click-group-default-command"
+    },
+    "trial_name": "click-group-default-command__vQopyej",
+    "trials_dir": "/Users/niraj/Documents/new-service/innodata-task-factory/runs/click-8.5.1/evidence/harbor/click-group-default-command/nop/2026-12-06__07-40-50",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "cdae9405-f8ed-4170-8e6d-fe14d09973e8"
+}

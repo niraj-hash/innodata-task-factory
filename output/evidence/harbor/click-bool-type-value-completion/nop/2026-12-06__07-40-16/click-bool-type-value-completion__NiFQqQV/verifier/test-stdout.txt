@@ -1,0 +1,16 @@
+FAILED tests/test_bool_type_value_completion.py::test_prefix_matches[y-expect2]
+FAILED tests/test_bool_type_value_completion.py::test_prefix_matches[n-expect3]
+FAILED tests/test_bool_type_value_completion.py::test_prefix_matches[o-expect4]
+FAILED tests/test_bool_type_value_completion.py::test_prefix_matches[of-expect5]
+FAILED tests/test_bool_type_value_completion.py::test_prefix_matches[1-expect6]
+FAILED tests/test_bool_type_value_completion.py::test_prefix_matches[0-expect7]
+FAILED tests/test_bool_type_value_completion.py::test_case_insensitive[Y-expect0]
+FAILED tests/test_bool_type_value_completion.py::test_case_insensitive[TR-expect1]
+FAILED tests/test_bool_type_value_completion.py::test_single_letter_states_not_suggested
+FAILED tests/test_bool_type_value_completion.py::test_no_match_returns_empty_list
+FAILED tests/test_bool_type_value_completion.py::test_boolean_argument_completion
+FAILED tests/test_bool_type_value_completion.py::test_custom_shell_complete_takes_precedence
+FAILED tests/test_bool_type_value_completion.py::test_flag_option_does_not_consume_value_completion
+FAILED tests/test_bool_type_value_completion.py::test_bash_formatting - Asser...
+19 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 2.66s
+[verifier] reward=0.0 (0/19 feature tests passing)

@@ -1,0 +1,127 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..61f8c42 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -56,6 +56,7 @@ from .termui import unstyle as unstyle
+ from .types import BOOL as BOOL
+ from .types import Choice as Choice
+ from .types import DateTime as DateTime
++from .types import Duration as Duration
+ from .types import File as File
+ from .types import FLOAT as FLOAT
+ from .types import FloatRange as FloatRange
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..cda080d 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -4,11 +4,13 @@ import abc
+ import collections.abc as cabc
+ import enum
+ import os
++import re
+ import stat
+ import sys
+ import typing as t
+ import uuid
+ from datetime import datetime
++from datetime import timedelta
+ from gettext import gettext as _
+ from gettext import ngettext
+ 
+@@ -590,6 +592,96 @@ class DateTime(ParamType[datetime]):
+         return "DateTime"
+ 
+ 
++_DURATION_NUMBER = r"\d+(?:\.\d+)?"
++# "ms" is listed before "m" and "s" so that "250ms" is read as milliseconds.
++_DURATION_UNIT = r"ms|w|d|h|m|s"
++_duration_seconds_re = re.compile(rf"{_DURATION_NUMBER}")
++_duration_full_re = re.compile(
++    rf"(?:{_DURATION_NUMBER}(?:{_DURATION_UNIT}))+", re.IGNORECASE
++)
++_duration_segment_re = re.compile(
++    rf"({_DURATION_NUMBER})({_DURATION_UNIT})", re.IGNORECASE
++)
++_duration_units: dict[str, str] = {
++    "w": "weeks",
++    "d": "days",
++    "h": "hours",
++    "m": "minutes",
++    "s": "seconds",
++    "ms": "milliseconds",
++}
++
++
++class Duration(ParamType[timedelta]):
++    """The Duration type converts human-friendly duration strings into
++    :class:`~datetime.timedelta` objects.
++
++    A value is one or more ``<number><unit>`` segments written without
++    separators, such as ``90s``, ``1h30m``, ``2d`` or ``1.5h``. The number
++    is an integer or a decimal, and the unit is one of ``w`` (weeks), ``d``
++    (days), ``h`` (hours), ``m`` (minutes), ``s`` (seconds) or ``ms``
++    (milliseconds), case-insensitive. Each unit may appear at most once,
++    in any order. A number without a unit is a number of seconds.
++
++    Surrounding whitespace is ignored. A :class:`~datetime.timedelta` value
++    is returned unchanged.
++
++    .. versionadded:: 8.6.0
++    """
++
++    name = "duration"
++
++    def convert(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> timedelta:
++        if isinstance(value, timedelta):
++            return value
++
++        rv = self._parse(str(value).strip())
++
++        if rv is None:
++            self.fail(
++                _("{value!r} is not a valid duration.").format(value=value),
++                param,
++                ctx,
++            )
++
++        return rv
++
++    @staticmethod
++    def _parse(text: str) -> timedelta | None:
++        """Parse ``text`` into a :class:`~datetime.timedelta`, or return
++        ``None`` if it does not follow the duration grammar.
++        """
++
++        def to_number(raw: str) -> int | float:
++            return float(raw) if "." in raw else int(raw)
++
++        try:
++            if _duration_seconds_re.fullmatch(text):
++                return timedelta(seconds=to_number(text))
++
++            if not _duration_full_re.fullmatch(text):
++                return None
++
++            kwargs: dict[str, int | float] = {}
++
++            for number, unit in _duration_segment_re.findall(text):
++                key = _duration_units[unit.lower()]
++
++                if key in kwargs:
++                    return None
++
++                kwargs[key] = to_number(number)
++
++            return timedelta(**kwargs)
++        except (OverflowError, ValueError):
++            return None
++
++    def __repr__(self) -> str:
++        return "DURATION"
++
++
+ class _NumberParamTypeBase(
+     ParamType[_ValueT_co], t.Generic[_ValueT_contra, _ValueT_co]
+ ):

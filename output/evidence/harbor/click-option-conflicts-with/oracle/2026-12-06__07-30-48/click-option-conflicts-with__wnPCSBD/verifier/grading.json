@@ -1,0 +1,37 @@
+{
+ "reward": 1.0,
+ "reason": "20/20 feature tests passing",
+ "fail_to_pass": {
+  "total": 20,
+  "passed": 20,
+  "not_passing": []
+ },
+ "pass_to_pass": {
+  "total": 2434,
+  "not_passing": [],
+  "not_passing_count": 0
+ },
+ "collect_errors": [],
+ "outcomes": {
+  "tests/test_option_conflicts_with.py::test_auto_envvar_prefix_counts_as_explicit": "passed",
+  "tests/test_option_conflicts_with.py::test_both_on_command_line_is_usage_error": "passed",
+  "tests/test_option_conflicts_with.py::test_both_raise_usage_error_outside_standalone": "passed",
+  "tests/test_option_conflicts_with.py::test_conflict_with_argument": "passed",
+  "tests/test_option_conflicts_with.py::test_conflicts_with_stored_as_tuple[None-expect0]": "passed",
+  "tests/test_option_conflicts_with.py::test_conflicts_with_stored_as_tuple[quiet-expect1]": "passed",
+  "tests/test_option_conflicts_with.py::test_conflicts_with_stored_as_tuple[value2-expect2]": "passed",
+  "tests/test_option_conflicts_with.py::test_declaring_option_from_default_does_not_conflict": "passed",
+  "tests/test_option_conflicts_with.py::test_default_does_not_conflict": "passed",
+  "tests/test_option_conflicts_with.py::test_default_map_does_not_conflict": "passed",
+  "tests/test_option_conflicts_with.py::test_either_alone_succeeds[args0-json=True quiet=False]": "passed",
+  "tests/test_option_conflicts_with.py::test_either_alone_succeeds[args1-json=False quiet=True]": "passed",
+  "tests/test_option_conflicts_with.py::test_either_alone_succeeds[args2-json=False quiet=False]": "passed",
+  "tests/test_option_conflicts_with.py::test_envvar_counts_as_explicit": "passed",
+  "tests/test_option_conflicts_with.py::test_multiple_names": "passed",
+  "tests/test_option_conflicts_with.py::test_prompt_counts_as_explicit": "passed",
+  "tests/test_option_conflicts_with.py::test_resilient_parsing_skips_check": "passed",
+  "tests/test_option_conflicts_with.py::test_reversed_order_still_errors": "passed",
+  "tests/test_option_conflicts_with.py::test_to_info_dict_includes_conflicts_with": "passed",
+  "tests/test_option_conflicts_with.py::test_unknown_name_raises_value_error": "passed"
+ }
+}

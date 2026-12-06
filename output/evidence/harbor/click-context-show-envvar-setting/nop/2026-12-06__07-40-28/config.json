@@ -1,0 +1,17 @@
+{
+    "jobs_dir": "/Users/niraj/Documents/new-service/innodata-task-factory/runs/click-8.5.1/evidence/harbor/click-context-show-envvar-setting/nop",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "/Users/niraj/Documents/new-service/innodata-task-factory/runs/click-8.5.1/tasks/click-context-show-envvar-setting"
+        }
+    ]
+}

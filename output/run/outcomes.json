@@ -1,0 +1,118 @@
+[
+ {
+  "slug": "bool-type-value-completion",
+  "ok": true,
+  "task": "click-bool-type-value-completion",
+  "error": "",
+  "metrics": {
+   "category": "shell_completion",
+   "repair_rounds": 2,
+   "agent_turns": 8,
+   "agent_test_runs": 4,
+   "upstream_feature_tests_passing": 0,
+   "review_rounds": 1,
+   "review_fair": true,
+   "fail_to_pass": 19,
+   "pass_to_pass": 2434,
+   "solution_lines_changed": 39,
+   "solution_files": [
+    "src/click/types.py"
+   ],
+   "instruction_words": 481,
+   "seconds": 145.0
+  }
+ },
+ {
+  "slug": "context-show-envvar-setting",
+  "ok": true,
+  "task": "click-context-show-envvar-setting",
+  "error": "",
+  "metrics": {
+   "category": "help_output",
+   "repair_rounds": 1,
+   "agent_turns": 11,
+   "agent_test_runs": 2,
+   "upstream_feature_tests_passing": 0,
+   "review_rounds": 1,
+   "review_fair": true,
+   "fail_to_pass": 16,
+   "pass_to_pass": 2434,
+   "solution_lines_changed": 52,
+   "solution_files": [
+    "src/click/core.py"
+   ],
+   "instruction_words": 561,
+   "seconds": 149.5
+  }
+ },
+ {
+  "slug": "duration-param-type",
+  "ok": true,
+  "task": "click-duration-param-type",
+  "error": "",
+  "metrics": {
+   "category": "parameter_type",
+   "repair_rounds": 1,
+   "agent_turns": 8,
+   "agent_test_runs": 2,
+   "upstream_feature_tests_passing": 0,
+   "review_rounds": 1,
+   "review_fair": true,
+   "fail_to_pass": 30,
+   "pass_to_pass": 2434,
+   "solution_lines_changed": 93,
+   "solution_files": [
+    "src/click/__init__.py",
+    "src/click/types.py"
+   ],
+   "instruction_words": 620,
+   "seconds": 126.6
+  }
+ },
+ {
+  "slug": "group-default-command",
+  "ok": true,
+  "task": "click-group-default-command",
+  "error": "",
+  "metrics": {
+   "category": "command_structure",
+   "repair_rounds": 2,
+   "agent_turns": 10,
+   "agent_test_runs": 4,
+   "upstream_feature_tests_passing": 0,
+   "review_rounds": 1,
+   "review_fair": true,
+   "fail_to_pass": 18,
+   "pass_to_pass": 2434,
+   "solution_lines_changed": 43,
+   "solution_files": [
+    "src/click/core.py"
+   ],
+   "instruction_words": 598,
+   "seconds": 175.0
+  }
+ },
+ {
+  "slug": "option-conflicts-with",
+  "ok": true,
+  "task": "click-option-conflicts-with",
+  "error": "",
+  "metrics": {
+   "category": "parameter_rules",
+   "repair_rounds": 1,
+   "agent_turns": 9,
+   "agent_test_runs": 2,
+   "upstream_feature_tests_passing": 0,
+   "review_rounds": 1,
+   "review_fair": true,
+   "fail_to_pass": 20,
+   "pass_to_pass": 2434,
+   "solution_lines_changed": 76,
+   "solution_files": [
+    "src/click/core.py"
+   ],
+   "instruction_words": 620,
+   "seconds": 153.9
+  }
+ }
+]

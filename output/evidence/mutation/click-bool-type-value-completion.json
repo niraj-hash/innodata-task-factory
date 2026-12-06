@@ -1,0 +1,79 @@
+{
+ "task": "click-bool-type-value-completion",
+ "mutants": 5,
+ "killed": 5,
+ "score": 1.0,
+ "equivalent": [],
+ "by_kind": {
+  "hunk_drop": {
+   "mutants": 0,
+   "killed": 0
+  },
+  "operator": {
+   "mutants": 1,
+   "killed": 1
+  },
+  "deletion": {
+   "mutants": 4,
+   "killed": 4
+  }
+ },
+ "survivors": [],
+ "details": [
+  {
+   "mutant_id": "op-types-902-0",
+   "kind": "operator",
+   "file": "src/click/types.py",
+   "line": 902,
+   "description": "remove `not` at src/click/types.py:902: 'if not incomplete:' -> 'if incomplete:'",
+   "equivalent": false,
+   "reward": 0.0526,
+   "killed": true,
+   "note": "1/19 feature tests passing"
+  },
+  {
+   "mutant_id": "del-types-903-0",
+   "kind": "deletion",
+   "file": "src/click/types.py",
+   "line": 903,
+   "description": "delete `return` statement at src/click/types.py:903: 'return [CompletionItem(\"true\"), CompletionItem(\"false\")]'",
+   "equivalent": false,
+   "reward": 0.7368,
+   "killed": true,
+   "note": "14/19 feature tests passing"
+  },
+  {
+   "mutant_id": "del-types-905-1",
+   "kind": "deletion",
+   "file": "src/click/types.py",
+   "line": 905,
+   "description": "delete `assign` statement at src/click/types.py:905: 'incomplete = incomplete.lower()'",
+   "equivalent": false,
+   "reward": 0.8947,
+   "killed": true,
+   "note": "17/19 feature tests passing"
+  },
+  {
+   "mutant_id": "del-types-906-2",
+   "kind": "deletion",
+   "file": "src/click/types.py",
+   "line": 906,
+   "description": "delete `return` statement at src/click/types.py:906: 'return ['",
+   "equivalent": false,
+   "reward": 0.2632,
+   "killed": true,
+   "note": "5/19 feature tests passing"
+  },
+  {
+   "mutant_id": "del-types-915-3",
+   "kind": "deletion",
+   "file": "src/click/types.py",
+   "line": 915,
+   "description": "delete `annassign` statement at src/click/types.py:915: '_BOOL_COMPLETIONS: t.Final[tuple[str, ...]] = ('",
+   "equivalent": false,
+   "reward": 0.2632,
+   "killed": true,
+   "note": "5/19 feature tests passing"
+  }
+ ]
+}

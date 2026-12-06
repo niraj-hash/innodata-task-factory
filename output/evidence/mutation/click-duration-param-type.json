@@ -1,0 +1,290 @@
+{
+ "task": "click-duration-param-type",
+ "mutants": 24,
+ "killed": 23,
+ "score": 0.958,
+ "equivalent": [],
+ "by_kind": {
+  "hunk_drop": {
+   "mutants": 3,
+   "killed": 3
+  },
+  "operator": {
+   "mutants": 3,
+   "killed": 3
+  },
+  "deletion": {
+   "mutants": 18,
+   "killed": 17
+  }
+ },
+ "survivors": [
+  "delete `return` statement at src/click/types.py:679: 'return None'"
+ ],
+ "details": [
+  {
+   "mutant_id": "hunk-0-0",
+   "kind": "hunk_drop",
+   "file": "src/click/__init__.py",
+   "line": 56,
+   "description": "drop hunk at src/click/__init__.py:56 (first added line: 'from .types import Duration as Duration')",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "0/30 feature tests passing"
+  },
+  {
+   "mutant_id": "hunk-1-0",
+   "kind": "hunk_drop",
+   "file": "src/click/types.py",
+   "line": 4,
+   "description": "drop hunk at src/click/types.py:4 (first added line: 'import re')",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "no test results (pytest did not finish)"
+  },
+  {
+   "mutant_id": "hunk-1-1",
+   "kind": "hunk_drop",
+   "file": "src/click/types.py",
+   "line": 592,
+   "description": "drop hunk at src/click/types.py:592 (first added line: '_DURATION_NUMBER = r\"\\\\d+(?:\\\\.\\\\d+)?\"')",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "no test results (pytest did not finish)"
+  },
+  {
+   "mutant_id": "del-types-597-1",
+   "kind": "deletion",
+   "file": "src/click/types.py",
+   "line": 597,
+   "description": "delete `assign` statement at src/click/types.py:597: '_DURATION_UNIT = r\"ms|w|d|h|m|s\"'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "no test results (pytest did not finish)"
+  },
+  {
+   "mutant_id": "del-types-598-2",
+   "kind": "deletion",
+   "file": "src/click/types.py",
+   "line": 598,
+   "description": "delete `assign` statement at src/click/types.py:598: '_duration_seconds_re = re.compile(rf\"{_DURATION_NUMBER}\")'",
+   "equivalent": false,
+   "reward": 0.1333,
+   "killed": true,
+   "note": "4/30 feature tests passing"
+  },
+  {
+   "mutant_id": "del-types-599-3",
+   "kind": "deletion",
+   "file": "src/click/types.py",
+   "line": 599,
+   "description": "delete `assign` statement at src/click/types.py:599: '_duration_full_re = re.compile('",
+   "equivalent": false,
+   "reward": 0.2,
+   "killed": true,
+   "note": "6/30 feature tests passing"
+  },
+  {
+   "mutant_id": "del-types-602-4",
+   "kind": "deletion",
+   "file": "src/click/types.py",
+   "line": 602,
+   "description": "delete `assign` statement at src/click/types.py:602: '_duration_segment_re = re.compile('",
+   "equivalent": false,
+   "reward": 0.4,
+   "killed": true,
+   "note": "12/30 feature tests passing"
+  },
+  {
+   "mutant_id": "del-types-605-5",
+   "kind": "deletion",
+   "file": "src/click/types.py",
+   "line": 605,
+   "description": "delete `annassign` statement at src/click/types.py:605: '_duration_units: dict[str, str] = {'",
+   "equivalent": false,
+   "reward": 0.4,
+   "killed": true,
+   "note": "12/30 feature tests passing"
+  },
+  {
+   "mutant_id": "del-types-632-6",
+   "kind": "deletion",
+   "file": "src/click/types.py",
+   "line": 632,
+   "description": "delete `assign` statement at src/click/types.py:632: 'name = \"duration\"'",
+   "equivalent": false,
+   "reward": 0.9,
+   "killed": true,
+   "note": "27/30 feature tests passing"
+  },
+  {
+   "mutant_id": "del-types-638-7",
+   "kind": "deletion",
+   "file": "src/click/types.py",
+   "line": 638,
+   "description": "delete `return` statement at src/click/types.py:638: 'return value'",
+   "equivalent": false,
+   "reward": 0.9333,
+   "killed": true,
+   "note": "28/30 feature tests passing"
+  },
+  {
+   "mutant_id": "del-types-640-8",
+   "kind": "deletion",
+   "file": "src/click/types.py",
+   "line": 640,
+   "description": "delete `assign` statement at src/click/types.py:640: 'rv = self._parse(str(value).strip())'",
+   "equivalent": false,
+   "reward": 0.1333,
+   "killed": true,
+   "note": "4/30 feature tests passing"
+  },
+  {
+   "mutant_id": "op-types-642-0",
+   "kind": "operator",
+   "file": "src/click/types.py",
+   "line": 642,
+   "description": "is -> is not at src/click/types.py:642: 'if rv is None:' -> 'if rv is not None:'",
+   "equivalent": false,
+   "reward": 0.1333,
+   "killed": true,
+   "note": "4/30 feature tests passing"
+  },
+  {
+   "mutant_id": "del-types-643-9",
+   "kind": "deletion",
+   "file": "src/click/types.py",
+   "line": 643,
+   "description": "delete `expr` statement at src/click/types.py:643: 'self.fail('",
+   "equivalent": false,
+   "reward": 0.6667,
+   "killed": true,
+   "note": "20/30 feature tests passing"
+  },
+  {
+   "mutant_id": "del-types-649-10",
+   "kind": "deletion",
+   "file": "src/click/types.py",
+   "line": 649,
+   "description": "delete `return` statement at src/click/types.py:649: 'return rv'",
+   "equivalent": false,
+   "reward": 0.5333,
+   "killed": true,
+   "note": "16/30 feature tests passing"
+  },
+  {
+   "mutant_id": "del-types-658-11",
+   "kind": "deletion",
+   "file": "src/click/types.py",
+   "line": 658,
+   "description": "delete `return` statement at src/click/types.py:658: 'return float(raw) if \".\" in raw else int(raw)'",
+   "equivalent": false,
+   "reward": 0.4,
+   "killed": true,
+   "note": "12/30 feature tests passing"
+  },
+  {
+   "mutant_id": "del-types-662-12",
+   "kind": "deletion",
+   "file": "src/click/types.py",
+   "line": 662,
+   "description": "delete `return` statement at src/click/types.py:662: 'return timedelta(seconds=to_number(text))'",
+   "equivalent": false,
+   "reward": 0.9333,
+   "killed": true,
+   "note": "28/30 feature tests passing"
+  },
+  {
+   "mutant_id": "op-types-664-2",
+   "kind": "operator",
+   "file": "src/click/types.py",
+   "line": 664,
+   "description": "remove `not` at src/click/types.py:664: 'if not _duration_full_re.fullmatch(text):' -> 'if _duration_full_re.fullmatch(text):'",
+   "equivalent": false,
+   "reward": 0.3,
+   "killed": true,
+   "note": "9/30 feature tests passing"
+  },
+  {
+   "mutant_id": "del-types-667-14",
+   "kind": "deletion",
+   "file": "src/click/types.py",
+   "line": 667,
+   "description": "delete `annassign` statement at src/click/types.py:667: 'kwargs: dict[str, int | float] = {}'",
+   "equivalent": false,
+   "reward": 0.4,
+   "killed": true,
+   "note": "12/30 feature tests passing"
+  },
+  {
+   "mutant_id": "del-types-670-15",
+   "kind": "deletion",
+   "file": "src/click/types.py",
+   "line": 670,
+   "description": "delete `assign` statement at src/click/types.py:670: 'key = _duration_units[unit.lower()]'",
+   "equivalent": false,
+   "reward": 0.4,
+   "killed": true,
+   "note": "12/30 feature tests passing"
+  },
+  {
+   "mutant_id": "op-types-672-4",
+   "kind": "operator",
+   "file": "src/click/types.py",
+   "line": 672,
+   "description": "in -> not in at src/click/types.py:672: 'if key in kwargs:' -> 'if key not in kwargs:'",
+   "equivalent": false,
+   "reward": 0.5,
+   "killed": true,
+   "note": "15/30 feature tests passing"
+  },
+  {
+   "mutant_id": "del-types-673-16",
+   "kind": "deletion",
+   "file": "src/click/types.py",
+   "line": 673,
+   "description": "delete `return` statement at src/click/types.py:673: 'return None'",
+   "equivalent": false,
+   "reward": 0.9333,
+   "killed": true,
+   "note": "28/30 feature tests passing"
+  },
+  {
+   "mutant_id": "del-types-677-18",
+   "kind": "deletion",
+   "file": "src/click/types.py",
+   "line": 677,
+   "description": "delete `return` statement at src/click/types.py:677: 'return timedelta(**kwargs)'",
+   "equivalent": false,
+   "reward": 0.5,
+   "killed": true,
+   "note": "15/30 feature tests passing"
+  },
+  {
+   "mutant_id": "del-types-679-19",
+   "kind": "deletion",
+   "file": "src/click/types.py",
+   "line": 679,
+   "description": "delete `return` statement at src/click/types.py:679: 'return None'",
+   "equivalent": false,
+   "reward": 1.0,
+   "killed": false,
+   "note": "30/30 feature tests passing"
+  },
+  {
+   "mutant_id": "del-types-682-20",
+   "kind": "deletion",
+   "file": "src/click/types.py",
+   "line": 682,
+   "description": "delete `return` statement at src/click/types.py:682: 'return \"DURATION\"'",
+   "equivalent": false,
+   "reward": 0.9667,
+   "killed": true,
+   "note": "29/30 feature tests passing"
+  }
+ ]
+}

@@ -1,0 +1,33 @@
+{
+ "reward": 1.0,
+ "reason": "16/16 feature tests passing",
+ "fail_to_pass": {
+  "total": 16,
+  "passed": 16,
+  "not_passing": []
+ },
+ "pass_to_pass": {
+  "total": 2434,
+  "not_passing": [],
+  "not_passing_count": 0
+ },
+ "collect_errors": [],
+ "outcomes": {
+  "tests/test_context_show_envvar_setting.py::test_context_settings_shows_auto_envvar": "passed",
+  "tests/test_context_show_envvar_setting.py::test_context_settings_shows_explicit_envvar": "passed",
+  "tests/test_context_show_envvar_setting.py::test_context_show_envvar_child_overrides_parent": "passed",
+  "tests/test_context_show_envvar_setting.py::test_context_show_envvar_defaults_to_none": "passed",
+  "tests/test_context_show_envvar_setting.py::test_context_show_envvar_inherited_from_parent": "passed",
+  "tests/test_context_show_envvar_setting.py::test_default_behaviour_unchanged": "passed",
+  "tests/test_context_show_envvar_setting.py::test_error_hint_includes_envvar_from_context": "passed",
+  "tests/test_context_show_envvar_setting.py::test_error_hint_respects_option_false": "passed",
+  "tests/test_context_show_envvar_setting.py::test_get_error_hint_uses_context_setting": "passed",
+  "tests/test_context_show_envvar_setting.py::test_get_error_hint_without_context_treats_unset_as_false": "passed",
+  "tests/test_context_show_envvar_setting.py::test_option_false_overrides_context_true": "passed",
+  "tests/test_context_show_envvar_setting.py::test_option_show_envvar_defaults_to_none": "passed",
+  "tests/test_context_show_envvar_setting.py::test_option_true_overrides_context_false": "passed",
+  "tests/test_context_show_envvar_setting.py::test_option_true_without_context_setting": "passed",
+  "tests/test_context_show_envvar_setting.py::test_option_without_envvar_shows_nothing": "passed",
+  "tests/test_context_show_envvar_setting.py::test_subcommand_inherits_from_group_context": "passed"
+ }
+}

@@ -1,0 +1,36 @@
+{
+ "reward": 1.0,
+ "reason": "19/19 feature tests passing",
+ "fail_to_pass": {
+  "total": 19,
+  "passed": 19,
+  "not_passing": []
+ },
+ "pass_to_pass": {
+  "total": 2434,
+  "not_passing": [],
+  "not_passing_count": 0
+ },
+ "collect_errors": [],
+ "outcomes": {
+  "tests/test_bool_type_value_completion.py::test_bash_formatting": "passed",
+  "tests/test_bool_type_value_completion.py::test_boolean_argument_completion": "passed",
+  "tests/test_bool_type_value_completion.py::test_case_insensitive[TR-expect1]": "passed",
+  "tests/test_bool_type_value_completion.py::test_case_insensitive[Y-expect0]": "passed",
+  "tests/test_bool_type_value_completion.py::test_custom_shell_complete_takes_precedence": "passed",
+  "tests/test_bool_type_value_completion.py::test_empty_incomplete_suggests_true_false": "passed",
+  "tests/test_bool_type_value_completion.py::test_flag_option_does_not_consume_value_completion": "passed",
+  "tests/test_bool_type_value_completion.py::test_items_are_plain_completion_items": "passed",
+  "tests/test_bool_type_value_completion.py::test_no_match_returns_empty_list": "passed",
+  "tests/test_bool_type_value_completion.py::test_option_value_empty_incomplete": "passed",
+  "tests/test_bool_type_value_completion.py::test_prefix_matches[0-expect7]": "passed",
+  "tests/test_bool_type_value_completion.py::test_prefix_matches[1-expect6]": "passed",
+  "tests/test_bool_type_value_completion.py::test_prefix_matches[f-expect1]": "passed",
+  "tests/test_bool_type_value_completion.py::test_prefix_matches[n-expect3]": "passed",
+  "tests/test_bool_type_value_completion.py::test_prefix_matches[o-expect4]": "passed",
+  "tests/test_bool_type_value_completion.py::test_prefix_matches[of-expect5]": "passed",
+  "tests/test_bool_type_value_completion.py::test_prefix_matches[t-expect0]": "passed",
+  "tests/test_bool_type_value_completion.py::test_prefix_matches[y-expect2]": "passed",
+  "tests/test_bool_type_value_completion.py::test_single_letter_states_not_suggested": "passed"
+ }
+}

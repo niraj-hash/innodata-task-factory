@@ -1,0 +1,16 @@
+FAILED tests/test_group_default_command.py::test_explicit_subcommand_dispatched
+FAILED tests/test_group_default_command.py::test_unknown_token_raises_no_such_command
+FAILED tests/test_group_default_command.py::test_unknown_token_exception_type
+FAILED tests/test_group_default_command.py::test_default_command_return_value_standalone_false
+FAILED tests/test_group_default_command.py::test_result_callback_receives_default_return_value
+FAILED tests/test_group_default_command.py::test_usage_shows_optional_command
+FAILED tests/test_group_default_command.py::test_help_marks_default_command
+FAILED tests/test_group_default_command.py::test_help_marks_default_command_without_help
+FAILED tests/test_group_default_command.py::test_chain_raises_type_error - As...
+FAILED tests/test_group_default_command.py::test_unresolvable_default_raises_runtime_error
+FAILED tests/test_group_default_command.py::test_no_args_is_help_defaults_false
+FAILED tests/test_group_default_command.py::test_explicit_no_args_is_help_still_shows_help
+FAILED tests/test_group_default_command.py::test_command_collection_source_default
+FAILED tests/test_group_default_command.py::test_to_info_dict_includes_default_command
+18 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 2.95s
+[verifier] reward=0.0 (0/18 feature tests passing)

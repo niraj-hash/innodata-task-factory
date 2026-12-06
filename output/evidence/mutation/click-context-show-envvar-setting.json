@@ -1,0 +1,296 @@
+{
+ "task": "click-context-show-envvar-setting",
+ "mutants": 19,
+ "killed": 18,
+ "score": 0.947,
+ "equivalent": [
+  "drop hunk at src/click/core.py:280 (first added line: ':param show_envvar: Show the environment variable of options in their')",
+  "drop hunk at src/click/core.py:343 (first added line: 'show_envvar: bool | None')",
+  "drop hunk at src/click/core.py:2919 (first added line: 'shown on the help page and error messages. Environment variables')",
+  "drop hunk at src/click/core.py:2952 (first added line: '.. versionchanged:: 8.6.0')",
+  "drop hunk at src/click/core.py:3000 (first added line: 'show_envvar: bool | None')"
+ ],
+ "by_kind": {
+  "hunk_drop": {
+   "mutants": 5,
+   "killed": 5
+  },
+  "operator": {
+   "mutants": 9,
+   "killed": 9
+  },
+  "deletion": {
+   "mutants": 5,
+   "killed": 4
+  }
+ },
+ "survivors": [
+  "delete `return` statement at src/click/core.py:3287: 'return False'"
+ ],
+ "details": [
+  {
+   "mutant_id": "hunk-0-0",
+   "kind": "hunk_drop",
+   "file": "src/click/core.py",
+   "line": 280,
+   "description": "drop hunk at src/click/core.py:280 (first added line: ':param show_envvar: Show the environment variable of options in their')",
+   "equivalent": true,
+   "reward": null,
+   "killed": null,
+   "note": "equivalent: the hunk only changes docstrings, comments or annotations"
+  },
+  {
+   "mutant_id": "hunk-0-1",
+   "kind": "hunk_drop",
+   "file": "src/click/core.py",
+   "line": 343,
+   "description": "drop hunk at src/click/core.py:343 (first added line: 'show_envvar: bool | None')",
+   "equivalent": true,
+   "reward": null,
+   "killed": null,
+   "note": "equivalent: the hunk only changes docstrings, comments or annotations"
+  },
+  {
+   "mutant_id": "hunk-0-2",
+   "kind": "hunk_drop",
+   "file": "src/click/core.py",
+   "line": 368,
+   "description": "drop hunk at src/click/core.py:368 (first added line: 'show_envvar: bool | None = None,')",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "1321 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "hunk-0-3",
+   "kind": "hunk_drop",
+   "file": "src/click/core.py",
+   "line": 516,
+   "description": "drop hunk at src/click/core.py:516 (first added line: 'if show_envvar is None and parent is not None:')",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "236 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "hunk-0-4",
+   "kind": "hunk_drop",
+   "file": "src/click/core.py",
+   "line": 2919,
+   "description": "drop hunk at src/click/core.py:2919 (first added line: 'shown on the help page and error messages. Environment variables')",
+   "equivalent": true,
+   "reward": null,
+   "killed": null,
+   "note": "equivalent: the hunk only changes docstrings, comments or annotations"
+  },
+  {
+   "mutant_id": "hunk-0-5",
+   "kind": "hunk_drop",
+   "file": "src/click/core.py",
+   "line": 2952,
+   "description": "drop hunk at src/click/core.py:2952 (first added line: '.. versionchanged:: 8.6.0')",
+   "equivalent": true,
+   "reward": null,
+   "killed": null,
+   "note": "equivalent: the hunk only changes docstrings, comments or annotations"
+  },
+  {
+   "mutant_id": "hunk-0-6",
+   "kind": "hunk_drop",
+   "file": "src/click/core.py",
+   "line": 3000,
+   "description": "drop hunk at src/click/core.py:3000 (first added line: 'show_envvar: bool | None')",
+   "equivalent": true,
+   "reward": null,
+   "killed": null,
+   "note": "equivalent: the hunk only changes docstrings, comments or annotations"
+  },
+  {
+   "mutant_id": "hunk-0-7",
+   "kind": "hunk_drop",
+   "file": "src/click/core.py",
+   "line": 3019,
+   "description": "drop hunk at src/click/core.py:3019 (first added line: 'show_envvar: bool | None = None,')",
+   "equivalent": false,
+   "reward": 0.5625,
+   "killed": true,
+   "note": "9/16 feature tests passing"
+  },
+  {
+   "mutant_id": "hunk-0-8",
+   "kind": "hunk_drop",
+   "file": "src/click/core.py",
+   "line": 3273,
+   "description": "drop hunk at src/click/core.py:3273 (first added line: 'def _should_show_envvar(self, ctx: Context | None) -> bool:')",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "182 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "hunk-0-9",
+   "kind": "hunk_drop",
+   "file": "src/click/core.py",
+   "line": 3463,
+   "description": "drop hunk at src/click/core.py:3463 (first added line: 'if self._should_show_envvar(ctx):')",
+   "equivalent": false,
+   "reward": 0.8125,
+   "killed": true,
+   "note": "13/16 feature tests passing"
+  },
+  {
+   "mutant_id": "op-core-519-0",
+   "kind": "operator",
+   "file": "src/click/core.py",
+   "line": 519,
+   "description": "is -> is not at src/click/core.py:519: 'if show_envvar is None and parent is not None:' -> 'if show_envvar is not None and parent is not None:'",
+   "equivalent": false,
+   "reward": 0.8125,
+   "killed": true,
+   "note": "13/16 feature tests passing"
+  },
+  {
+   "mutant_id": "op-core-519-1",
+   "kind": "operator",
+   "file": "src/click/core.py",
+   "line": 519,
+   "description": "and -> or at src/click/core.py:519: 'if show_envvar is None and parent is not None:' -> 'if show_envvar is None or parent is not None:'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "1321 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "op-core-519-2",
+   "kind": "operator",
+   "file": "src/click/core.py",
+   "line": 519,
+   "description": "remove `not` at src/click/core.py:519: 'if show_envvar is None and parent is not None:' -> 'if show_envvar is None and parent is None:'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "1321 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "op-core-3281-3",
+   "kind": "operator",
+   "file": "src/click/core.py",
+   "line": 3281,
+   "description": "remove `not` at src/click/core.py:3281: 'if self.show_envvar is not None:' -> 'if self.show_envvar is None:'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "11 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "op-core-3284-4",
+   "kind": "operator",
+   "file": "src/click/core.py",
+   "line": 3284,
+   "description": "remove `not` at src/click/core.py:3284: 'if ctx is not None and ctx.show_envvar is not None:' -> 'if ctx is None and ctx.show_envvar is not None:'",
+   "equivalent": false,
+   "reward": 0.625,
+   "killed": true,
+   "note": "10/16 feature tests passing"
+  },
+  {
+   "mutant_id": "op-core-3284-5",
+   "kind": "operator",
+   "file": "src/click/core.py",
+   "line": 3284,
+   "description": "and -> or at src/click/core.py:3284: 'if ctx is not None and ctx.show_envvar is not None:' -> 'if ctx is not None or ctx.show_envvar is not None:'",
+   "equivalent": false,
+   "reward": 0.9375,
+   "killed": true,
+   "note": "15/16 feature tests passing"
+  },
+  {
+   "mutant_id": "op-core-3284-6",
+   "kind": "operator",
+   "file": "src/click/core.py",
+   "line": 3284,
+   "description": "remove `not` at src/click/core.py:3284: 'if ctx is not None and ctx.show_envvar is not None:' -> 'if ctx is not None and ctx.show_envvar is None:'",
+   "equivalent": false,
+   "reward": 0.6875,
+   "killed": true,
+   "note": "11/16 feature tests passing"
+  },
+  {
+   "mutant_id": "op-core-3287-7",
+   "kind": "operator",
+   "file": "src/click/core.py",
+   "line": 3287,
+   "description": "False -> True at src/click/core.py:3287: 'return False' -> 'return True'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "18 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "op-core-3296-8",
+   "kind": "operator",
+   "file": "src/click/core.py",
+   "line": 3296,
+   "description": "and -> or at src/click/core.py:3296: 'if self._should_show_envvar(ctx) and self.envvar:' -> 'if self._should_show_envvar(ctx) or self.envvar:'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "20 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "del-core-520-0",
+   "kind": "deletion",
+   "file": "src/click/core.py",
+   "line": 520,
+   "description": "delete `assign` statement at src/click/core.py:520: 'show_envvar = parent.show_envvar'",
+   "equivalent": false,
+   "reward": 0.875,
+   "killed": true,
+   "note": "14/16 feature tests passing"
+  },
+  {
+   "mutant_id": "del-core-525-1",
+   "kind": "deletion",
+   "file": "src/click/core.py",
+   "line": 525,
+   "description": "delete `assign` statement at src/click/core.py:525: 'self.show_envvar = show_envvar'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "301 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "del-core-3282-2",
+   "kind": "deletion",
+   "file": "src/click/core.py",
+   "line": 3282,
+   "description": "delete `return` statement at src/click/core.py:3282: 'return self.show_envvar'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "11 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "del-core-3285-3",
+   "kind": "deletion",
+   "file": "src/click/core.py",
+   "line": 3285,
+   "description": "delete `return` statement at src/click/core.py:3285: 'return ctx.show_envvar'",
+   "equivalent": false,
+   "reward": 0.6875,
+   "killed": true,
+   "note": "11/16 feature tests passing"
+  },
+  {
+   "mutant_id": "del-core-3287-4",
+   "kind": "deletion",
+   "file": "src/click/core.py",
+   "line": 3287,
+   "description": "delete `return` statement at src/click/core.py:3287: 'return False'",
+   "equivalent": false,
+   "reward": 1.0,
+   "killed": false,
+   "note": "16/16 feature tests passing"
+  }
+ ]
+}

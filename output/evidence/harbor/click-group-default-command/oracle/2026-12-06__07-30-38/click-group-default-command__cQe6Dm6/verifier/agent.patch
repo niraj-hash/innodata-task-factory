@@ -1,0 +1,113 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..192c393 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1689,8 +1689,15 @@ class Group(Command):
+         all the commands. If ``invoke_without_command`` is enabled, the value
+         will be the value returned by the group's callback, or an empty list if
+         ``chain`` is enabled.
++    :param default_command: The name of a registered subcommand to invoke,
++        without arguments, when the group is called without a subcommand. The
++        group's callback runs first. ``no_args_is_help`` defaults to ``False``
++        when this is set. Not supported with ``chain``.
+     :param kwargs: Other arguments passed to :class:`Command`.
+ 
++    .. versionchanged:: 8.6.0
++        Added the ``default_command`` parameter.
++
+     .. versionchanged:: 8.0
+         The ``commands`` argument can be a list of command objects.
+ 
+@@ -1725,6 +1732,7 @@ class Group(Command):
+     invoke_without_command: bool
+     subcommand_metavar: str
+     chain: bool
++    default_command: str | None
+     _result_callback: t.Callable[..., t.Any] | None
+ 
+     def __init__(
+@@ -1738,8 +1746,12 @@ class Group(Command):
+         subcommand_metavar: str | None = None,
+         chain: bool = False,
+         result_callback: t.Callable[..., t.Any] | None = None,
++        default_command: str | None = None,
+         **kwargs: t.Any,
+     ) -> None:
++        if default_command is not None and chain:
++            raise TypeError("'default_command' is not supported with 'chain=True'.")
++
+         super().__init__(name, **kwargs)
+ 
+         if commands is None:
+@@ -1751,7 +1763,7 @@ class Group(Command):
+         self.commands = commands
+ 
+         if no_args_is_help is None:
+-            no_args_is_help = not invoke_without_command
++            no_args_is_help = not invoke_without_command and default_command is None
+ 
+         self.no_args_is_help = no_args_is_help
+         self.invoke_without_command = invoke_without_command
+@@ -1764,13 +1776,15 @@ class Group(Command):
+                     subcommand_metavar = "[COMMAND1] [ARGS]... [COMMAND2 [ARGS]...]..."
+                 else:
+                     subcommand_metavar = "COMMAND1 [ARGS]... [COMMAND2 [ARGS]...]..."
+-            elif invoke_without_command:
++            elif invoke_without_command or default_command is not None:
+                 subcommand_metavar = "[COMMAND] [ARGS]..."
+             else:
+                 subcommand_metavar = "COMMAND [ARGS]..."
+ 
+         self.subcommand_metavar = subcommand_metavar
+         self.chain = chain
++        #: The name of the subcommand invoked when no subcommand is given.
++        self.default_command = default_command
+         # The result callback that is stored. This can be set or
+         # overridden with the :func:`result_callback` decorator.
+         self._result_callback = result_callback
+@@ -1798,6 +1812,10 @@ class Group(Command):
+                 commands[name] = command.to_info_dict(sub_ctx)
+ 
+         info_dict.update(commands=commands, chain=self.chain)
++
++        if self.default_command is not None:
++            info_dict["default_command"] = self.default_command
++
+         return info_dict
+ 
+     def add_command(self, cmd: Command, name: str | None = None) -> None:
+@@ -1997,6 +2015,10 @@ class Group(Command):
+             rows = []
+             for subcommand, cmd in commands:
+                 help = cmd.get_short_help_str(limit)
++
++                if subcommand == self.default_command:
++                    help = f"{help} {_('(default)')}".lstrip()
++
+                 rows.append((subcommand, help))
+ 
+             if rows:
+@@ -2024,6 +2046,23 @@ class Group(Command):
+             return value
+ 
+         if not ctx._protected_args:
++            if self.default_command is not None:
++                cmd_name = self.default_command
++                cmd = self.get_command(ctx, cmd_name)
++
++                if cmd is None:
++                    raise RuntimeError(
++                        f"Default command {cmd_name!r} is not a registered"
++                        f" subcommand of the group {self.name!r}."
++                    )
++
++                with ctx:
++                    ctx.invoked_subcommand = cmd_name
++                    super().invoke(ctx)
++                    sub_ctx = cmd.make_context(cmd_name, [], parent=ctx)
++                    with sub_ctx:
++                        return _process_result(sub_ctx.command.invoke(sub_ctx))
++
+             if self.invoke_without_command:
+                 # No subcommand was invoked, so the result callback is
+                 # invoked with the group return value for regular

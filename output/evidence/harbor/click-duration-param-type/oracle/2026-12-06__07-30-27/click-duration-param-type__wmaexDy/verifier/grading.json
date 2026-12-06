@@ -1,0 +1,47 @@
+{
+ "reward": 1.0,
+ "reason": "30/30 feature tests passing",
+ "fail_to_pass": {
+  "total": 30,
+  "passed": 30,
+  "not_passing": []
+ },
+ "pass_to_pass": {
+  "total": 2434,
+  "not_passing": [],
+  "not_passing_count": 0
+ },
+ "collect_errors": [],
+ "outcomes": {
+  "tests/test_duration_param_type.py::test_bare_number_is_seconds[2.5-expected1]": "passed",
+  "tests/test_duration_param_type.py::test_bare_number_is_seconds[45-expected0]": "passed",
+  "tests/test_duration_param_type.py::test_decimal_and_all_units[1.5h-expected0]": "passed",
+  "tests/test_duration_param_type.py::test_decimal_and_all_units[1m5s-expected2]": "passed",
+  "tests/test_duration_param_type.py::test_decimal_and_all_units[250ms-expected1]": "passed",
+  "tests/test_duration_param_type.py::test_decimal_and_all_units[2w1d-expected3]": "passed",
+  "tests/test_duration_param_type.py::test_default_map": "passed",
+  "tests/test_duration_param_type.py::test_envvar": "passed",
+  "tests/test_duration_param_type.py::test_help_metavar_and_repr": "passed",
+  "tests/test_duration_param_type.py::test_invalid_value_raises_bad_parameter": "passed",
+  "tests/test_duration_param_type.py::test_invalid_values[-5s]": "passed",
+  "tests/test_duration_param_type.py::test_invalid_values[1h 30m]": "passed",
+  "tests/test_duration_param_type.py::test_invalid_values[1h1h]": "passed",
+  "tests/test_duration_param_type.py::test_invalid_values[1x]": "passed",
+  "tests/test_duration_param_type.py::test_invalid_values[]": "passed",
+  "tests/test_duration_param_type.py::test_invalid_values[abc]": "passed",
+  "tests/test_duration_param_type.py::test_invalid_values[h]": "passed",
+  "tests/test_duration_param_type.py::test_overflow_is_invalid": "passed",
+  "tests/test_duration_param_type.py::test_prompt": "passed",
+  "tests/test_duration_param_type.py::test_seconds_unit": "passed",
+  "tests/test_duration_param_type.py::test_segments_in_any_order[1h30m]": "passed",
+  "tests/test_duration_param_type.py::test_segments_in_any_order[30m1h]": "passed",
+  "tests/test_duration_param_type.py::test_string_default": "passed",
+  "tests/test_duration_param_type.py::test_surrounding_whitespace_stripped": "passed",
+  "tests/test_duration_param_type.py::test_timedelta_default": "passed",
+  "tests/test_duration_param_type.py::test_timedelta_passes_through": "passed",
+  "tests/test_duration_param_type.py::test_to_info_dict": "passed",
+  "tests/test_duration_param_type.py::test_units_case_insensitive[1H]": "passed",
+  "tests/test_duration_param_type.py::test_units_case_insensitive[1h30M]": "passed",
+  "tests/test_duration_param_type.py::test_units_case_insensitive[250MS]": "passed"
+ }
+}

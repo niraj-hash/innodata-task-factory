@@ -1,0 +1,54 @@
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..40578a8 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -881,10 +881,49 @@ class BoolParamType(ParamType[bool]):
+             )
+         return normalized
+ 
++    def shell_complete(
++        self, ctx: Context, param: Parameter, incomplete: str
++    ) -> list[CompletionItem]:
++        """Complete boolean spellings that start with the incomplete value.
++
++        An empty incomplete value suggests ``true`` and ``false`` only.
++        Otherwise every recognized multi-character spelling, and ``1`` and
++        ``0``, is matched case-insensitively. Single-letter states like ``t``
++        or ``y`` are never suggested on their own.
++
++        :param ctx: Invocation context for this command.
++        :param param: The parameter that is requesting completion.
++        :param incomplete: Value being completed. May be empty.
++
++        .. versionadded:: 8.6.0
++        """
++        from click.shell_completion import CompletionItem
++
++        if not incomplete:
++            return [CompletionItem("true"), CompletionItem("false")]
++
++        incomplete = incomplete.lower()
++        return [
++            CompletionItem(c) for c in _BOOL_COMPLETIONS if c.startswith(incomplete)
++        ]
++
+     def __repr__(self) -> str:
+         return "BOOL"
+ 
+ 
++# Spellings suggested by BoolParamType.shell_complete, in suggestion order.
++_BOOL_COMPLETIONS: t.Final[tuple[str, ...]] = (
++    "true",
++    "false",
++    "yes",
++    "no",
++    "on",
++    "off",
++    "1",
++    "0",
++)
++
++
+ class UUIDParameterType(ParamType[uuid.UUID]):
+     name = "uuid"
+ 

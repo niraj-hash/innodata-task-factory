@@ -1,0 +1,26 @@
+  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:08 0:00:00
+adhoc • nop
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 0.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 8s
+Results written to 
+/Users/niraj/Documents/new-service/innodata-task-factory/runs/click-8.5.1/eviden
+ce/harbor/click-option-conflicts-with/nop/2026-12-06__07-41-01/result.json
+Inspect results by running `harbor view 
+/Users/niraj/Documents/new-service/innodata-task-factory/runs/click-8.5.1/eviden
+ce/harbor/click-option-conflicts-with/nop`
+Share results by running `harbor upload 
+/Users/niraj/Documents/new-service/innodata-task-factory/runs/click-8.5.1/eviden
+ce/harbor/click-option-conflicts-with/nop/2026-12-06__07-41-01`
+

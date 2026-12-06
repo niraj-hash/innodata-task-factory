@@ -1,0 +1,56 @@
+{
+ "reward": 0.0,
+ "reason": "0/19 feature tests passing",
+ "fail_to_pass": {
+  "total": 19,
+  "passed": 0,
+  "not_passing": [
+   "tests/test_bool_type_value_completion.py::test_bash_formatting",
+   "tests/test_bool_type_value_completion.py::test_boolean_argument_completion",
+   "tests/test_bool_type_value_completion.py::test_case_insensitive[TR-expect1]",
+   "tests/test_bool_type_value_completion.py::test_case_insensitive[Y-expect0]",
+   "tests/test_bool_type_value_completion.py::test_custom_shell_complete_takes_precedence",
+   "tests/test_bool_type_value_completion.py::test_empty_incomplete_suggests_true_false",
+   "tests/test_bool_type_value_completion.py::test_flag_option_does_not_consume_value_completion",
+   "tests/test_bool_type_value_completion.py::test_items_are_plain_completion_items",
+   "tests/test_bool_type_value_completion.py::test_no_match_returns_empty_list",
+   "tests/test_bool_type_value_completion.py::test_option_value_empty_incomplete",
+   "tests/test_bool_type_value_completion.py::test_prefix_matches[0-expect7]",
+   "tests/test_bool_type_value_completion.py::test_prefix_matches[1-expect6]",
+   "tests/test_bool_type_value_completion.py::test_prefix_matches[f-expect1]",
+   "tests/test_bool_type_value_completion.py::test_prefix_matches[n-expect3]",
+   "tests/test_bool_type_value_completion.py::test_prefix_matches[o-expect4]",
+   "tests/test_bool_type_value_completion.py::test_prefix_matches[of-expect5]",
+   "tests/test_bool_type_value_completion.py::test_prefix_matches[t-expect0]",
+   "tests/test_bool_type_value_completion.py::test_prefix_matches[y-expect2]",
+   "tests/test_bool_type_value_completion.py::test_single_letter_states_not_suggested"
+  ]
+ },
+ "pass_to_pass": {
+  "total": 2434,
+  "not_passing": [],
+  "not_passing_count": 0
+ },
+ "collect_errors": [],
+ "outcomes": {
+  "tests/test_bool_type_value_completion.py::test_bash_formatting": "failed",
+  "tests/test_bool_type_value_completion.py::test_boolean_argument_completion": "failed",
+  "tests/test_bool_type_value_completion.py::test_case_insensitive[TR-expect1]": "failed",
+  "tests/test_bool_type_value_completion.py::test_case_insensitive[Y-expect0]": "failed",
+  "tests/test_bool_type_value_completion.py::test_custom_shell_complete_takes_precedence": "failed",
+  "tests/test_bool_type_value_completion.py::test_empty_incomplete_suggests_true_false": "failed",
+  "tests/test_bool_type_value_completion.py::test_flag_option_does_not_consume_value_completion": "failed",
+  "tests/test_bool_type_value_completion.py::test_items_are_plain_completion_items": "failed",
+  "tests/test_bool_type_value_completion.py::test_no_match_returns_empty_list": "failed",
+  "tests/test_bool_type_value_completion.py::test_option_value_empty_incomplete": "failed",
+  "tests/test_bool_type_value_completion.py::test_prefix_matches[0-expect7]": "failed",
+  "tests/test_bool_type_value_completion.py::test_prefix_matches[1-expect6]": "failed",
+  "tests/test_bool_type_value_completion.py::test_prefix_matches[f-expect1]": "failed",
+  "tests/test_bool_type_value_completion.py::test_prefix_matches[n-expect3]": "failed",
+  "tests/test_bool_type_value_completion.py::test_prefix_matches[o-expect4]": "failed",
+  "tests/test_bool_type_value_completion.py::test_prefix_matches[of-expect5]": "failed",
+  "tests/test_bool_type_value_completion.py::test_prefix_matches[t-expect0]": "failed",
+  "tests/test_bool_type_value_completion.py::test_prefix_matches[y-expect2]": "failed",
+  "tests/test_bool_type_value_completion.py::test_single_letter_states_not_suggested": "failed"
+ }
+}

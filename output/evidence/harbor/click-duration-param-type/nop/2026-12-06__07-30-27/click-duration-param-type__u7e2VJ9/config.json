@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/Users/niraj/Documents/new-service/innodata-task-factory/runs/click-8.5.1/tasks/click-duration-param-type"
+    },
+    "trial_name": "click-duration-param-type__u7e2VJ9",
+    "trials_dir": "/Users/niraj/Documents/new-service/innodata-task-factory/runs/click-8.5.1/evidence/harbor/click-duration-param-type/nop/2026-12-06__07-30-27",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "7b4228a8-7097-4579-92c5-5f770d643b47"
+}

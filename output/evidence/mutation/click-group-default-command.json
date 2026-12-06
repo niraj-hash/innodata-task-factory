@@ -1,0 +1,313 @@
+{
+ "task": "click-group-default-command",
+ "mutants": 24,
+ "killed": 24,
+ "score": 1.0,
+ "equivalent": [
+  "drop hunk at src/click/core.py:1689 (first added line: ':param default_command: The name of a registered subcommand to invoke,')",
+  "drop hunk at src/click/core.py:1732 (first added line: 'default_command: str | None')"
+ ],
+ "by_kind": {
+  "hunk_drop": {
+   "mutants": 6,
+   "killed": 6
+  },
+  "operator": {
+   "mutants": 7,
+   "killed": 7
+  },
+  "deletion": {
+   "mutants": 11,
+   "killed": 11
+  }
+ },
+ "survivors": [],
+ "details": [
+  {
+   "mutant_id": "hunk-0-0",
+   "kind": "hunk_drop",
+   "file": "src/click/core.py",
+   "line": 1689,
+   "description": "drop hunk at src/click/core.py:1689 (first added line: ':param default_command: The name of a registered subcommand to invoke,')",
+   "equivalent": true,
+   "reward": null,
+   "killed": null,
+   "note": "equivalent: the hunk only changes docstrings, comments or annotations"
+  },
+  {
+   "mutant_id": "hunk-0-1",
+   "kind": "hunk_drop",
+   "file": "src/click/core.py",
+   "line": 1732,
+   "description": "drop hunk at src/click/core.py:1732 (first added line: 'default_command: str | None')",
+   "equivalent": true,
+   "reward": null,
+   "killed": null,
+   "note": "equivalent: the hunk only changes docstrings, comments or annotations"
+  },
+  {
+   "mutant_id": "hunk-0-2",
+   "kind": "hunk_drop",
+   "file": "src/click/core.py",
+   "line": 1746,
+   "description": "drop hunk at src/click/core.py:1746 (first added line: 'default_command: str | None = None,')",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "141 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "hunk-0-3",
+   "kind": "hunk_drop",
+   "file": "src/click/core.py",
+   "line": 1763,
+   "description": "drop hunk at src/click/core.py:1763 (first added line: 'no_args_is_help = not invoke_without_command and default_command is None')",
+   "equivalent": false,
+   "reward": 0.6111,
+   "killed": true,
+   "note": "11/18 feature tests passing"
+  },
+  {
+   "mutant_id": "hunk-0-4",
+   "kind": "hunk_drop",
+   "file": "src/click/core.py",
+   "line": 1776,
+   "description": "drop hunk at src/click/core.py:1776 (first added line: 'elif invoke_without_command or default_command is not None:')",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "19 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "hunk-0-5",
+   "kind": "hunk_drop",
+   "file": "src/click/core.py",
+   "line": 1812,
+   "description": "drop hunk at src/click/core.py:1812 (first added line: 'if self.default_command is not None:')",
+   "equivalent": false,
+   "reward": 0.9444,
+   "killed": true,
+   "note": "17/18 feature tests passing"
+  },
+  {
+   "mutant_id": "hunk-0-6",
+   "kind": "hunk_drop",
+   "file": "src/click/core.py",
+   "line": 2015,
+   "description": "drop hunk at src/click/core.py:2015 (first added line: 'if subcommand == self.default_command:')",
+   "equivalent": false,
+   "reward": 0.8889,
+   "killed": true,
+   "note": "16/18 feature tests passing"
+  },
+  {
+   "mutant_id": "hunk-0-7",
+   "kind": "hunk_drop",
+   "file": "src/click/core.py",
+   "line": 2046,
+   "description": "drop hunk at src/click/core.py:2046 (first added line: 'if self.default_command is not None:')",
+   "equivalent": false,
+   "reward": 0.6111,
+   "killed": true,
+   "note": "11/18 feature tests passing"
+  },
+  {
+   "mutant_id": "op-core-1752-0",
+   "kind": "operator",
+   "file": "src/click/core.py",
+   "line": 1752,
+   "description": "remove `not` at src/click/core.py:1752: 'if default_command is not None and chain:' -> 'if default_command is None and chain:'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "18 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "op-core-1752-1",
+   "kind": "operator",
+   "file": "src/click/core.py",
+   "line": 1752,
+   "description": "and -> or at src/click/core.py:1752: 'if default_command is not None and chain:' -> 'if default_command is not None or chain:'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "18 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "del-core-1753-0",
+   "kind": "deletion",
+   "file": "src/click/core.py",
+   "line": 1753,
+   "description": "delete `raise` statement at src/click/core.py:1753: 'raise TypeError(\"\\'default_command\\' is not supported with \\'chain=True\\'.\")'",
+   "equivalent": false,
+   "reward": 0.9444,
+   "killed": true,
+   "note": "17/18 feature tests passing"
+  },
+  {
+   "mutant_id": "del-core-1766-1",
+   "kind": "deletion",
+   "file": "src/click/core.py",
+   "line": 1766,
+   "description": "delete `assign` statement at src/click/core.py:1766: 'no_args_is_help = not invoke_without_command and default_command is None'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "1 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "op-core-1766-3",
+   "kind": "operator",
+   "file": "src/click/core.py",
+   "line": 1766,
+   "description": "and -> or at src/click/core.py:1766: 'no_args_is_help = not invoke_without_command and default_command is None' -> 'no_args_is_help = not invoke_without_command or default_command is None'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "3 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "op-core-1779-5",
+   "kind": "operator",
+   "file": "src/click/core.py",
+   "line": 1779,
+   "description": "or -> and at src/click/core.py:1779: 'elif invoke_without_command or default_command is not None:' -> 'elif invoke_without_command and default_command is not None:'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "1 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "op-core-1779-6",
+   "kind": "operator",
+   "file": "src/click/core.py",
+   "line": 1779,
+   "description": "remove `not` at src/click/core.py:1779: 'elif invoke_without_command or default_command is not None:' -> 'elif invoke_without_command or default_command is None:'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "2 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "del-core-1787-2",
+   "kind": "deletion",
+   "file": "src/click/core.py",
+   "line": 1787,
+   "description": "delete `assign` statement at src/click/core.py:1787: 'self.default_command = default_command'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "19 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "del-core-1817-3",
+   "kind": "deletion",
+   "file": "src/click/core.py",
+   "line": 1817,
+   "description": "delete `assign` statement at src/click/core.py:1817: 'info_dict[\"default_command\"] = self.default_command'",
+   "equivalent": false,
+   "reward": 0.9444,
+   "killed": true,
+   "note": "17/18 feature tests passing"
+  },
+  {
+   "mutant_id": "op-core-2019-8",
+   "kind": "operator",
+   "file": "src/click/core.py",
+   "line": 2019,
+   "description": "== -> != at src/click/core.py:2019: 'if subcommand == self.default_command:' -> 'if subcommand != self.default_command:'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "1 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "del-core-2020-4",
+   "kind": "deletion",
+   "file": "src/click/core.py",
+   "line": 2020,
+   "description": "delete `assign` statement at src/click/core.py:2020: 'help = f\"{help} {_(\\'(default)\\')}\".lstrip()'",
+   "equivalent": false,
+   "reward": 0.8889,
+   "killed": true,
+   "note": "16/18 feature tests passing"
+  },
+  {
+   "mutant_id": "del-core-2050-5",
+   "kind": "deletion",
+   "file": "src/click/core.py",
+   "line": 2050,
+   "description": "delete `assign` statement at src/click/core.py:2050: 'cmd_name = self.default_command'",
+   "equivalent": false,
+   "reward": 0.6111,
+   "killed": true,
+   "note": "11/18 feature tests passing"
+  },
+  {
+   "mutant_id": "op-core-2053-10",
+   "kind": "operator",
+   "file": "src/click/core.py",
+   "line": 2053,
+   "description": "is -> is not at src/click/core.py:2053: 'if cmd is None:' -> 'if cmd is not None:'",
+   "equivalent": false,
+   "reward": 0.6111,
+   "killed": true,
+   "note": "11/18 feature tests passing"
+  },
+  {
+   "mutant_id": "del-core-2054-7",
+   "kind": "deletion",
+   "file": "src/click/core.py",
+   "line": 2054,
+   "description": "delete `raise` statement at src/click/core.py:2054: 'raise RuntimeError('",
+   "equivalent": false,
+   "reward": 0.9444,
+   "killed": true,
+   "note": "17/18 feature tests passing"
+  },
+  {
+   "mutant_id": "del-core-2060-8",
+   "kind": "deletion",
+   "file": "src/click/core.py",
+   "line": 2060,
+   "description": "delete `assign` statement at src/click/core.py:2060: 'ctx.invoked_subcommand = cmd_name'",
+   "equivalent": false,
+   "reward": 0.8889,
+   "killed": true,
+   "note": "16/18 feature tests passing"
+  },
+  {
+   "mutant_id": "del-core-2061-9",
+   "kind": "deletion",
+   "file": "src/click/core.py",
+   "line": 2061,
+   "description": "delete `expr` statement at src/click/core.py:2061: 'super().invoke(ctx)'",
+   "equivalent": false,
+   "reward": 0.8889,
+   "killed": true,
+   "note": "16/18 feature tests passing"
+  },
+  {
+   "mutant_id": "del-core-2062-10",
+   "kind": "deletion",
+   "file": "src/click/core.py",
+   "line": 2062,
+   "description": "delete `assign` statement at src/click/core.py:2062: 'sub_ctx = cmd.make_context(cmd_name, [], parent=ctx)'",
+   "equivalent": false,
+   "reward": 0.6667,
+   "killed": true,
+   "note": "12/18 feature tests passing"
+  },
+  {
+   "mutant_id": "del-core-2064-11",
+   "kind": "deletion",
+   "file": "src/click/core.py",
+   "line": 2064,
+   "description": "delete `return` statement at src/click/core.py:2064: 'return _process_result(sub_ctx.command.invoke(sub_ctx))'",
+   "equivalent": false,
+   "reward": 0.6667,
+   "killed": true,
+   "note": "12/18 feature tests passing"
+  }
+ ]
+}

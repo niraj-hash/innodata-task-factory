@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/Users/niraj/Documents/new-service/innodata-task-factory/runs/click-8.5.1/tasks/click-duration-param-type"
+    },
+    "trial_name": "click-duration-param-type__kY3QyJY",
+    "trials_dir": "/Users/niraj/Documents/new-service/innodata-task-factory/runs/click-8.5.1/evidence/harbor/click-duration-param-type/oracle/2026-12-06__07-40-38",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "968e7188-a109-42e6-94be-16ae2a152dff"
+}

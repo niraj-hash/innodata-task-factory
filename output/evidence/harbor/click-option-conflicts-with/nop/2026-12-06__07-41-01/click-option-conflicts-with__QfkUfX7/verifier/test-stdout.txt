@@ -1,0 +1,16 @@
+FAILED tests/test_option_conflicts_with.py::test_either_alone_succeeds[args1-json=False quiet=True]
+FAILED tests/test_option_conflicts_with.py::test_either_alone_succeeds[args2-json=False quiet=False]
+FAILED tests/test_option_conflicts_with.py::test_reversed_order_still_errors
+FAILED tests/test_option_conflicts_with.py::test_envvar_counts_as_explicit - ...
+FAILED tests/test_option_conflicts_with.py::test_auto_envvar_prefix_counts_as_explicit
+FAILED tests/test_option_conflicts_with.py::test_default_map_does_not_conflict
+FAILED tests/test_option_conflicts_with.py::test_default_does_not_conflict - ...
+FAILED tests/test_option_conflicts_with.py::test_declaring_option_from_default_does_not_conflict
+FAILED tests/test_option_conflicts_with.py::test_prompt_counts_as_explicit - ...
+FAILED tests/test_option_conflicts_with.py::test_conflict_with_argument - Typ...
+FAILED tests/test_option_conflicts_with.py::test_multiple_names - TypeError: ...
+FAILED tests/test_option_conflicts_with.py::test_unknown_name_raises_value_error
+FAILED tests/test_option_conflicts_with.py::test_resilient_parsing_skips_check
+FAILED tests/test_option_conflicts_with.py::test_to_info_dict_includes_conflicts_with
+20 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 3.04s
+[verifier] reward=0.0 (0/20 feature tests passing)

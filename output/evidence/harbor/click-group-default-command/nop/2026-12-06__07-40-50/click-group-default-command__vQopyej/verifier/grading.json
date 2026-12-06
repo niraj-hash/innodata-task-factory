@@ -1,0 +1,54 @@
+{
+ "reward": 0.0,
+ "reason": "0/18 feature tests passing",
+ "fail_to_pass": {
+  "total": 18,
+  "passed": 0,
+  "not_passing": [
+   "tests/test_group_default_command.py::test_chain_raises_type_error",
+   "tests/test_group_default_command.py::test_command_collection_source_default",
+   "tests/test_group_default_command.py::test_default_command_attribute",
+   "tests/test_group_default_command.py::test_default_command_return_value_standalone_false",
+   "tests/test_group_default_command.py::test_explicit_no_args_is_help_still_shows_help",
+   "tests/test_group_default_command.py::test_explicit_subcommand_dispatched",
+   "tests/test_group_default_command.py::test_group_callback_runs_first_and_sees_invoked_subcommand",
+   "tests/test_group_default_command.py::test_group_options_parsed_then_default_runs",
+   "tests/test_group_default_command.py::test_help_marks_default_command",
+   "tests/test_group_default_command.py::test_help_marks_default_command_without_help",
+   "tests/test_group_default_command.py::test_no_args_is_help_defaults_false",
+   "tests/test_group_default_command.py::test_no_args_runs_default",
+   "tests/test_group_default_command.py::test_result_callback_receives_default_return_value",
+   "tests/test_group_default_command.py::test_to_info_dict_includes_default_command",
+   "tests/test_group_default_command.py::test_unknown_token_exception_type",
+   "tests/test_group_default_command.py::test_unknown_token_raises_no_such_command",
+   "tests/test_group_default_command.py::test_unresolvable_default_raises_runtime_error",
+   "tests/test_group_default_command.py::test_usage_shows_optional_command"
+  ]
+ },
+ "pass_to_pass": {
+  "total": 2434,
+  "not_passing": [],
+  "not_passing_count": 0
+ },
+ "collect_errors": [],
+ "outcomes": {
+  "tests/test_group_default_command.py::test_chain_raises_type_error": "failed",
+  "tests/test_group_default_command.py::test_command_collection_source_default": "failed",
+  "tests/test_group_default_command.py::test_default_command_attribute": "failed",
+  "tests/test_group_default_command.py::test_default_command_return_value_standalone_false": "failed",
+  "tests/test_group_default_command.py::test_explicit_no_args_is_help_still_shows_help": "failed",
+  "tests/test_group_default_command.py::test_explicit_subcommand_dispatched": "failed",
+  "tests/test_group_default_command.py::test_group_callback_runs_first_and_sees_invoked_subcommand": "failed",
+  "tests/test_group_default_command.py::test_group_options_parsed_then_default_runs": "failed",
+  "tests/test_group_default_command.py::test_help_marks_default_command": "failed",
+  "tests/test_group_default_command.py::test_help_marks_default_command_without_help": "failed",
+  "tests/test_group_default_command.py::test_no_args_is_help_defaults_false": "failed",
+  "tests/test_group_default_command.py::test_no_args_runs_default": "failed",
+  "tests/test_group_default_command.py::test_result_callback_receives_default_return_value": "failed",
+  "tests/test_group_default_command.py::test_to_info_dict_includes_default_command": "failed",
+  "tests/test_group_default_command.py::test_unknown_token_exception_type": "failed",
+  "tests/test_group_default_command.py::test_unknown_token_raises_no_such_command": "failed",
+  "tests/test_group_default_command.py::test_unresolvable_default_raises_runtime_error": "failed",
+  "tests/test_group_default_command.py::test_usage_shows_optional_command": "failed"
+ }
+}

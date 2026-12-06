@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/Users/niraj/Documents/new-service/innodata-task-factory/runs/click-8.5.1/tasks/click-bool-type-value-completion"
+    },
+    "trial_name": "click-bool-type-value-completion__Vz9XhBo",
+    "trials_dir": "/Users/niraj/Documents/new-service/innodata-task-factory/runs/click-8.5.1/evidence/harbor/click-bool-type-value-completion/oracle/2026-12-06__07-30-05",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "c224ca88-ab8e-4b4f-8845-86b5fe93aae9"
+}

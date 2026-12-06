@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/Users/niraj/Documents/new-service/innodata-task-factory/runs/click-8.5.1/tasks/click-context-show-envvar-setting"
+    },
+    "trial_name": "click-context-show-envvar-settin__asNogEX",
+    "trials_dir": "/Users/niraj/Documents/new-service/innodata-task-factory/runs/click-8.5.1/evidence/harbor/click-context-show-envvar-setting/nop/2026-12-06__07-40-28",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "7744380d-249a-4f6a-a4a3-25f98885dbc3"
+}

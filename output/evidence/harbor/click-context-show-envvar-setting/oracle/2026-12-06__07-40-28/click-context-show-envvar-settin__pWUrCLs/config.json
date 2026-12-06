@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/Users/niraj/Documents/new-service/innodata-task-factory/runs/click-8.5.1/tasks/click-context-show-envvar-setting"
+    },
+    "trial_name": "click-context-show-envvar-settin__pWUrCLs",
+    "trials_dir": "/Users/niraj/Documents/new-service/innodata-task-factory/runs/click-8.5.1/evidence/harbor/click-context-show-envvar-setting/oracle/2026-12-06__07-40-28",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "d3caaafb-6af0-4a61-bd51-f7cc24bb9144"
+}

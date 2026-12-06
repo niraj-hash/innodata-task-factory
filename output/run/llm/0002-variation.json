@@ -1,0 +1,42 @@
+{
+ "stage": "variation",
+ "seconds": 5.8,
+ "stop_reason": "end_turn",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 171474
+  },
+  "cache_creation_input_tokens": 171474,
+  "cache_read_input_tokens": 0,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 4,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 171474
+    },
+    "cache_creation_input_tokens": 171474,
+    "cache_read_input_tokens": 0,
+    "input_tokens": 4,
+    "model": null,
+    "output_tokens": 22,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 22,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "server_tool_use": null,
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "prompt": "Here are the feature tasks selected for one repository. Judge whether they are substantively\ndifferent from each other: different behaviour, rules or interactions, not just renamed or reworded\nversions of the same mechanism. List any pairs that are too similar.\n\n[bool-type-value-completion] (shell_completion) Complete boolean values for BOOL-typed options and arguments\n- `BoolParamType.shell_complete(ctx, param, incomplete)` returns a list of `CompletionItem` with type `plain`.\n- When `incomplete` is the empty string, the result values are exactly `[\"true\", \"false\"]` in that order.\n- When `incomplete` is non-empty, candidates are taken in the fixed order `true, false, yes, no, on, off, 1, 0` and filtered by `candidate.startswith(incomplete.lower())`.\n- Single-letter states (`t`, `f`, `y`, `n`) are never suggested on their own.\n- An incomplete value matching nothing returns an empty list.\n- A custom `shell_complete` callback on the parameter still takes precedence over the type completion.\n- Boolean flag options (is_flag) still get no value completion; their next token completes as usual.\n\n[context-show-envvar-setting] (help_output) Add a Context-level show_envvar setting inherited by all options\n- `Context(show_envvar=None)`; when None and a parent exists, it inherits `parent.show_envvar`. Settable through `context_settings={\"show_envvar\": True}`.\n- `Option(show_envvar=None)` is the new default. An option's effective value is its own `show_envvar` if not None, else `ctx.show_envvar`, else False.\n- Explicit `Option(show_envvar=False)` hides the env var even when the context enables it; explicit True shows it even when the context is False or None.\n- With the effective value true, help shows `[env var: NAME]` for explicit envvars and for auto envvars derived from `auto_envvar_prefix`, exactly as `show_envvar=True` does today.\n- `Option.get_error_hint(ctx)` appends ` (env var: 'NAME')` using the effective value; when `ctx` is None only the option's own setting applies (None treated as False).\n- Subcommand contexts inherit the setting from the group's context.\n- Options without any envvar (no explicit envvar and no auto prefix) show nothing, as today.\n\n[duration-param-type] (parameter_type) Add a click.Duration parameter type that parses human-friendly durations into timedelta\n- `click.Duration()` converts to `datetime.timedelta`; its `name` is `\"duration\"`, so the default metavar is `DURATION` and `repr()` is `DURATION`.\n- Accepted string grammar after stripping surrounding whitespace: one or more `<number><unit>` segments with no separators, where number is an int or decimal (`1`, `1.5`) and unit is one of `w`, `d`, `h`, `m`, `s`, `ms` (case-insensitive). Example: `1h30m` -> timedelta(hours=1, minutes=30).\n- A string consisting only of a number (int or decimal, e.g. `45` or `2.5`) is interpreted as seconds.\n- Each unit may appear at most once in a value; segments may appear in any order. `1h1h` is invalid.\n- Negative values, empty strings, unknown units and any other text fail with `BadParameter` whose message is `{value!r} is not a valid duration.` (value as originally given).\n- A `datetime.timedelta` value passed in (e.g. as a Python default) is returned unchanged.\n- `to_info_dict()` returns `{\"param_type\": \"Duration\", \"name\": \"duration\"}`.\n\n[group-default-command] (command_structure) Add Group(default_command=...) to run a subcommand when none is given\n- `Group(default_command=None)`; also accepted via `@click.group(default_command=\"status\")`. Stored as `group.default_command`.\n- When `default_command` is set and `no_args_is_help` is not given explicitly, `no_args_is_help` defaults to False.\n- When no subcommand token remains after parsing the group's options, the group callback is invoked, then the command named `default_command` is resolved via `get_command` and invoked with a sub-context created by `make_context(name, [], parent=ctx)`; `ctx.invoked_subcommand` is set to that name before the group callback runs.\n- The default subcommand's return value goes through the group's result callback, like a normally invoked subcommand.\n- If the name cannot be resolved at invocation time, `RuntimeError` is raised with message containing `Default command` and the name.\n- Using `default_command` together with `chain=True` raises TypeError at construction.\n- If a token is given that is not a known command, NoSuchCommand is raised as before (no fallback to the default).\n- The default `subcommand_metavar` becomes `[COMMAND] [ARGS]...`, and the default command's row in the Commands help section gets the suffix ` (default)` appended to its short help.\n- `to_info_dict()` of the group includes `default_command`.\n\n[option-conflicts-with] (parameter_rules) Add Option(conflicts_with=...) to reject mutually incompatible options\n- `Option(conflicts_with=...)` accepts a parameter name string or a sequence of parameter names (Python names, e.g. `\"quiet\"`); it is stored as a tuple on `option.conflicts_with` (empty tuple by default).\n- A parameter counts as explicitly provided when its `ctx.get_parameter_source(name)` is `COMMANDLINE`, `ENVIRONMENT` or `PROMPT`. DEFAULT_MAP and DEFAULT sources never trigger a conflict.\n- If an option and one of its conflicting parameters are both explicitly provided, a `click.UsageError` is raised with message `Option {a} cannot be used together with {b}.` where `{a}` and `{b}` are the `get_error_hint(ctx)` strings of the declaring option and the conflicting parameter (e.g. `Option '--json' cannot be used together with '--quiet'.`).\n- The relation is checked from the declaring side only, but the error triggers regardless of the order the user typed the options.\n- The check runs in `Command.parse_args` after all parameters have been processed and before extra-argument checking; it is skipped entirely when `ctx.resilient_parsing` is true.\n- If a name in `conflicts_with` does not match any parameter of the command, a `ValueError` is raised during parsing with message containing `conflicts_with refers to unknown parameter` and the name.\n- `Option.to_info_dict()` includes `\"conflicts_with\"` as a list.",
+ "output": {
+  "distinct": true,
+  "overlapping_pairs": []
+ }
+}

@@ -1,0 +1,325 @@
+{
+ "task": "click-option-conflicts-with",
+ "mutants": 24,
+ "killed": 24,
+ "score": 1.0,
+ "equivalent": [
+  "drop hunk at src/click/core.py:2980 (first added line: ':param conflicts_with: Name, or sequence of names, of other parameters of')",
+  "drop hunk at src/click/core.py:3036 (first added line: 'conflicts_with: tuple[str, ...]')",
+  "drop hunk at src/click/core.py:3265 (first added line: '.. versionchanged:: 8.6.0')"
+ ],
+ "by_kind": {
+  "hunk_drop": {
+   "mutants": 6,
+   "killed": 6
+  },
+  "operator": {
+   "mutants": 7,
+   "killed": 7
+  },
+  "deletion": {
+   "mutants": 11,
+   "killed": 11
+  }
+ },
+ "survivors": [],
+ "details": [
+  {
+   "mutant_id": "hunk-0-0",
+   "kind": "hunk_drop",
+   "file": "src/click/core.py",
+   "line": 171,
+   "description": "drop hunk at src/click/core.py:171 (first added line: 'def _check_option_conflicts(ctx: Context, params: cabc.Sequence[Parameter]) -> N')",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "897 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "hunk-0-1",
+   "kind": "hunk_drop",
+   "file": "src/click/core.py",
+   "line": 1414,
+   "description": "drop hunk at src/click/core.py:1414 (first added line: 'params = self.get_params(ctx)')",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "897 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "hunk-0-2",
+   "kind": "hunk_drop",
+   "file": "src/click/core.py",
+   "line": 1429,
+   "description": "drop hunk at src/click/core.py:1429 (first added line: 'if not ctx.resilient_parsing:')",
+   "equivalent": false,
+   "reward": 0.55,
+   "killed": true,
+   "note": "11/20 feature tests passing"
+  },
+  {
+   "mutant_id": "hunk-0-3",
+   "kind": "hunk_drop",
+   "file": "src/click/core.py",
+   "line": 2980,
+   "description": "drop hunk at src/click/core.py:2980 (first added line: ':param conflicts_with: Name, or sequence of names, of other parameters of')",
+   "equivalent": true,
+   "reward": null,
+   "killed": null,
+   "note": "equivalent: the hunk only changes docstrings, comments or annotations"
+  },
+  {
+   "mutant_id": "hunk-0-4",
+   "kind": "hunk_drop",
+   "file": "src/click/core.py",
+   "line": 3036,
+   "description": "drop hunk at src/click/core.py:3036 (first added line: 'conflicts_with: tuple[str, ...]')",
+   "equivalent": true,
+   "reward": null,
+   "killed": null,
+   "note": "equivalent: the hunk only changes docstrings, comments or annotations"
+  },
+  {
+   "mutant_id": "hunk-0-5",
+   "kind": "hunk_drop",
+   "file": "src/click/core.py",
+   "line": 3057,
+   "description": "drop hunk at src/click/core.py:3057 (first added line: 'conflicts_with: str | cabc.Sequence[str] | None = None,')",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "1371 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "hunk-0-6",
+   "kind": "hunk_drop",
+   "file": "src/click/core.py",
+   "line": 3069,
+   "description": "drop hunk at src/click/core.py:3069 (first added line: 'if conflicts_with is None:')",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "911 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "hunk-0-7",
+   "kind": "hunk_drop",
+   "file": "src/click/core.py",
+   "line": 3265,
+   "description": "drop hunk at src/click/core.py:3265 (first added line: '.. versionchanged:: 8.6.0')",
+   "equivalent": true,
+   "reward": null,
+   "killed": null,
+   "note": "equivalent: the hunk only changes docstrings, comments or annotations"
+  },
+  {
+   "mutant_id": "hunk-0-8",
+   "kind": "hunk_drop",
+   "file": "src/click/core.py",
+   "line": 3287,
+   "description": "drop hunk at src/click/core.py:3287 (first added line: 'if self.conflicts_with:')",
+   "equivalent": false,
+   "reward": 0.95,
+   "killed": true,
+   "note": "19/20 feature tests passing"
+  },
+  {
+   "mutant_id": "del-core-185-0",
+   "kind": "deletion",
+   "file": "src/click/core.py",
+   "line": 185,
+   "description": "delete `assign` statement at src/click/core.py:185: 'explicit_sources = {'",
+   "equivalent": false,
+   "reward": 0.3,
+   "killed": true,
+   "note": "6/20 feature tests passing"
+  },
+  {
+   "mutant_id": "del-core-190-1",
+   "kind": "deletion",
+   "file": "src/click/core.py",
+   "line": 190,
+   "description": "delete `assign` statement at src/click/core.py:190: 'params_by_name = {param.name: param for param in params if param.name}'",
+   "equivalent": false,
+   "reward": 0.25,
+   "killed": true,
+   "note": "5/20 feature tests passing"
+  },
+  {
+   "mutant_id": "op-core-193-2",
+   "kind": "operator",
+   "file": "src/click/core.py",
+   "line": 193,
+   "description": "remove `not` at src/click/core.py:193: 'if not isinstance(param, Option) or not param.conflicts_with:' -> 'if isinstance(param, Option) or not param.conflicts_with:'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "91 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "op-core-193-3",
+   "kind": "operator",
+   "file": "src/click/core.py",
+   "line": 193,
+   "description": "or -> and at src/click/core.py:193: 'if not isinstance(param, Option) or not param.conflicts_with:' -> 'if not isinstance(param, Option) and not param.conflicts_with:'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "91 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "op-core-193-4",
+   "kind": "operator",
+   "file": "src/click/core.py",
+   "line": 193,
+   "description": "remove `not` at src/click/core.py:193: 'if not isinstance(param, Option) or not param.conflicts_with:' -> 'if not isinstance(param, Option) or param.conflicts_with:'",
+   "equivalent": false,
+   "reward": 0.55,
+   "killed": true,
+   "note": "11/20 feature tests passing"
+  },
+  {
+   "mutant_id": "op-core-197-6",
+   "kind": "operator",
+   "file": "src/click/core.py",
+   "line": 197,
+   "description": "remove `not` at src/click/core.py:197: 'if name not in params_by_name:' -> 'if name in params_by_name:'",
+   "equivalent": false,
+   "reward": 0.25,
+   "killed": true,
+   "note": "5/20 feature tests passing"
+  },
+  {
+   "mutant_id": "del-core-198-2",
+   "kind": "deletion",
+   "file": "src/click/core.py",
+   "line": 198,
+   "description": "delete `raise` statement at src/click/core.py:198: 'raise ValueError('",
+   "equivalent": false,
+   "reward": 0.95,
+   "killed": true,
+   "note": "19/20 feature tests passing"
+  },
+  {
+   "mutant_id": "op-core-203-7",
+   "kind": "operator",
+   "file": "src/click/core.py",
+   "line": 203,
+   "description": "remove `not` at src/click/core.py:203: 'if ctx.get_parameter_source(param.name) not in explicit_sources:' -> 'if ctx.get_parameter_source(param.name) in explicit_sources:'",
+   "equivalent": false,
+   "reward": 0.5,
+   "killed": true,
+   "note": "10/20 feature tests passing"
+  },
+  {
+   "mutant_id": "op-core-207-9",
+   "kind": "operator",
+   "file": "src/click/core.py",
+   "line": 207,
+   "description": "in -> not in at src/click/core.py:207: 'if ctx.get_parameter_source(name) in explicit_sources:' -> 'if ctx.get_parameter_source(name) not in explicit_sources:'",
+   "equivalent": false,
+   "reward": 0.45,
+   "killed": true,
+   "note": "9/20 feature tests passing"
+  },
+  {
+   "mutant_id": "del-core-208-3",
+   "kind": "deletion",
+   "file": "src/click/core.py",
+   "line": 208,
+   "description": "delete `assign` statement at src/click/core.py:208: 'other = params_by_name[name]'",
+   "equivalent": false,
+   "reward": 0.6,
+   "killed": true,
+   "note": "12/20 feature tests passing"
+  },
+  {
+   "mutant_id": "del-core-209-4",
+   "kind": "deletion",
+   "file": "src/click/core.py",
+   "line": 209,
+   "description": "delete `raise` statement at src/click/core.py:209: 'raise UsageError('",
+   "equivalent": false,
+   "reward": 0.6,
+   "killed": true,
+   "note": "12/20 feature tests passing"
+  },
+  {
+   "mutant_id": "del-core-1417-5",
+   "kind": "deletion",
+   "file": "src/click/core.py",
+   "line": 1417,
+   "description": "delete `assign` statement at src/click/core.py:1417: 'params = self.get_params(ctx)'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "1187 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "del-core-1433-6",
+   "kind": "deletion",
+   "file": "src/click/core.py",
+   "line": 1433,
+   "description": "delete `expr` statement at src/click/core.py:1433: '_check_option_conflicts(ctx, params)'",
+   "equivalent": false,
+   "reward": 0.55,
+   "killed": true,
+   "note": "11/20 feature tests passing"
+  },
+  {
+   "mutant_id": "op-core-3072-12",
+   "kind": "operator",
+   "file": "src/click/core.py",
+   "line": 3072,
+   "description": "is -> is not at src/click/core.py:3072: 'if conflicts_with is None:' -> 'if conflicts_with is not None:'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "1371 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "del-core-3073-7",
+   "kind": "deletion",
+   "file": "src/click/core.py",
+   "line": 3073,
+   "description": "delete `assign` statement at src/click/core.py:3073: 'self.conflicts_with = ()'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "911 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "del-core-3075-8",
+   "kind": "deletion",
+   "file": "src/click/core.py",
+   "line": 3075,
+   "description": "delete `assign` statement at src/click/core.py:3075: 'self.conflicts_with = (conflicts_with,)'",
+   "equivalent": false,
+   "reward": 0.25,
+   "killed": true,
+   "note": "5/20 feature tests passing"
+  },
+  {
+   "mutant_id": "del-core-3077-9",
+   "kind": "deletion",
+   "file": "src/click/core.py",
+   "line": 3077,
+   "description": "delete `assign` statement at src/click/core.py:3077: 'self.conflicts_with = tuple(conflicts_with)'",
+   "equivalent": false,
+   "reward": 0.85,
+   "killed": true,
+   "note": "17/20 feature tests passing"
+  },
+  {
+   "mutant_id": "del-core-3292-10",
+   "kind": "deletion",
+   "file": "src/click/core.py",
+   "line": 3292,
+   "description": "delete `assign` statement at src/click/core.py:3292: 'info_dict[\"conflicts_with\"] = list(self.conflicts_with)'",
+   "equivalent": false,
+   "reward": 0.95,
+   "killed": true,
+   "note": "19/20 feature tests passing"
+  }
+ ]
+}

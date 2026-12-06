@@ -1,0 +1,399 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+.................FFFFFFFFFFFFFFFFFFF...............x.................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+.......................................................sssssssssssssssss [ 63%]
+ssss..................ss................................................ [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+..........................s............................................. [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+..............................                                           [100%]
+=================================== FAILURES ===================================
+____________________ test_items_are_plain_completion_items _____________________
+
+    def test_items_are_plain_completion_items():
+        from click.shell_completion import CompletionItem
+    
+        items = _type_complete("")
+>       assert items
+E       assert []
+
+tests/test_bool_type_value_completion.py:33: AssertionError
+__________________ test_empty_incomplete_suggests_true_false ___________________
+
+    def test_empty_incomplete_suggests_true_false():
+>       assert [c.value for c in _type_complete("")] == ["true", "false"]
+E       AssertionError: assert [] == ['true', 'false']
+E         
+E         Right contains 2 more items, first extra item: 'true'
+E         Use -v to get more diff
+
+tests/test_bool_type_value_completion.py:39: AssertionError
+______________________ test_option_value_empty_incomplete ______________________
+
+    def test_option_value_empty_incomplete():
+>       assert _get_words(_bool_option_cli(), ["--cache"], "") == ["true", "false"]
+E       AssertionError: assert [] == ['true', 'false']
+E         
+E         Right contains 2 more items, first extra item: 'true'
+E         Use -v to get more diff
+
+tests/test_bool_type_value_completion.py:43: AssertionError
+________________________ test_prefix_matches[t-expect0] ________________________
+
+incomplete = 't', expect = ['true']
+
+    @pytest.mark.parametrize(
+        ("incomplete", "expect"),
+        [
+            ("t", ["true"]),
+            ("f", ["false"]),
+            ("y", ["yes"]),
+            ("n", ["no"]),
+            ("o", ["on", "off"]),
+            ("of", ["off"]),
+            ("1", ["1"]),
+            ("0", ["0"]),
+        ],
+    )
+    def test_prefix_matches(incomplete, expect):
+>       assert _get_words(_bool_option_cli(), ["--cache"], incomplete) == expect
+E       AssertionError: assert [] == ['true']
+E         
+E         Right contains one more item: 'true'
+E         Use -v to get more diff
+
+tests/test_bool_type_value_completion.py:60: AssertionError
+________________________ test_prefix_matches[f-expect1] ________________________
+
+incomplete = 'f', expect = ['false']
+
+    @pytest.mark.parametrize(
+        ("incomplete", "expect"),
+        [
+            ("t", ["true"]),
+            ("f", ["false"]),
+            ("y", ["yes"]),
+            ("n", ["no"]),
+            ("o", ["on", "off"]),
+            ("of", ["off"]),
+            ("1", ["1"]),
+            ("0", ["0"]),
+        ],
+    )
+    def test_prefix_matches(incomplete, expect):
+>       assert _get_words(_bool_option_cli(), ["--cache"], incomplete) == expect
+E       AssertionError: assert [] == ['false']
+E         
+E         Right contains one more item: 'false'
+E         Use -v to get more diff
+
+tests/test_bool_type_value_completion.py:60: AssertionError
+________________________ test_prefix_matches[y-expect2] ________________________
+
+incomplete = 'y', expect = ['yes']
+
+    @pytest.mark.parametrize(
+        ("incomplete", "expect"),
+        [
+            ("t", ["true"]),
+            ("f", ["false"]),
+            ("y", ["yes"]),
+            ("n", ["no"]),
+            ("o", ["on", "off"]),
+            ("of", ["off"]),
+            ("1", ["1"]),
+            ("0", ["0"]),
+        ],
+    )
+    def test_prefix_matches(incomplete, expect):
+>       assert _get_words(_bool_option_cli(), ["--cache"], incomplete) == expect
+E       AssertionError: assert [] == ['yes']
+E         
+E         Right contains one more item: 'yes'
+E         Use -v to get more diff
+
+tests/test_bool_type_value_completion.py:60: AssertionError
+________________________ test_prefix_matches[n-expect3] ________________________
+
+incomplete = 'n', expect = ['no']
+
+    @pytest.mark.parametrize(
+        ("incomplete", "expect"),
+        [
+            ("t", ["true"]),
+            ("f", ["false"]),
+            ("y", ["yes"]),
+            ("n", ["no"]),
+            ("o", ["on", "off"]),
+            ("of", ["off"]),
+            ("1", ["1"]),
+            ("0", ["0"]),
+        ],
+    )
+    def test_prefix_matches(incomplete, expect):
+>       assert _get_words(_bool_option_cli(), ["--cache"], incomplete) == expect
+E       AssertionError: assert [] == ['no']
+E         
+E         Right contains one more item: 'no'
+E         Use -v to get more diff
+
+tests/test_bool_type_value_completion.py:60: AssertionError
+________________________ test_prefix_matches[o-expect4] ________________________
+
+incomplete = 'o', expect = ['on', 'off']
+
+    @pytest.mark.parametrize(
+        ("incomplete", "expect"),
+        [
+            ("t", ["true"]),
+            ("f", ["false"]),
+            ("y", ["yes"]),
+            ("n", ["no"]),
+            ("o", ["on", "off"]),
+            ("of", ["off"]),
+            ("1", ["1"]),
+            ("0", ["0"]),
+        ],
+    )
+    def test_prefix_matches(incomplete, expect):
+>       assert _get_words(_bool_option_cli(), ["--cache"], incomplete) == expect
+E       AssertionError: assert [] == ['on', 'off']
+E         
+E         Right contains 2 more items, first extra item: 'on'
+E         Use -v to get more diff
+
+tests/test_bool_type_value_completion.py:60: AssertionError
+_______________________ test_prefix_matches[of-expect5] ________________________
+
+incomplete = 'of', expect = ['off']
+
+    @pytest.mark.parametrize(
+        ("incomplete", "expect"),
+        [
+            ("t", ["true"]),
+            ("f", ["false"]),
+            ("y", ["yes"]),
+            ("n", ["no"]),
+            ("o", ["on", "off"]),
+            ("of", ["off"]),
+            ("1", ["1"]),
+            ("0", ["0"]),
+        ],
+    )
+    def test_prefix_matches(incomplete, expect):
+>       assert _get_words(_bool_option_cli(), ["--cache"], incomplete) == expect
+E       AssertionError: assert [] == ['off']
+E         
+E         Right contains one more item: 'off'
+E         Use -v to get more diff
+
+tests/test_bool_type_value_completion.py:60: AssertionError
+________________________ test_prefix_matches[1-expect6] ________________________
+
+incomplete = '1', expect = ['1']
+
+    @pytest.mark.parametrize(
+        ("incomplete", "expect"),
+        [
+            ("t", ["true"]),
+            ("f", ["false"]),
+            ("y", ["yes"]),
+            ("n", ["no"]),
+            ("o", ["on", "off"]),
+            ("of", ["off"]),
+            ("1", ["1"]),
+            ("0", ["0"]),
+        ],
+    )
+    def test_prefix_matches(incomplete, expect):
+>       assert _get_words(_bool_option_cli(), ["--cache"], incomplete) == expect
+E       AssertionError: assert [] == ['1']
+E         
+E         Right contains one more item: '1'
+E         Use -v to get more diff
+
+tests/test_bool_type_value_completion.py:60: AssertionError
+________________________ test_prefix_matches[0-expect7] ________________________
+
+incomplete = '0', expect = ['0']
+
+    @pytest.mark.parametrize(
+        ("incomplete", "expect"),
+        [
+            ("t", ["true"]),
+            ("f", ["false"]),
+            ("y", ["yes"]),
+            ("n", ["no"]),
+            ("o", ["on", "off"]),
+            ("of", ["off"]),
+            ("1", ["1"]),
+            ("0", ["0"]),
+        ],
+    )
+    def test_prefix_matches(incomplete, expect):
+>       assert _get_words(_bool_option_cli(), ["--cache"], incomplete) == expect
+E       AssertionError: assert [] == ['0']
+E         
+E         Right contains one more item: '0'
+E         Use -v to get more diff
+
+tests/test_bool_type_value_completion.py:60: AssertionError
+_______________________ test_case_insensitive[Y-expect0] _______________________
+
+incomplete = 'Y', expect = ['yes']
+
+    @pytest.mark.parametrize(("incomplete", "expect"), [("Y", ["yes"]), ("TR", ["true"])])
+    def test_case_insensitive(incomplete, expect):
+>       assert _get_words(_bool_option_cli(), ["--cache"], incomplete) == expect
+E       AssertionError: assert [] == ['yes']
+E         
+E         Right contains one more item: 'yes'
+E         Use -v to get more diff
+
+tests/test_bool_type_value_completion.py:65: AssertionError
+______________________ test_case_insensitive[TR-expect1] _______________________
+
+incomplete = 'TR', expect = ['true']
+
+    @pytest.mark.parametrize(("incomplete", "expect"), [("Y", ["yes"]), ("TR", ["true"])])
+    def test_case_insensitive(incomplete, expect):
+>       assert _get_words(_bool_option_cli(), ["--cache"], incomplete) == expect
+E       AssertionError: assert [] == ['true']
+E         
+E         Right contains one more item: 'true'
+E         Use -v to get more diff
+
+tests/test_bool_type_value_completion.py:65: AssertionError
+___________________ test_single_letter_states_not_suggested ____________________
+
+    def test_single_letter_states_not_suggested():
+        words = [c.value for c in _type_complete("t")]
+        assert "t" not in words
+>       assert words == ["true"]
+E       AssertionError: assert [] == ['true']
+E         
+E         Right contains one more item: 'true'
+E         Use -v to get more diff
+
+tests/test_bool_type_value_completion.py:71: AssertionError
+_______________________ test_no_match_returns_empty_list _______________________
+
+    def test_no_match_returns_empty_list():
+        # Suggestions narrow to nothing once the typed value stops matching.
+        cli = _bool_option_cli()
+>       assert _get_words(cli, ["--cache"], "fa") == ["false"]
+E       AssertionError: assert [] == ['false']
+E         
+E         Right contains one more item: 'false'
+E         Use -v to get more diff
+
+tests/test_bool_type_value_completion.py:77: AssertionError
+_______________________ test_boolean_argument_completion _______________________
+
+    def test_boolean_argument_completion():
+        cli = click.Command("cli", params=[click.Argument(["value"], type=click.BOOL)])
+>       assert _get_words(cli, [], "") == ["true", "false"]
+E       AssertionError: assert [] == ['true', 'false']
+E         
+E         Right contains 2 more items, first extra item: 'true'
+E         Use -v to get more diff
+
+tests/test_bool_type_value_completion.py:84: AssertionError
+_________________ test_custom_shell_complete_takes_precedence __________________
+
+    def test_custom_shell_complete_takes_precedence():
+        def custom(ctx, param, incomplete):
+            items = param.type.shell_complete(ctx, param, incomplete)
+            return [c.value.upper() for c in items]
+    
+        cli = _bool_option_cli(shell_complete=custom)
+>       assert _get_words(cli, ["--cache"], "") == ["TRUE", "FALSE"]
+E       AssertionError: assert [] == ['TRUE', 'FALSE']
+E         
+E         Right contains 2 more items, first extra item: 'TRUE'
+E         Use -v to get more diff
+
+tests/test_bool_type_value_completion.py:94: AssertionError
+______________ test_flag_option_does_not_consume_value_completion ______________
+
+    def test_flag_option_does_not_consume_value_completion():
+        cli = click.Command(
+            "cli",
+            params=[
+                click.Option(["--verbose"], is_flag=True),
+                click.Argument(["value"], type=click.BOOL),
+            ],
+        )
+        # The flag takes no value, so the next token completes the argument.
+>       assert _get_words(cli, ["--verbose"], "y") == ["yes"]
+E       AssertionError: assert [] == ['yes']
+E         
+E         Right contains one more item: 'yes'
+E         Use -v to get more diff
+
+tests/test_bool_type_value_completion.py:106: AssertionError
+_____________________________ test_bash_formatting _____________________________
+
+    def test_bash_formatting():
+        from click.shell_completion import BashComplete
+    
+        cli = _bool_option_cli()
+        comp = BashComplete(cli, {}, "cli", "_CLI_COMPLETE")
+        items = comp.get_completions(["--cache"], "")
+>       assert [comp.format_completion(item) for item in items] == [
+            "plain,true",
+            "plain,false",
+        ]
+E       AssertionError: assert [] == ['plain,true', 'plain,false']
+E         
+E         Right contains 2 more items, first extra item: 'plain,true'
+E         Use -v to get more diff
+
+tests/test_bool_type_value_completion.py:115: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_bool_type_value_completion.py::test_items_are_plain_completion_items
+FAILED tests/test_bool_type_value_completion.py::test_empty_incomplete_suggests_true_false
+FAILED tests/test_bool_type_value_completion.py::test_option_value_empty_incomplete
+FAILED tests/test_bool_type_value_completion.py::test_prefix_matches[t-expect0]
+FAILED tests/test_bool_type_value_completion.py::test_prefix_matches[f-expect1]
+FAILED tests/test_bool_type_value_completion.py::test_prefix_matches[y-expect2]
+FAILED tests/test_bool_type_value_completion.py::test_prefix_matches[n-expect3]
+FAILED tests/test_bool_type_value_completion.py::test_prefix_matches[o-expect4]
+FAILED tests/test_bool_type_value_completion.py::test_prefix_matches[of-expect5]
+FAILED tests/test_bool_type_value_completion.py::test_prefix_matches[1-expect6]
+FAILED tests/test_bool_type_value_completion.py::test_prefix_matches[0-expect7]
+FAILED tests/test_bool_type_value_completion.py::test_case_insensitive[Y-expect0]
+FAILED tests/test_bool_type_value_completion.py::test_case_insensitive[TR-expect1]
+FAILED tests/test_bool_type_value_completion.py::test_single_letter_states_not_suggested
+FAILED tests/test_bool_type_value_completion.py::test_no_match_returns_empty_list
+FAILED tests/test_bool_type_value_completion.py::test_boolean_argument_completion
+FAILED tests/test_bool_type_value_completion.py::test_custom_shell_complete_takes_precedence
+FAILED tests/test_bool_type_value_completion.py::test_flag_option_does_not_consume_value_completion
+FAILED tests/test_bool_type_value_completion.py::test_bash_formatting - Asser...
+19 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 2.65s

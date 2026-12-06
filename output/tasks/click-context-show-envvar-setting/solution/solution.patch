@@ -1,0 +1,128 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..ff04731 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -280,6 +280,13 @@ class Context:
+         value is not set, it defaults to the value from the parent
+         context. ``Command.show_default`` overrides this default for the
+         specific command.
++    :param show_envvar: Show the environment variable of options in their
++        help text and error messages. If this value is not set, it defaults
++        to the value from the parent context. ``Option.show_envvar``
++        overrides this default for the specific option.
++
++    .. versionchanged:: 8.6.0
++        Added the ``show_envvar`` parameter.
+ 
+     .. versionchanged:: 8.2
+         The ``protected_args`` attribute is deprecated and will be removed in
+@@ -336,6 +343,7 @@ class Context:
+     auto_envvar_prefix: str | None
+     color: bool | None
+     show_default: bool | None
++    show_envvar: bool | None
+     _close_callbacks: list[t.Callable[[], t.Any]]
+     _depth: int
+     _parameter_source: dict[str, ParameterSource]
+@@ -360,6 +368,7 @@ class Context:
+         token_normalize_func: t.Callable[[str], str] | None = None,
+         color: bool | None = None,
+         show_default: bool | None = None,
++        show_envvar: bool | None = None,
+     ) -> None:
+         #: the parent context or `None` if none exists.
+         self.parent = parent
+@@ -507,6 +516,14 @@ class Context:
+         #: Show option default values when formatting help text.
+         self.show_default = show_default
+ 
++        if show_envvar is None and parent is not None:
++            show_envvar = parent.show_envvar
++
++        #: Show option environment variables in help text and error messages.
++        #:
++        #: .. versionadded:: 8.6.0
++        self.show_envvar = show_envvar
++
+         self._close_callbacks = []
+         self._depth = 0
+         self._parameter_source = {}
+@@ -2902,8 +2919,9 @@ class Option(Parameter):
+         For single option boolean flags, the default remains hidden if
+         its value is ``False``.
+     :param show_envvar: Controls if an environment variable should be
+-        shown on the help page and error messages.
+-        Normally, environment variables are not shown.
++        shown on the help page and error messages. Environment variables
++        are not shown by default, unless :attr:`Context.show_envvar` is
++        ``True``. An explicit ``True`` or ``False`` overrides the context.
+     :param prompt: If set to ``True`` or a non empty string then the
+         user will be prompted for input. If set to ``True`` the prompt
+         will be the option name capitalized. A deprecated option cannot be
+@@ -2934,6 +2952,10 @@ class Option(Parameter):
+     :param hidden: hide this option from help outputs.
+     :param attrs: Other command arguments described in :class:`Parameter`.
+ 
++    .. versionchanged:: 8.6.0
++        ``show_envvar`` defaults to ``None``, which uses
++        :attr:`Context.show_envvar`.
++
+     .. versionchanged:: 8.4.0
+         Non-basic ``flag_value`` types (not ``str``, ``int``, ``float``, or
+         ``bool``) are passed through unchanged instead of being stringified.
+@@ -2978,7 +3000,7 @@ class Option(Parameter):
+     allow_from_autoenv: bool
+     show_default: bool | str | None
+     show_choices: bool
+-    show_envvar: bool
++    show_envvar: bool | None
+ 
+     def __init__(
+         self,
+@@ -2997,7 +3019,7 @@ class Option(Parameter):
+         help: str | None = None,
+         hidden: bool = False,
+         show_choices: bool = True,
+-        show_envvar: bool = False,
++        show_envvar: bool | None = None,
+         deprecated: bool | str = False,
+         **attrs: t.Any,
+     ) -> None:
+@@ -3251,9 +3273,27 @@ class Option(Parameter):
+             value = value()
+         return value
+ 
++    def _should_show_envvar(self, ctx: Context | None) -> bool:
++        """Resolve whether the environment variable is shown: the option's own
++        :attr:`show_envvar` if set, else :attr:`Context.show_envvar`, else
++        ``False``.
++        """
++        if self.show_envvar is not None:
++            return self.show_envvar
++
++        if ctx is not None and ctx.show_envvar is not None:
++            return ctx.show_envvar
++
++        return False
++
+     def get_error_hint(self, ctx: Context | None) -> str:
++        """
++        .. versionchanged:: 8.6.0
++            The env var is shown if :attr:`Context.show_envvar` is enabled and
++            the option does not set :attr:`show_envvar`.
++        """
+         result = super().get_error_hint(ctx)
+-        if self.show_envvar and self.envvar:
++        if self._should_show_envvar(ctx) and self.envvar:
+             envvars = [self.envvar] if isinstance(self.envvar, str) else self.envvar
+             # An environment variable is allowed to feature a space or a comma on all
+             # platforms, hence the quotes around each.
+@@ -3423,7 +3463,7 @@ class Option(Parameter):
+     def get_help_extra(self, ctx: Context) -> types.OptionHelpExtra:
+         extra: types.OptionHelpExtra = {}
+ 
+-        if self.show_envvar:
++        if self._should_show_envvar(ctx):
+             envvar = self.envvar
+ 
+             if not envvar and (

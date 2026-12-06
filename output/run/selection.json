@@ -1,0 +1,33 @@
+{
+ "selected": [
+  "bool-type-value-completion",
+  "context-show-envvar-setting",
+  "duration-param-type",
+  "group-default-command",
+  "option-conflicts-with"
+ ],
+ "reserves": [
+  "argument-auto-envvar",
+  "clirunner-isolated-environ",
+  "context-lookup-param-value",
+  "prompt-max-attempts",
+  "key-value-param-type",
+  "command-help-sections",
+  "hide-deprecated-from-completion",
+  "multi-value-item-bounds"
+ ],
+ "rejected": [
+  {
+   "slug": "envvar-file-secret-source",
+   "title": "Add envvar_file to read a parameter value from a file named by an environment variable",
+   "reasons": [
+    "low realism (2)"
+   ]
+  }
+ ],
+ "variation_check": {
+  "distinct": true,
+  "overlapping_pairs": []
+ },
+ "swaps": []
+}
