@@ -67,7 +67,7 @@ cp .env.example .env        # then put your ANTHROPIC_API_KEY in .env
 ```
 
 ```bash
-.venv/bin/python -m factory validate output/tasks              # Harbor nop/oracle for any folder of tasks
+.venv/bin/python -m factory validate output/tasks --evidence runs/check   # Harbor nop/oracle for any folder of tasks
 ```
 
 A run resumes where it stopped: each stage caches its output in the run folder.
@@ -108,4 +108,4 @@ runs/<name>/
 ```
 
 See `docs/TECHNICAL.md` for design decisions, assumptions, reused components, models and the
-variation strategy, and `docs/DEMO.md` for the walkthrough script.
+variation strategy, and `docs/DEMO.md` for the walkthrough (`scripts/demo.sh` steps through it).
