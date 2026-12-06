@@ -95,4 +95,4 @@ for r in json.load(open("$REUSE/evidence/validation.json")):
     print(f"  {r['task']:52} {r['agent']:7} reward={r['reward']} expected={r['expected']} {'OK' if r['ok'] else 'MISMATCH'}")
 EOF
 
-step "Done"
+printf '\n\033[1;36m== Done ==\033[0m\n'
