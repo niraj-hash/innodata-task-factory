@@ -21,12 +21,13 @@ from pathlib import Path
 from . import __version__, prompts, report
 from .config import Config
 from .llm import LLM
-from .models import FeatureIdea, IdeaBatch
+from .models import FeatureIdea, IdeaBatch, RepoProfile
 from .mutate import run_mutation
 from .package import TaskRecord, write_task
 from .repo import Repo
 from .sandbox import Sandbox
-from .stages import ImplResult, implement, ideate, instruct, screen, select, variation_check
+from .stages import (ImplResult, config_profile, derive_profile, implement, ideate, instruct, screen, select,
+                     variation_check)
 from .validate import validate_tasks
 from .verify import Baseline, snapshot
 
@@ -76,6 +77,7 @@ class Pipeline:
         self.upstream_sandbox: Sandbox | None = None
         self.baseline: Baseline | None = None
         self.llm: LLM | None = None
+        self._profile: RepoProfile | None = None
         self._system: list[dict] | None = None
         self.timings: dict[str, float] = {}
 
@@ -143,13 +145,33 @@ class Pipeline:
                                    r.test_overview(), r.changelog_head(), r.docs_index(), r.upstream_summary())
         self._system = LLM.system(ctx)
 
+    # -------------------------------------------------------------- profile
+    def profile(self) -> RepoProfile:
+        """The library's domain: from the config if it is complete, otherwise derived by the model."""
+        if self._profile:
+            return self._profile
+        cached = self._load("profile.json")
+        if cached:
+            self._profile = RepoProfile.model_validate(cached["profile"])
+            return self._profile
+        if self.cfg.profile.complete():
+            self._profile, source = config_profile(self.cfg), "config"
+        else:
+            self.ensure_llm()
+            self._profile, source = self._timed("profile", derive_profile, self.llm, self.cfg, self._system), "derived"
+        self._save("profile.json", {"source": source, "profile": self._profile.model_dump(mode="json")})
+        log.info("profile (%s): %d categories: %s", source, len(self._profile.categories),
+                 ", ".join(self._profile.ids()))
+        return self._profile
+
     # ------------------------------------------------------- idea selection
     def ideas(self) -> list[FeatureIdea]:
         cached = self._load("ideas.json")
         if cached:
             return IdeaBatch.model_validate(cached).ideas
+        profile = self.profile()
         self.ensure_llm()
-        ideas = self._timed("ideate", ideate, self.llm, self.cfg, self._system)
+        ideas = self._timed("ideate", ideate, self.llm, self.cfg, self._system, profile)
         self._save("ideas.json", IdeaBatch(ideas=ideas).model_dump(mode="json"))
         log.info("ideation: %d candidate ideas", len(ideas))
         return ideas
@@ -159,7 +181,7 @@ class Pipeline:
         by_slug = {i.slug: i for i in ideas}
         if cached:
             return [by_slug[s] for s in cached["selected"]], [by_slug[s] for s in cached["reserves"]]
-        kept, rejected = screen(ideas, self.repo)
+        kept, rejected = screen(ideas, self.repo, self.profile().ids())
         chosen, reserves = select(kept, self.cfg.factory.tasks)
         self.ensure_llm()
         check = variation_check(self.llm, self.cfg, self._system, chosen)
@@ -183,7 +205,7 @@ class Pipeline:
             "variation_check": check.model_dump(mode="json"),
             "swaps": swaps,
         })
-        log.info("selected: %s", ", ".join(f"{c.slug} [{c.category.value}]" for c in chosen))
+        log.info("selected: %s", ", ".join(f"{c.slug} [{c.category}]" for c in chosen))
         return chosen, reserves
 
     # --------------------------------------------------------- task making
@@ -197,11 +219,11 @@ class Pipeline:
             if state.get("status") == "packaged" and (self.tasks_dir / task_id).exists():
                 return TaskOutcome(idea, True, self.tasks_dir / task_id, state["metrics"])
         t0 = time.time()
-        log.info("[%s] implementing (%s)", idea.slug, idea.category.value)
+        log.info("[%s] implementing (%s)", idea.slug, idea.category)
         impl: ImplResult = implement(self.llm, self.cfg, self._system, self.repo, self.sandbox,
-                                     self.baseline, idea, work)
+                                     self.baseline, idea, work, self.profile())
         metrics = {
-            "category": idea.category.value,
+            "category": idea.category,
             "repair_rounds": impl.rounds,
             "agent_turns": impl.agent_turns,
             "agent_test_runs": impl.test_runs,
@@ -249,7 +271,7 @@ class Pipeline:
             "seconds": round(time.time() - t0, 1),
         })
         rec = TaskRecord(
-            task_id=task_id, slug=idea.slug, title=idea.title, category=idea.category.value,
+            task_id=task_id, slug=idea.slug, title=idea.title, category=idea.category,
             instruction=ins.instruction, solution_patch=impl.solution_patch, test_patch=impl.test_patch,
             fail_to_pass=impl.verification.fail_to_pass, pass_to_pass=self.baseline.pass_to_pass,
             new_test_files=impl.new_test_files,
@@ -280,7 +302,7 @@ class Pipeline:
                              x.category not in {q.category for q in queue}), reserves[0])
                 reserves.remove(pick)
                 queue.append(pick)
-                log.info("replacement: %s [%s]", pick.slug, pick.category.value)
+                log.info("replacement: %s [%s]", pick.slug, pick.category)
         self._save("outcomes.json", [
             {"slug": o.idea.slug, "ok": o.ok, "task": o.task_dir.name if o.task_dir else None,
              "error": o.error, "metrics": o.metrics} for o in done + failed])

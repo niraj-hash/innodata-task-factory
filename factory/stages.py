@@ -1,4 +1,4 @@
-"""The model-driven stages: ideate, select, implement (with verification loop), instruct + review."""
+"""The model-driven stages: profile, ideate, select, implement (with verification loop), instruct + review."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from . import prompts
 from .agent_tools import TOOLS, Workspace
 from .config import Config
 from .llm import LLM, LLMError
-from .models import FeatureIdea, IdeaBatch, TaskReview, VariationCheck
+from .models import FeatureIdea, IdeaBatch, RepoProfile, TaskReview, VariationCheck
 from .repo import Repo
 from .sandbox import Sandbox
 from .verify import Baseline, Verification, verify
@@ -19,12 +19,27 @@ from .verify import Baseline, Verification, verify
 log = logging.getLogger("factory")
 
 
+# ------------------------------------------------------------------ profile
+def derive_profile(llm: LLM, cfg: Config, system: list[dict]) -> RepoProfile:
+    """Ask the model for the library's domain (users, test helpers, variation categories).
+
+    Fields set in the config's [profile] win over the derived ones, so a person can pin any part."""
+    derived = llm.structured("profile", system, prompts.PROFILE_PROMPT.format(k="6-9"), RepoProfile,
+                             cfg.model.effort_ideate)
+    pinned = {k: v for k, v in vars(cfg.profile).items() if v}
+    return RepoProfile.model_validate({**derived.model_dump(mode="json"), **pinned})
+
+
+def config_profile(cfg: Config) -> RepoProfile:
+    return RepoProfile.model_validate(vars(cfg.profile))
+
+
 # ----------------------------------------------------------------- ideation
-def ideate(llm: LLM, cfg: Config, system: list[dict]) -> list[FeatureIdea]:
+def ideate(llm: LLM, cfg: Config, system: list[dict], profile: RepoProfile) -> list[FeatureIdea]:
     batch = llm.structured(
         "ideate",
         system + [{"type": "text", "text": prompts.IDEATE_ROLE}],
-        prompts.ideate_prompt(cfg.factory.candidates),
+        prompts.ideate_prompt(cfg.factory.candidates, profile),
         IdeaBatch,
         cfg.model.effort_ideate,
     )
@@ -43,11 +58,13 @@ def _jaccard(a: set, b: set) -> float:
     return len(a & b) / len(a | b) if a | b else 0.0
 
 
-def screen(ideas: list[FeatureIdea], repo: Repo) -> tuple[list[FeatureIdea], list[dict]]:
+def screen(ideas: list[FeatureIdea], repo: Repo, categories: list[str] | None = None) -> tuple[list[FeatureIdea], list[dict]]:
     """Hard filters. Every rejection is recorded with its reason."""
     kept, rejected, seen = [], [], set()
     for idea in ideas:
         reasons = []
+        if categories and idea.category not in categories:
+            reasons.append(f"unknown category ({idea.category})")
         if idea.is_bug_fix:
             reasons.append("bug fix")
         if idea.already_supported:
@@ -96,7 +113,7 @@ def select(ideas: list[FeatureIdea], k: int) -> tuple[list[FeatureIdea], list[Fe
 
 def variation_check(llm: LLM, cfg: Config, system: list[dict], ideas: list[FeatureIdea]) -> VariationCheck:
     text = "\n\n".join(
-        f"[{i.slug}] ({i.category.value}) {i.title}\n" + "\n".join(f"- {b}" for b in i.behaviors) for i in ideas)
+        f"[{i.slug}] ({i.category}) {i.title}\n" + "\n".join(f"- {b}" for b in i.behaviors) for i in ideas)
     return llm.structured("variation", system, prompts.SELECT_VARIATION_PROMPT.format(ideas=text),
                           VariationCheck, cfg.model.effort_review)
 
@@ -117,11 +134,13 @@ class ImplResult:
 
 
 def implement(llm: LLM, cfg: Config, system: list[dict], repo: Repo, sandbox: Sandbox, baseline: Baseline,
-              idea: FeatureIdea, work: Path) -> ImplResult:
+              idea: FeatureIdea, work: Path, profile: RepoProfile) -> ImplResult:
     worktree = repo.worktree(work / "repo")
     test_file = f"{cfg.repo.test_dir}/test_{idea.slug.replace('-', '_')}.py"
     ws = Workspace(worktree, cfg.repo.source_dirs, cfg.repo.test_dir, sandbox)
-    role = prompts.IMPLEMENT_ROLE.format(source_dirs=", ".join(cfg.repo.source_dirs), test_file=test_file)
+    role = prompts.IMPLEMENT_ROLE.format(
+        source_dirs=", ".join(cfg.repo.source_dirs), test_file=test_file, source_dir=cfg.repo.source_dirs[0],
+        package=cfg.repo.import_name, test_helpers=profile.test_helpers, test_dir=cfg.repo.test_dir)
     session = llm.agent("implement", system + [{"type": "text", "text": role}], TOOLS, ws.handlers(),
                         cfg.model.effort_implement, work / "agent_transcript.jsonl")
     res = ImplResult(ok=False)
@@ -176,7 +195,7 @@ def instruct(llm: LLM, cfg: Config, system: list[dict], idea: FeatureIdea, impl:
              max_rounds: int = 2, prefix: str = "") -> InstructResult:
     tests = "\n\n".join(f"# {p}\n{c}" for p, c in impl.new_test_files.items())
     writer = system + [{"type": "text", "text": prompts.INSTRUCT_ROLE}]
-    base_prompt = prompts.instruct_prompt(idea, impl.summary, impl.solution_patch, tests)
+    base_prompt = prompts.instruct_prompt(idea, impl.summary, impl.solution_patch, tests, cfg.repo.import_name)
     instruction = _unfence(llm.text("instruct", writer, base_prompt, cfg.model.effort_review))
     reviews = []
     fair = False

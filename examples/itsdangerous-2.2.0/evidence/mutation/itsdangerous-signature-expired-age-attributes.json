@@ -1,0 +1,90 @@
+{
+ "task": "itsdangerous-signature-expired-age-attributes",
+ "mutants": 6,
+ "killed": 6,
+ "score": 1.0,
+ "equivalent": [],
+ "by_kind": {
+  "hunk_drop": {
+   "mutants": 3,
+   "killed": 3
+  },
+  "operator": {
+   "mutants": 0,
+   "killed": 0
+  },
+  "deletion": {
+   "mutants": 3,
+   "killed": 3
+  }
+ },
+ "survivors": [],
+ "details": [
+  {
+   "mutant_id": "hunk-0-0",
+   "kind": "hunk_drop",
+   "file": "src/itsdangerous/exc.py",
+   "line": 60,
+   "description": "drop hunk at src/itsdangerous/exc.py:60 (first added line: '.. versionchanged:: 2.3')",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "6 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "hunk-1-0",
+   "kind": "hunk_drop",
+   "file": "src/itsdangerous/timed.py",
+   "line": 143,
+   "description": "drop hunk at src/itsdangerous/timed.py:143 (first added line: 'age=age,')",
+   "equivalent": false,
+   "reward": 0.4667,
+   "killed": true,
+   "note": "7/15 feature tests passing"
+  },
+  {
+   "mutant_id": "hunk-1-1",
+   "kind": "hunk_drop",
+   "file": "src/itsdangerous/timed.py",
+   "line": 152,
+   "description": "drop hunk at src/itsdangerous/timed.py:152 (first added line: 'age=age,')",
+   "equivalent": false,
+   "reward": 0.7333,
+   "killed": true,
+   "note": "11/15 feature tests passing"
+  },
+  {
+   "mutant_id": "del-exc-76-0",
+   "kind": "deletion",
+   "file": "src/itsdangerous/exc.py",
+   "line": 76,
+   "description": "delete `expr` statement at src/itsdangerous/exc.py:76: 'super().__init__(message, payload, date_signed)'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "6 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "del-exc-83-1",
+   "kind": "deletion",
+   "file": "src/itsdangerous/exc.py",
+   "line": 83,
+   "description": "delete `annassign` statement at src/itsdangerous/exc.py:83: 'self.age: int | None = age'",
+   "equivalent": false,
+   "reward": 0.0667,
+   "killed": true,
+   "note": "1/15 feature tests passing"
+  },
+  {
+   "mutant_id": "del-exc-89-2",
+   "kind": "deletion",
+   "file": "src/itsdangerous/exc.py",
+   "line": 89,
+   "description": "delete `annassign` statement at src/itsdangerous/exc.py:89: 'self.max_age: int | None = max_age'",
+   "equivalent": false,
+   "reward": 0.2,
+   "killed": true,
+   "note": "3/15 feature tests passing"
+  }
+ ]
+}

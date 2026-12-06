@@ -1,0 +1,120 @@
+[
+ {
+  "slug": "default-signer-kwargs-attribute",
+  "ok": true,
+  "task": "itsdangerous-default-signer-kwargs-attribute",
+  "error": "",
+  "metrics": {
+   "category": "serializer_configuration_and_salts",
+   "repair_rounds": 1,
+   "agent_turns": 9,
+   "agent_test_runs": 3,
+   "upstream_feature_tests_passing": 0,
+   "review_rounds": 1,
+   "review_fair": true,
+   "fail_to_pass": 18,
+   "pass_to_pass": 297,
+   "solution_lines_changed": 19,
+   "solution_files": [
+    "src/itsdangerous/serializer.py"
+   ],
+   "instruction_words": 564,
+   "seconds": 116.8
+  }
+ },
+ {
+  "slug": "max-age-timedelta",
+  "ok": true,
+  "task": "itsdangerous-max-age-timedelta",
+  "error": "",
+  "metrics": {
+   "category": "timestamp_and_expiry_rules",
+   "repair_rounds": 1,
+   "agent_turns": 12,
+   "agent_test_runs": 3,
+   "upstream_feature_tests_passing": 0,
+   "review_rounds": 1,
+   "review_fair": true,
+   "fail_to_pass": 16,
+   "pass_to_pass": 297,
+   "solution_lines_changed": 74,
+   "solution_files": [
+    "src/itsdangerous/timed.py"
+   ],
+   "instruction_words": 528,
+   "seconds": 136.7
+  }
+ },
+ {
+  "slug": "signature-expired-age-attributes",
+  "ok": true,
+  "task": "itsdangerous-signature-expired-age-attributes",
+  "error": "",
+  "metrics": {
+   "category": "error_reporting_and_exceptions",
+   "repair_rounds": 1,
+   "agent_turns": 5,
+   "agent_test_runs": 2,
+   "upstream_feature_tests_passing": 0,
+   "review_rounds": 1,
+   "review_fair": true,
+   "fail_to_pass": 15,
+   "pass_to_pass": 297,
+   "solution_lines_changed": 30,
+   "solution_files": [
+    "src/itsdangerous/exc.py",
+    "src/itsdangerous/timed.py"
+   ],
+   "instruction_words": 549,
+   "seconds": 75.5
+  }
+ },
+ {
+  "slug": "signer-key-index-lookup",
+  "ok": true,
+  "task": "itsdangerous-signer-key-index-lookup",
+  "error": "",
+  "metrics": {
+   "category": "key_rotation_and_fallbacks",
+   "repair_rounds": 1,
+   "agent_turns": 6,
+   "agent_test_runs": 2,
+   "upstream_feature_tests_passing": 0,
+   "review_rounds": 1,
+   "review_fair": true,
+   "fail_to_pass": 23,
+   "pass_to_pass": 297,
+   "solution_lines_changed": 76,
+   "solution_files": [
+    "src/itsdangerous/serializer.py",
+    "src/itsdangerous/signer.py"
+   ],
+   "instruction_words": 637,
+   "seconds": 98.9
+  }
+ },
+ {
+  "slug": "max-payload-size-limit",
+  "ok": true,
+  "task": "itsdangerous-max-payload-size-limit",
+  "error": "",
+  "metrics": {
+   "category": "payload_serialization_and_compression",
+   "repair_rounds": 1,
+   "agent_turns": 14,
+   "agent_test_runs": 2,
+   "upstream_feature_tests_passing": 0,
+   "review_rounds": 1,
+   "review_fair": true,
+   "fail_to_pass": 28,
+   "pass_to_pass": 297,
+   "solution_lines_changed": 75,
+   "solution_files": [
+    "src/itsdangerous/serializer.py",
+    "src/itsdangerous/url_safe.py"
+   ],
+   "instruction_words": 637,
+   "seconds": 158.7
+  }
+ }
+]

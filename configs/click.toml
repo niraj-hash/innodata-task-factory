@@ -1,5 +1,6 @@
 # Task Factory run configuration for pallets/click.
-# Change [repo].ref to start from another release; everything else is derived.
+# Change [repo].ref to start from another release. To use another repository, copy this file and change
+# [repo] and [environment]; leave out [profile] and the factory derives it from the repository.
 
 [repo]
 name = "click"
@@ -12,11 +13,31 @@ language = "python"
 source_dirs = ["src/click"]
 test_dir = "tests"
 docs = ["CHANGES.md", "docs"]
+changelog = "CHANGES.md"
+style_tests = ["tests/test_options.py"]   # shown to the model as house style for new tests
 
 [environment]
 base_image = "python:3.12-slim"
 system_packages = ["git", "less"]   # less: Click's pager tests call it
 pip_install = ["pytest==8.4.2"]
+
+# The library's domain. Written by hand for Click (these are the categories of the submitted run);
+# any field left out is derived by the model from the repository and saved as profile.json in the run.
+[profile]
+users = "CLI authors"
+test_helpers = "the `runner` fixture and CliRunner where a command is involved"
+interaction_examples = ["envvar", "default_map", "help rendering", "shell completion", "prompts"]
+categories = [
+  { id = "parameter_type", help = "a new ParamType or value conversion (parsing, normalising, validating one value)" },
+  { id = "parameter_rules", help = "rules that relate several options/arguments (exclusive, dependent, counted, grouped)" },
+  { id = "parameter_sources", help = "where values come from: environment variables, default_map, defaults, value sources" },
+  { id = "command_structure", help = "groups, subcommands, chaining, aliases, command lookup and dispatch" },
+  { id = "help_output", help = "help pages, usage lines, error messages and how they are formatted" },
+  { id = "shell_completion", help = "shell completion behaviour for bash/zsh/fish" },
+  { id = "terminal_ui", help = "prompts, confirm, progress bars, pager, echo (not colours, themes or UI customisation)" },
+  { id = "testing_utils", help = "CliRunner and the testing helpers" },
+  { id = "context_lifecycle", help = "Context objects, callbacks, resources, invoke/forward, result processing" },
+]
 
 [model]
 name = "claude-opus-5-5"

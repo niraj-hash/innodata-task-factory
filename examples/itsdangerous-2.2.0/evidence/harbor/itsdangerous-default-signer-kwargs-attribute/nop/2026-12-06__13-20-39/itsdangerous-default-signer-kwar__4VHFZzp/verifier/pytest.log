@@ -1,0 +1,359 @@
+FFFFFFFFFFFFFFFFFF...................................................... [ 22%]
+........................................................................ [ 45%]
+........................................................................ [ 68%]
+........................................................................ [ 91%]
+...........................                                              [100%]
+=================================== FAILURES ===================================
+______________ TestDefaultSignerKwargs.test_base_default_is_empty ______________
+
+self = <test_default_signer_kwargs_attribute.TestDefaultSignerKwargs object at 0xffffab516f90>
+
+    def test_base_default_is_empty(self):
+>       assert itsdangerous.Serializer.default_signer_kwargs == {}
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: type object 'Serializer' has no attribute 'default_signer_kwargs'
+
+tests/test_default_signer_kwargs_attribute.py:43: AttributeError
+__________ TestDefaultSignerKwargs.test_class_defaults_applied[json] ___________
+
+self = <test_default_signer_kwargs_attribute.TestDefaultSignerKwargs object at 0xffffab5af2f0>
+serializer = <test_default_signer_kwargs_attribute.SHA256Serializer object at 0xffffaa2c4560>
+
+    def test_class_defaults_applied(self, serializer):
+>       assert serializer.signer_kwargs == {"digest_method": hashlib.sha256}
+E       AssertionError: assert {} == {'digest_meth...enssl_sha256>}
+E         
+E         Right contains 1 more item:
+E         {'digest_method': <built-in function openssl_sha256>}
+E         Use -v to get more diff
+
+tests/test_default_signer_kwargs_attribute.py:47: AssertionError
+_________ TestDefaultSignerKwargs.test_class_defaults_applied[pickle] __________
+
+self = <test_default_signer_kwargs_attribute.TestDefaultSignerKwargs object at 0xffffab558aa0>
+serializer = <test_default_signer_kwargs_attribute.SHA256Serializer object at 0xffffaa2c7fb0>
+
+    def test_class_defaults_applied(self, serializer):
+>       assert serializer.signer_kwargs == {"digest_method": hashlib.sha256}
+E       AssertionError: assert {} == {'digest_meth...enssl_sha256>}
+E         
+E         Right contains 1 more item:
+E         {'digest_method': <built-in function openssl_sha256>}
+E         Use -v to get more diff
+
+tests/test_default_signer_kwargs_attribute.py:47: AssertionError
+____________ TestDefaultSignerKwargs.test_explicit_kwargs_override _____________
+
+self = <test_default_signer_kwargs_attribute.TestDefaultSignerKwargs object at 0xffffab4daa20>
+
+    def test_explicit_kwargs_override(self):
+        cls = make_sha256_serializer_class(key_derivation="hmac")
+        s = cls("secret_key", signer_kwargs={"key_derivation": "concat"})
+>       assert s.signer_kwargs == {
+            "digest_method": hashlib.sha256,
+            "key_derivation": "concat",
+        }
+E       AssertionError: assert {'key_derivation': 'concat'} == {'digest_meth...on': 'concat'}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Right contains 1 more item:
+E         {'digest_method': <built-in function openssl_sha256>}
+E         Use -v to get more diff
+
+tests/test_default_signer_kwargs_attribute.py:52: AssertionError
+________ TestDefaultSignerKwargs.test_signer_kwargs_is_fresh_dict[json] ________
+
+self = <test_default_signer_kwargs_attribute.TestDefaultSignerKwargs object at 0xffffab4dac60>
+serializer_factory = functools.partial(<class 'test_default_signer_kwargs_attribute.SHA256Serializer'>, secret_key='secret_key', serializer=None)
+
+    def test_signer_kwargs_is_fresh_dict(self, serializer_factory):
+        s = serializer_factory()
+        cls = type(s)
+>       assert s.signer_kwargs["digest_method"] is hashlib.sha256
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'digest_method'
+
+tests/test_default_signer_kwargs_attribute.py:63: KeyError
+_______ TestDefaultSignerKwargs.test_signer_kwargs_is_fresh_dict[pickle] _______
+
+self = <test_default_signer_kwargs_attribute.TestDefaultSignerKwargs object at 0xffffab4dadb0>
+serializer_factory = functools.partial(<class 'test_default_signer_kwargs_attribute.SHA256Serializer'>, secret_key='secret_key', serializer=<module 'pickle' from '/usr/local/lib/python3.12/pickle.py'>)
+
+    def test_signer_kwargs_is_fresh_dict(self, serializer_factory):
+        s = serializer_factory()
+        cls = type(s)
+>       assert s.signer_kwargs["digest_method"] is hashlib.sha256
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'digest_method'
+
+tests/test_default_signer_kwargs_attribute.py:63: KeyError
+____ TestDefaultSignerKwargs.test_token_verifiable_with_sha256_signer[json] ____
+
+self = <test_default_signer_kwargs_attribute.TestDefaultSignerKwargs object at 0xffffab4daf60>
+serializer = <test_default_signer_kwargs_attribute.SHA256Serializer object at 0xffffaa6eaed0>
+value = {'id': 42}
+
+    def test_token_verifiable_with_sha256_signer(self, serializer, value):
+        token = serializer.dumps(value)
+        payload = itsdangerous.Signer(
+            "secret_key", salt="itsdangerous", digest_method=hashlib.sha256
+>       ).unsign(token)
+          ^^^^^^^^^^^^^
+
+tests/test_default_signer_kwargs_attribute.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <itsdangerous.signer.Signer object at 0xffffab532120>
+signed_value = b'{"id": 42}.0XLzuMAHP6Oh9cnQ27puUwvSw7g'
+
+    def unsign(self, signed_value: str | bytes) -> bytes:
+        """Unsigns the given string."""
+        signed_value = want_bytes(signed_value)
+    
+        if self.sep not in signed_value:
+            raise BadSignature(f"No {self.sep!r} found in value")
+    
+        value, sig = signed_value.rsplit(self.sep, 1)
+    
+        if self.verify_signature(value, sig):
+            return value
+    
+>       raise BadSignature(f"Signature {sig!r} does not match", payload=value)
+E       itsdangerous.exc.BadSignature: Signature b'0XLzuMAHP6Oh9cnQ27puUwvSw7g' does not match
+
+src/itsdangerous/signer.py:256: BadSignature
+___ TestDefaultSignerKwargs.test_token_verifiable_with_sha256_signer[pickle] ___
+
+self = <test_default_signer_kwargs_attribute.TestDefaultSignerKwargs object at 0xffffab4db110>
+serializer = <test_default_signer_kwargs_attribute.SHA256Serializer object at 0xffffaa26fe60>
+value = {'id': 42}
+
+    def test_token_verifiable_with_sha256_signer(self, serializer, value):
+        token = serializer.dumps(value)
+        payload = itsdangerous.Signer(
+            "secret_key", salt="itsdangerous", digest_method=hashlib.sha256
+>       ).unsign(token)
+          ^^^^^^^^^^^^^
+
+tests/test_default_signer_kwargs_attribute.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <itsdangerous.signer.Signer object at 0xffffaa26e1b0>
+signed_value = b'\x80\x04\x95\x0b\x00\x00\x00\x00\x00\x00\x00}\x94\x8c\x02id\x94K*s..edm8yh4gUDLdH4YVvSE5dIOf8p0'
+
+    def unsign(self, signed_value: str | bytes) -> bytes:
+        """Unsigns the given string."""
+        signed_value = want_bytes(signed_value)
+    
+        if self.sep not in signed_value:
+            raise BadSignature(f"No {self.sep!r} found in value")
+    
+        value, sig = signed_value.rsplit(self.sep, 1)
+    
+        if self.verify_signature(value, sig):
+            return value
+    
+>       raise BadSignature(f"Signature {sig!r} does not match", payload=value)
+E       itsdangerous.exc.BadSignature: Signature b'edm8yh4gUDLdH4YVvSE5dIOf8p0' does not match
+
+src/itsdangerous/signer.py:256: BadSignature
+________ TestDefaultSignerKwargs.test_file_round_trip_uses_sha256[json] ________
+
+self = <test_default_signer_kwargs_attribute.TestDefaultSignerKwargs object at 0xffffab4df8f0>
+serializer = <test_default_signer_kwargs_attribute.SHA256Serializer object at 0xffffaa26c500>
+value = {'id': 42}
+
+    def test_file_round_trip_uses_sha256(self, serializer, value):
+        f = cast(
+            IO, BytesIO() if isinstance(serializer.dumps(value), bytes) else StringIO()
+        )
+        serializer.dump(value, f)
+        f.seek(0)
+        sha256_signer = itsdangerous.Signer(
+            "secret_key", salt="itsdangerous", digest_method=hashlib.sha256
+        )
+>       assert sha256_signer.validate(f.read())
+E       assert False
+E        +  where False = validate('{"id": 42}.0XLzuMAHP6Oh9cnQ27puUwvSw7g')
+E        +    where validate = <itsdangerous.signer.Signer object at 0xffffab559760>.validate
+E        +    and   '{"id": 42}.0XLzuMAHP6Oh9cnQ27puUwvSw7g' = <built-in method read of _io.StringIO object at 0xffffaa75f7c0>()
+E        +      where <built-in method read of _io.StringIO object at 0xffffaa75f7c0> = <_io.StringIO object at 0xffffaa75f7c0>.read
+
+tests/test_default_signer_kwargs_attribute.py:89: AssertionError
+_______ TestDefaultSignerKwargs.test_file_round_trip_uses_sha256[pickle] _______
+
+self = <test_default_signer_kwargs_attribute.TestDefaultSignerKwargs object at 0xffffab4dae70>
+serializer = <test_default_signer_kwargs_attribute.SHA256Serializer object at 0xffffaa26cda0>
+value = {'id': 42}
+
+    def test_file_round_trip_uses_sha256(self, serializer, value):
+        f = cast(
+            IO, BytesIO() if isinstance(serializer.dumps(value), bytes) else StringIO()
+        )
+        serializer.dump(value, f)
+        f.seek(0)
+        sha256_signer = itsdangerous.Signer(
+            "secret_key", salt="itsdangerous", digest_method=hashlib.sha256
+        )
+>       assert sha256_signer.validate(f.read())
+E       AssertionError: assert False
+E        +  where False = validate(b'\x80\x04\x95\x0b\x00\x00\x00\x00\x00\x00\x00}\x94\x8c\x02id\x94K*s..edm8yh4gUDLdH4YVvSE5dIOf8p0')
+E        +    where validate = <itsdangerous.signer.Signer object at 0xffffab533050>.validate
+E        +    and   b'\x80\x04\x95\x0b\x00\x00\x00\x00\x00\x00\x00}\x94\x8c\x02id\x94K*s..edm8yh4gUDLdH4YVvSE5dIOf8p0' = <built-in method read of _io.BytesIO object at 0xffffaa28f4c0>()
+E        +      where <built-in method read of _io.BytesIO object at 0xffffaa28f4c0> = <_io.BytesIO object at 0xffffaa28f4c0>.read
+
+tests/test_default_signer_kwargs_attribute.py:89: AssertionError
+______ TestDefaultSignerKwargs.test_plain_serializer_rejects_token[json] _______
+
+self = <test_default_signer_kwargs_attribute.TestDefaultSignerKwargs object at 0xffffab55ac30>
+serializer = <test_default_signer_kwargs_attribute.SHA256Serializer object at 0xffffaa26d6a0>
+value = {'id': 42}
+
+    def test_plain_serializer_rejects_token(self, serializer, value):
+        token = serializer.dumps(value)
+        plain = itsdangerous.Serializer("secret_key", serializer=serializer.serializer)
+    
+>       with pytest.raises(itsdangerous.BadSignature) as exc_info:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'itsdangerous.exc.BadSignature'>
+
+tests/test_default_signer_kwargs_attribute.py:97: Failed
+_____ TestDefaultSignerKwargs.test_plain_serializer_rejects_token[pickle] ______
+
+self = <test_default_signer_kwargs_attribute.TestDefaultSignerKwargs object at 0xffffab4df5c0>
+serializer = <test_default_signer_kwargs_attribute.SHA256Serializer object at 0xffffaa26e180>
+value = {'id': 42}
+
+    def test_plain_serializer_rejects_token(self, serializer, value):
+        token = serializer.dumps(value)
+        plain = itsdangerous.Serializer("secret_key", serializer=serializer.serializer)
+    
+>       with pytest.raises(itsdangerous.BadSignature) as exc_info:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'itsdangerous.exc.BadSignature'>
+
+tests/test_default_signer_kwargs_attribute.py:97: Failed
+_____ TestDefaultSignerKwargs.test_bare_class_fallback_uses_merged_kwargs ______
+
+self = <test_default_signer_kwargs_attribute.TestDefaultSignerKwargs object at 0xffffab4dea80>
+
+    def test_bare_class_fallback_uses_merged_kwargs(self):
+        cls = make_sha256_serializer_class()
+        s = cls(
+            "secret_key",
+            signer_kwargs={"key_derivation": "hmac"},
+            fallback_signers=[itsdangerous.Signer],
+        )
+        signers = list(s.iter_unsigners())
+        assert len(signers) == 2
+        fallback = signers[1]
+        assert type(fallback) is itsdangerous.Signer
+>       assert fallback.digest_method is hashlib.sha256
+E       assert <function _lazy_sha1 at 0xffffaa71c040> is <built-in function openssl_sha256>
+E        +  where <function _lazy_sha1 at 0xffffaa71c040> = <itsdangerous.signer.Signer object at 0xffffaa26ef90>.digest_method
+E        +  and   <built-in function openssl_sha256> = hashlib.sha256
+
+tests/test_default_signer_kwargs_attribute.py:115: AssertionError
+______ TestDefaultSignerKwargs.test_dict_fallback_ignores_class_defaults _______
+
+self = <test_default_signer_kwargs_attribute.TestDefaultSignerKwargs object at 0xffffab4dec00>
+value = {'id': 42}
+
+    def test_dict_fallback_ignores_class_defaults(self, value):
+        cls = make_sha256_serializer_class()
+        s = cls("secret_key", fallback_signers=[{"key_derivation": "concat"}])
+        primary, fallback = list(s.iter_unsigners())
+>       assert primary.digest_method is hashlib.sha256
+E       assert <function _lazy_sha1 at 0xffffaa71c040> is <built-in function openssl_sha256>
+E        +  where <function _lazy_sha1 at 0xffffaa71c040> = <itsdangerous.signer.Signer object at 0xffffab5140e0>.digest_method
+E        +  and   <built-in function openssl_sha256> = hashlib.sha256
+
+tests/test_default_signer_kwargs_attribute.py:122: AssertionError
+______ TestDefaultSignerKwargs.test_tuple_fallback_ignores_class_defaults ______
+
+self = <test_default_signer_kwargs_attribute.TestDefaultSignerKwargs object at 0xffffab4dee10>
+value = {'id': 42}
+
+    def test_tuple_fallback_ignores_class_defaults(self, value):
+        cls = make_sha256_serializer_class()
+        s = cls(
+            "secret_key",
+            fallback_signers=[(itsdangerous.Signer, {"key_derivation": "hmac"})],
+        )
+        primary, fallback = list(s.iter_unsigners())
+>       assert primary.digest_method is hashlib.sha256
+E       assert <function _lazy_sha1 at 0xffffaa71c040> is <built-in function openssl_sha256>
+E        +  where <function _lazy_sha1 at 0xffffaa71c040> = <itsdangerous.signer.Signer object at 0xffffac5a37d0>.digest_method
+E        +  and   <built-in function openssl_sha256> = hashlib.sha256
+
+tests/test_default_signer_kwargs_attribute.py:138: AssertionError
+____________ TestDefaultSignerKwargs.test_timed_serializer_subclass ____________
+
+self = <test_default_signer_kwargs_attribute.TestDefaultSignerKwargs object at 0xffffab4cdcd0>
+value = {'id': 42}
+
+    def test_timed_serializer_subclass(self, value):
+        cls = make_sha256_serializer_class(itsdangerous.TimedSerializer)
+        s = cls("secret_key")
+        signer = s.make_signer()
+        assert isinstance(signer, itsdangerous.TimestampSigner)
+>       assert signer.digest_method is hashlib.sha256
+E       assert <function _lazy_sha1 at 0xffffaa71c040> is <built-in function openssl_sha256>
+E        +  where <function _lazy_sha1 at 0xffffaa71c040> = <itsdangerous.timed.TimestampSigner object at 0xffffab5321b0>.digest_method
+E        +  and   <built-in function openssl_sha256> = hashlib.sha256
+
+tests/test_default_signer_kwargs_attribute.py:152: AssertionError
+__________ TestDefaultSignerKwargs.test_url_safe_serializer_subclass ___________
+
+self = <test_default_signer_kwargs_attribute.TestDefaultSignerKwargs object at 0xffffab4cdca0>
+value = {'id': 42}
+
+    def test_url_safe_serializer_subclass(self, value):
+        cls = make_sha256_serializer_class(itsdangerous.URLSafeSerializer)
+        s = cls("secret_key")
+        token = s.dumps(value)
+        assert isinstance(token, str)
+        assert s.loads(token) == value
+    
+>       with pytest.raises(itsdangerous.BadSignature):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'itsdangerous.exc.BadSignature'>
+
+tests/test_default_signer_kwargs_attribute.py:171: Failed
+_________ TestDefaultSignerKwargs.test_url_safe_timed_hmac_round_trip __________
+
+self = <test_default_signer_kwargs_attribute.TestDefaultSignerKwargs object at 0xffffab4cdfa0>
+value = {'id': 42}
+
+    def test_url_safe_timed_hmac_round_trip(self, value):
+        class HMACSerializer(itsdangerous.URLSafeTimedSerializer):
+            default_signer_kwargs = {"key_derivation": "hmac"}
+    
+        s = HMACSerializer("secret_key", salt="activate")
+>       assert s.make_signer().key_derivation == "hmac"
+E       AssertionError: assert 'django-concat' == 'hmac'
+E         
+E         - hmac
+E         + django-concat
+
+tests/test_default_signer_kwargs_attribute.py:179: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_base_default_is_empty
+FAILED tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_class_defaults_applied[json]
+FAILED tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_class_defaults_applied[pickle]
+FAILED tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_explicit_kwargs_override
+FAILED tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_signer_kwargs_is_fresh_dict[json]
+FAILED tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_signer_kwargs_is_fresh_dict[pickle]
+FAILED tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_token_verifiable_with_sha256_signer[json]
+FAILED tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_token_verifiable_with_sha256_signer[pickle]
+FAILED tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_file_round_trip_uses_sha256[json]
+FAILED tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_file_round_trip_uses_sha256[pickle]
+FAILED tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_plain_serializer_rejects_token[json]
+FAILED tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_plain_serializer_rejects_token[pickle]
+FAILED tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_bare_class_fallback_uses_merged_kwargs
+FAILED tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_dict_fallback_ignores_class_defaults
+FAILED tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_tuple_fallback_ignores_class_defaults
+FAILED tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_timed_serializer_subclass
+FAILED tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_url_safe_serializer_subclass
+FAILED tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_url_safe_timed_hmac_round_trip
+18 failed, 297 passed in 0.48s

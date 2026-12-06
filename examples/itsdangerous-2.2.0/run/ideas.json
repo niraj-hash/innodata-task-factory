@@ -1,0 +1,640 @@
+{
+ "ideas": [
+  {
+   "slug": "callable-key-derivation",
+   "title": "Allow a callable for Signer key_derivation",
+   "category": "signing_algorithms_and_key_derivation",
+   "user_story": "As a developer migrating tokens from another framework that derives signing keys in a custom way, I want to plug my own derivation function into Signer without subclassing and overriding derive_key. Today I must subclass for every serializer that needs it.",
+   "summary": "Signer's key_derivation parameter (and default_key_derivation class attribute) accepts a callable in addition to the existing string names. The callable receives (secret_key: bytes, salt: bytes) and returns the derived key as bytes. derive_key calls it for every key during signing and verification, so key rotation keeps working. Unknown string names still raise TypeError as before.",
+   "behaviors": [
+    "Signer(key, key_derivation=func) stores func on self.key_derivation, and derive_key(secret_key) returns func(secret_key_bytes, self.salt).",
+    "The callable receives the secret key as bytes even when the key was given as str, and receives the salt as bytes.",
+    "If the callable returns something other than bytes, derive_key raises TypeError with a message containing 'key derivation must return bytes'.",
+    "Signing uses the callable on the newest key. verify_signature calls it for each key in secret_keys, newest first.",
+    "A callable assigned to the default_key_derivation attribute of a Signer subclass is used when key_derivation is not passed. A plain function there must not be bound as a method, so it is called with exactly (secret_key, salt).",
+    "The string modes 'concat', 'django-concat', 'hmac' and 'none' behave exactly as before, and unknown strings still raise TypeError('Unknown key derivation method').",
+    "Serializer(signer_kwargs={'key_derivation': func}) passes the callable through, so it applies to dumps/loads."
+   ],
+   "interactions": [
+    "Salt and key_derivation (concat, django-concat, hmac, none) in Signer.derive_key",
+    "Key rotation via a list of secret_keys (newest signs, all verify)",
+    "Serializer signer_kwargs",
+    "TimestampSigner inherits derivation"
+   ],
+   "new_public_api": [
+    "Signer(key_derivation=<callable>)"
+   ],
+   "new_identifiers": [],
+   "modules": [
+    "src/itsdangerous/signer.py"
+   ],
+   "test_plan": [
+    "A callable that returns secret+salt produces the same signature as a manual HMAC over that key.",
+    "The callable is invoked with bytes arguments when the key is given as str.",
+    "A callable returning str raises TypeError with 'key derivation must return bytes'.",
+    "Key rotation: a token signed under the old key verifies with [old, new] when using a callable.",
+    "A subclass with default_key_derivation set to a function uses it, called with exactly two arguments.",
+    "Serializer with signer_kwargs key_derivation=callable round-trips dumps/loads.",
+    "An unknown string still raises TypeError.",
+    "A TimestampSigner using a callable signs and unsigns correctly."
+   ],
+   "is_bug_fix": false,
+   "already_supported": false,
+   "realism": 3,
+   "size": "small"
+  },
+  {
+   "slug": "digest-method-by-name",
+   "title": "Accept hashlib algorithm names as digest_method",
+   "category": "signing_algorithms_and_key_derivation",
+   "user_story": "As a Flask developer who keeps configuration in plain settings files, I want to write digest_method='sha256' instead of importing hashlib callables. It also lets FIPS builds choose an allowed algorithm by name.",
+   "summary": "Signer(digest_method=...) and HMACAlgorithm(digest_method=...) accept a string naming a hashlib algorithm. The name is resolved at construction time to a callable that behaves like hashlib.<name>, usable both for key derivation and for HMAC. An invalid name fails immediately with ValueError. Signatures are identical to those produced by passing the hashlib constructor.",
+   "behaviors": [
+    "Signer(key, digest_method='sha256') produces signatures identical to Signer(key, digest_method=hashlib.sha256) for every key_derivation mode.",
+    "After construction, signer.digest_method is callable: signer.digest_method(b'x').digest() equals hashlib.new('sha256', b'x').digest().",
+    "HMACAlgorithm(digest_method='sha512').get_signature(k, v) equals hmac.new(k, v, hashlib.sha512).digest().",
+    "An unknown algorithm name raises ValueError at construction, before any signing happens.",
+    "A string assigned to the default_digest_method class attribute of Signer or HMACAlgorithm subclasses is resolved the same way.",
+    "Passing a callable (e.g. hashlib.sha1) keeps the existing behaviour unchanged.",
+    "Serializer(signer_kwargs={'digest_method': 'sha256'}) works for dumps/loads, including with fallback_signers dicts that use string names."
+   ],
+   "interactions": [
+    "HMACAlgorithm default_digest_method and lazy sha1",
+    "Signer.derive_key using digest_method",
+    "fallback_signers dict entries",
+    "Serializer signer_kwargs"
+   ],
+   "new_public_api": [
+    "Signer(digest_method='<name>')",
+    "HMACAlgorithm(digest_method='<name>')"
+   ],
+   "new_identifiers": [],
+   "modules": [
+    "src/itsdangerous/signer.py"
+   ],
+   "test_plan": [
+    "The 'sha256' string and hashlib.sha256 give equal signatures for each key_derivation.",
+    "digest_method is callable after construction and matches hashlib.new.",
+    "HMACAlgorithm with 'sha512' matches hmac.new output.",
+    "An invalid name raises ValueError at construction.",
+    "A subclass default_digest_method='sha256' is honoured.",
+    "Serializer signer_kwargs digest_method='sha256' round-trips.",
+    "A fallback signer dict {'digest_method': 'sha512'} verifies tokens signed with sha512."
+   ],
+   "is_bug_fix": false,
+   "already_supported": false,
+   "realism": 3,
+   "size": "small"
+  },
+  {
+   "slug": "signer-key-index-lookup",
+   "title": "Report which secret key verified a signed value",
+   "category": "key_rotation_and_fallbacks",
+   "user_story": "As a Django/Flask developer rotating secret keys, I want to know whether a cookie was verified by an old key so I can transparently re-issue it with the newest key. Without that, old keys can never be safely retired.",
+   "summary": "Add Signer.get_key_index(signed_value) to verify the signature and return the index into secret_keys of the key that verified it. Add Serializer.get_key_index(s, salt=None), which does the same with the serializer's primary signer. Neither method deserializes the payload or checks timestamps. Failures raise the same BadSignature that unsign would.",
+   "behaviors": [
+    "Signer.get_key_index(signed_value) returns an int index into signer.secret_keys (0 is the oldest) for the key whose derived key verifies the signature.",
+    "Keys are tried newest first, and the first match is returned (relevant only if keys are duplicated).",
+    "A value without the separator raises BadSignature with a message containing 'No' and 'found in value', the same as unsign.",
+    "A bad signature raises BadSignature with 'does not match' in the message and payload set to the value part.",
+    "For TimestampSigner, get_key_index works on the full signed value (value + timestamp) and ignores max_age.",
+    "Serializer.get_key_index(s, salt=None) accepts str or bytes, uses make_signer(salt), and does not try fallback_signers.",
+    "A token produced by Serializer.dumps returns len(secret_keys) - 1."
+   ],
+   "interactions": [
+    "Key rotation via a list of secret_keys (newest signs, all verify)",
+    "Signer.verify_signature / unsign",
+    "TimestampSigner signature over value+timestamp",
+    "Serializer.make_signer and per-call salt"
+   ],
+   "new_public_api": [
+    "Signer.get_key_index(signed_value)",
+    "Serializer.get_key_index(s, salt=None)"
+   ],
+   "new_identifiers": [
+    "get_key_index"
+   ],
+   "modules": [
+    "src/itsdangerous/signer.py",
+    "src/itsdangerous/serializer.py"
+   ],
+   "test_plan": [
+    "A value signed with Signer('a') and checked with Signer(['a','b']) returns 0.",
+    "A value signed with the newest key returns the last index.",
+    "A tampered signature raises BadSignature whose payload is the value.",
+    "A missing separator raises BadSignature.",
+    "TimestampSigner tokens return the index without enforcing max_age (frozen time far in the future).",
+    "Serializer.get_key_index on a dumps() token returns len(secret_keys)-1 for both the json and pickle serializers.",
+    "Serializer.get_key_index with a different salt raises BadSignature.",
+    "URLSafeTimedSerializer tokens are supported."
+   ],
+   "is_bug_fix": false,
+   "already_supported": false,
+   "realism": 4,
+   "size": "small"
+  },
+  {
+   "slug": "max-age-timedelta",
+   "title": "Accept datetime.timedelta for max_age",
+   "category": "timestamp_and_expiry_rules",
+   "user_story": "As a web developer issuing password-reset links, I want to write max_age=timedelta(hours=1) rather than computing 3600 by hand. It reads more clearly and avoids unit mistakes.",
+   "summary": "Every API that takes max_age also accepts a datetime.timedelta: TimestampSigner.unsign, TimestampSigner.validate, TimedSerializer.loads and TimedSerializer.loads_unsafe, plus the URL-safe variants. A timedelta is converted to seconds with total_seconds() and then follows the same rules as an int. Negative timedeltas are rejected.",
+   "behaviors": [
+    "TimestampSigner.unsign(value, max_age=timedelta(seconds=10)) behaves exactly like max_age=10.",
+    "Conversion uses max_age.total_seconds(), so fractional seconds are honoured: an age of 2 with max_age=timedelta(seconds=1.5) raises SignatureExpired.",
+    "The SignatureExpired message still starts with 'Signature age' and contains '>' when too old.",
+    "A negative timedelta (or negative number) for max_age raises ValueError with a message containing 'max_age'.",
+    "TimedSerializer.loads and loads_unsafe accept timedelta and pass it through to the signer.",
+    "TimestampSigner.validate(value, max_age=timedelta(...)) returns False for expired tokens and True otherwise.",
+    "max_age=None still disables the age check, and int values behave exactly as before."
+   ],
+   "interactions": [
+    "TimestampSigner max_age / return_timestamp and SignatureExpired / BadTimeSignature.date_signed",
+    "TimedSerializer.loads iterating unsigners and stopping on SignatureExpired",
+    "URLSafeTimedSerializer"
+   ],
+   "new_public_api": [
+    "TimestampSigner.unsign(max_age=timedelta)",
+    "TimedSerializer.loads(max_age=timedelta)"
+   ],
+   "new_identifiers": [],
+   "modules": [
+    "src/itsdangerous/timed.py"
+   ],
+   "test_plan": [
+    "Under frozen time, a token 5s old is valid with timedelta(seconds=10).",
+    "A token 11s old raises SignatureExpired with timedelta(seconds=10), and date_signed is set.",
+    "Fractional timedelta(seconds=1.5) rejects a token 2s old.",
+    "A negative timedelta raises ValueError mentioning max_age.",
+    "validate returns True/False with timedelta.",
+    "TimedSerializer.loads with a timedelta raises SignatureExpired.",
+    "URLSafeTimedSerializer.loads_unsafe with an expired timedelta returns (False, payload).",
+    "Integer max_age behaviour is unchanged."
+   ],
+   "is_bug_fix": false,
+   "already_supported": false,
+   "realism": 4,
+   "size": "small"
+  },
+  {
+   "slug": "timestamp-clock-skew-tolerance",
+   "title": "Add clock_skew tolerance for future timestamps to TimestampSigner",
+   "category": "timestamp_and_expiry_rules",
+   "user_story": "As an operator running several app servers whose clocks drift by a second or two, I want tokens issued on one server to be accepted on another even if their timestamp is slightly in the future. Currently any negative age raises SignatureExpired.",
+   "summary": "TimestampSigner gains a clock_skew constructor argument (int seconds or timedelta, default from the class attribute default_clock_skew = 0). When max_age is given, a negative age is accepted if its magnitude is at most clock_skew. The skew does not extend the max_age limit for old tokens. Serializers configure it via signer_kwargs.",
+   "behaviors": [
+    "TimestampSigner(key, clock_skew=5) stores self.clock_skew as int seconds. A timedelta is converted via int(total_seconds()).",
+    "The default comes from TimestampSigner.default_clock_skew, which is 0, so existing behaviour is unchanged.",
+    "A negative clock_skew raises ValueError with a message containing 'clock_skew'.",
+    "With max_age set, a token whose age is in [-clock_skew, max_age] is accepted.",
+    "With max_age set, age < -clock_skew raises SignatureExpired with a message starting 'Signature age' and containing '< 0'. date_signed is set.",
+    "age > max_age still raises SignatureExpired regardless of clock_skew.",
+    "When max_age is None, no age checks happen, as before.",
+    "Other Signer constructor arguments (salt, sep, key_derivation, digest_method, algorithm) are still accepted and passed through."
+   ],
+   "interactions": [
+    "TimestampSigner max_age / return_timestamp and SignatureExpired / BadTimeSignature.date_signed",
+    "Serializer signer_kwargs and fallback_signers",
+    "TimedSerializer.loads stopping on SignatureExpired"
+   ],
+   "new_public_api": [
+    "TimestampSigner(clock_skew=0)",
+    "TimestampSigner.default_clock_skew"
+   ],
+   "new_identifiers": [
+    "clock_skew",
+    "default_clock_skew"
+   ],
+   "modules": [
+    "src/itsdangerous/timed.py"
+   ],
+   "test_plan": [
+    "With default settings, a token from 1s in the future raises SignatureExpired when max_age is set.",
+    "With clock_skew=5, a token 3s in the future is accepted.",
+    "With clock_skew=5, a token 6s in the future raises SignatureExpired with date_signed set.",
+    "clock_skew=timedelta(seconds=5) behaves the same as 5.",
+    "A negative clock_skew raises ValueError.",
+    "clock_skew does not allow tokens older than max_age.",
+    "URLSafeTimedSerializer(signer_kwargs={'clock_skew': 5}).loads accepts a slightly-future token.",
+    "Without max_age, future tokens are accepted as before."
+   ],
+   "is_bug_fix": false,
+   "already_supported": false,
+   "realism": 4,
+   "size": "small"
+  },
+  {
+   "slug": "urlsafe-compression-settings",
+   "title": "Make URL-safe payload compression configurable",
+   "category": "payload_serialization_and_compression",
+   "user_story": "As a developer putting signed tokens in short URLs or cookies, I want to tune zlib compression or turn it off, for example to skip CPU work on tiny payloads or to get deterministic uncompressed output for debugging. Today compression is always attempted at the default level.",
+   "summary": "URLSafeSerializerMixin gains three class attributes: compression (bool, default True), compression_level (int, default -1, passed to zlib.compress) and compression_min_size (int, default 0). They control when dump_payload compresses. Loading is unaffected and always accepts both compressed ('.'-prefixed) and uncompressed payloads.",
+   "behaviors": [
+    "With compression = False, dump_payload never compresses and the payload never starts with '.'.",
+    "compression_level is passed as the level argument to zlib.compress. Level 9 output decompresses to the same JSON.",
+    "Serialized payloads shorter than compression_min_size bytes are not compressed, even if compression would shrink them.",
+    "When compression is attempted, the existing rule still applies: the compressed form is used only if len(compressed) < len(raw) - 1.",
+    "Defaults (True, -1, 0) produce output byte-identical to the current implementation.",
+    "load_payload decompresses '.'-prefixed payloads regardless of these settings, so a serializer with compression=False can load tokens from one with compression=True.",
+    "The settings apply to both URLSafeSerializer and URLSafeTimedSerializer subclasses."
+   ],
+   "interactions": [
+    "URLSafeSerializerMixin zlib compression and base64 payload encoding",
+    "URLSafeTimedSerializer timestamps",
+    "loads_unsafe returning (valid, payload) via BadSignature.payload"
+   ],
+   "new_public_api": [
+    "URLSafeSerializerMixin.compression",
+    "URLSafeSerializerMixin.compression_level",
+    "URLSafeSerializerMixin.compression_min_size"
+   ],
+   "new_identifiers": [
+    "compression",
+    "compression_level",
+    "compression_min_size"
+   ],
+   "modules": [
+    "src/itsdangerous/url_safe.py"
+   ],
+   "test_plan": [
+    "The default output for a large repetitive value starts with '.' and matches the previous output.",
+    "A subclass with compression=False produces a token without a leading '.' for the same value.",
+    "A compression=False serializer loads a compressed token from the default serializer.",
+    "compression_min_size larger than the payload prevents compression.",
+    "compression_level=9 round-trips.",
+    "compression_level=0 still round-trips; the compressed form is not chosen if it is not smaller.",
+    "URLSafeTimedSerializer subclass settings apply."
+   ],
+   "is_bug_fix": false,
+   "already_supported": false,
+   "realism": 3,
+   "size": "small"
+  },
+  {
+   "slug": "max-payload-size-limit",
+   "title": "Add max_payload_size limit for loaded payloads",
+   "category": "payload_serialization_and_compression",
+   "user_story": "As a developer accepting signed tokens from clients, I want to cap how large a decoded payload may be. Then a validly signed but huge payload, or a zlib bomb in a URL-safe token, cannot make my server allocate excessive memory.",
+   "summary": "Serializer accepts max_payload_size: int | None = None, falling back to the class attribute default_max_payload_size = None. load_payload raises BadPayload when the bytes handed to the data serializer exceed the limit. URL-safe serializers enforce the limit while decompressing, bounding zlib output. dumps is not restricted.",
+   "behaviors": [
+    "Serializer(key, max_payload_size=N) stores self.max_payload_size. If not given, default_max_payload_size (None) is used, meaning no limit.",
+    "A max_payload_size of zero or less raises ValueError with a message containing 'max_payload_size'.",
+    "load_payload raises BadPayload with a message containing 'exceeds the maximum size' when the payload bytes are longer than max_payload_size. The data serializer's loads is not called.",
+    "For URLSafeSerializer/URLSafeTimedSerializer, the limit applies to the decompressed bytes. Decompression stops after max_payload_size + 1 output bytes, so a highly compressible token never fully inflates.",
+    "The check runs after signature verification, so tampered tokens still raise BadSignature first.",
+    "loads_unsafe returns (False, None) when the payload exceeds the limit, whether or not the signature is valid.",
+    "Payloads exactly max_payload_size bytes long load successfully.",
+    "dumps output is unaffected by the limit."
+   ],
+   "interactions": [
+    "URLSafeSerializerMixin zlib compression and base64 payload encoding",
+    "loads_unsafe returning (valid, payload) via BadSignature.payload",
+    "BadPayload.original_error",
+    "Serializer typed __init__ overloads"
+   ],
+   "new_public_api": [
+    "Serializer(max_payload_size=None)",
+    "Serializer.default_max_payload_size"
+   ],
+   "new_identifiers": [
+    "max_payload_size",
+    "default_max_payload_size"
+   ],
+   "modules": [
+    "src/itsdangerous/serializer.py",
+    "src/itsdangerous/url_safe.py"
+   ],
+   "test_plan": [
+    "A payload under the limit round-trips for both the json and pickle serializers.",
+    "A payload over the limit raises BadPayload with 'exceeds the maximum size'.",
+    "A payload of exactly the limit is accepted.",
+    "max_payload_size=0 raises ValueError.",
+    "A URL-safe token with a highly compressible large value raises BadPayload under a small limit.",
+    "A tampered oversized token raises BadSignature, not BadPayload.",
+    "loads_unsafe on an oversized valid token returns (False, None).",
+    "A subclass default_max_payload_size applies when no argument is given."
+   ],
+   "is_bug_fix": false,
+   "already_supported": false,
+   "realism": 3,
+   "size": "medium"
+  },
+  {
+   "slug": "strict-base64-decode",
+   "title": "Add strict mode to base64_decode",
+   "category": "token_format_and_encoding",
+   "user_story": "As a developer validating tokens received from untrusted clients, I want an option that rejects any base64 input with unexpected characters or bad padding. Silently discarding junk hides client bugs and makes canonical-form checks impossible.",
+   "summary": "base64_decode gains a keyword-only strict: bool = False parameter. In strict mode the input must consist only of the URL-safe alphabet (A-Z, a-z, 0-9, '-', '_') followed by an optional correct amount of '=' padding. Anything else raises BadData. The default lenient behaviour is unchanged.",
+   "behaviors": [
+    "base64_decode(s) without strict behaves exactly as before.",
+    "base64_decode(s, strict=True) returns the same bytes as lenient mode for valid unpadded or correctly padded URL-safe input.",
+    "strict mode raises BadData('Invalid base64-encoded data') if the input contains any character outside the URL-safe alphabet, including '+', '/', whitespace and non-ASCII characters in str input.",
+    "strict mode raises BadData if '=' appears anywhere except as trailing padding, or if the padding makes the total length not a multiple of 4.",
+    "strict mode raises BadData for unpadded input whose length mod 4 equals 1.",
+    "Both str and bytes inputs are accepted in strict mode.",
+    "strict is keyword-only and is exported unchanged via itsdangerous.base64_decode."
+   ],
+   "interactions": [
+    "encoding.base64_encode output (unpadded URL-safe)",
+    "BadData exception hierarchy",
+    "Signer signature decoding"
+   ],
+   "new_public_api": [
+    "itsdangerous.base64_decode(string, *, strict=False)"
+   ],
+   "new_identifiers": [
+    "strict"
+   ],
+   "modules": [
+    "src/itsdangerous/encoding.py"
+   ],
+   "test_plan": [
+    "Round-trip base64_encode -> base64_decode(strict=True) for several byte strings.",
+    "Correctly padded input is accepted in strict mode.",
+    "Input containing '+' or '/' raises BadData in strict mode but not in lenient mode.",
+    "Input containing a space or newline raises BadData in strict mode.",
+    "Non-ASCII str input raises BadData in strict mode.",
+    "'=' in the middle raises BadData.",
+    "Length mod 4 == 1 raises BadData.",
+    "Lenient default behaviour is unchanged for junk characters."
+   ],
+   "is_bug_fix": false,
+   "already_supported": false,
+   "realism": 3,
+   "size": "small"
+  },
+  {
+   "slug": "signer-token-prefix",
+   "title": "Add an identifying prefix option to Signer tokens",
+   "category": "token_format_and_encoding",
+   "user_story": "As a developer issuing API tokens, I want each token type to start with a recognizable prefix like 'reset_'. Then secret scanners and support staff can identify the token type at a glance, and tokens of one type are rejected where another is expected.",
+   "summary": "Signer and TimestampSigner accept prefix: str | bytes | None = None. When set, sign() returns prefix + value + sep + signature, and the signature covers the prefix followed by the value. unsign() requires the prefix, verifies, and returns the value without the prefix. Serializers configure it via signer_kwargs.",
+   "behaviors": [
+    "Signer(key, prefix='tok_').sign(b'v') returns bytes starting with b'tok_' followed by b'v' + sep + signature.",
+    "The signature is computed over prefix + value. Changing or stripping the prefix of a signed token makes verification fail.",
+    "unsign on a value not starting with the prefix raises BadSignature with a message containing 'does not start with prefix' and payload None.",
+    "unsign returns the value without the prefix. On a signature mismatch, BadSignature.payload is the value without the prefix.",
+    "An empty prefix is treated like None (no prefix). prefix=None produces output identical to the current implementation.",
+    "TimestampSigner applies the prefix before value + sep + timestamp, and unsign/max_age/return_timestamp work as usual.",
+    "Serializer(signer_kwargs={'prefix': 'tok_'}).dumps(obj) returns a string starting with 'tok_' that loads back, and loads_unsafe on a tampered token returns (False, payload)."
+   ],
+   "interactions": [
+    "TimestampSigner.sign/unsign overriding Signer",
+    "Serializer signer_kwargs and iter_unsigners",
+    "loads_unsafe returning (valid, payload) via BadSignature.payload",
+    "Key rotation via a list of secret_keys"
+   ],
+   "new_public_api": [
+    "Signer(prefix=None)"
+   ],
+   "new_identifiers": [
+    "prefix"
+   ],
+   "modules": [
+    "src/itsdangerous/signer.py",
+    "src/itsdangerous/timed.py"
+   ],
+   "test_plan": [
+    "The signed output starts with the prefix and unsign returns the original value.",
+    "Unsign without the prefix raises BadSignature with 'does not start with prefix'.",
+    "A signer with a different prefix rejects the token.",
+    "Swapping the prefix on a token fails verification.",
+    "Tampered signature BadSignature.payload excludes the prefix.",
+    "TimestampSigner with a prefix works with max_age and return_timestamp.",
+    "Serializer and URLSafeTimedSerializer with a prefix in signer_kwargs round-trip, and loads_unsafe works.",
+    "Without a prefix, the output is unchanged."
+   ],
+   "is_bug_fix": false,
+   "already_supported": false,
+   "realism": 3,
+   "size": "medium"
+  },
+  {
+   "slug": "malformed-signature-exception",
+   "title": "Raise MalformedSignature for structurally invalid tokens",
+   "category": "error_reporting_and_exceptions",
+   "user_story": "As a developer monitoring security events, I want to tell truncated or garbled tokens (usually client bugs) apart from well-formed tokens whose signature does not match (possible tampering or rotated keys). Today both raise a plain BadSignature.",
+   "summary": "Add exception MalformedSignature, a subclass of BadSignature exported from itsdangerous and itsdangerous.exc. Signer.unsign raises it when the separator is missing, or when the signature part is empty or contains characters outside the URL-safe base64 alphabet. Well-formed but wrong signatures keep raising plain BadSignature. Because it subclasses BadSignature, existing handlers keep working.",
+   "behaviors": [
+    "MalformedSignature subclasses BadSignature and is importable as itsdangerous.MalformedSignature.",
+    "Signer.unsign on a value without the separator raises MalformedSignature with the existing message containing 'found in value' and payload None.",
+    "Signer.unsign on a value whose signature part is empty raises MalformedSignature with a message containing 'Malformed signature' and payload set to the value part.",
+    "A signature part containing characters other than A-Z, a-z, 0-9, '-', '_' raises MalformedSignature with 'Malformed signature' and payload set to the value part.",
+    "A well-formed signature that does not verify still raises BadSignature (not MalformedSignature) with 'does not match'.",
+    "TimestampSigner.unsign re-raises a MalformedSignature from the base unsign unchanged rather than converting it to BadTimeSignature.",
+    "Serializer.loads raises MalformedSignature when every unsigner fails with it. loads_unsafe still returns (False, payload) when a payload is available."
+   ],
+   "interactions": [
+    "BadSignature.payload and loads_unsafe",
+    "TimestampSigner converting signature errors into BadTimeSignature",
+    "Serializer.loads last_exception from iter_unsigners",
+    "Signer.validate returning False"
+   ],
+   "new_public_api": [
+    "itsdangerous.MalformedSignature"
+   ],
+   "new_identifiers": [
+    "MalformedSignature"
+   ],
+   "modules": [
+    "src/itsdangerous/exc.py",
+    "src/itsdangerous/signer.py",
+    "src/itsdangerous/timed.py",
+    "src/itsdangerous/__init__.py"
+   ],
+   "test_plan": [
+    "A missing separator raises MalformedSignature, which is also caught as BadSignature.",
+    "A trailing separator with an empty signature raises MalformedSignature whose payload is the value.",
+    "A signature with '!' raises MalformedSignature.",
+    "A tampered but well-formed signature raises BadSignature that is not a MalformedSignature.",
+    "TimestampSigner propagates MalformedSignature.",
+    "Serializer.loads on a garbled token raises MalformedSignature for the json and pickle serializers.",
+    "Signer.validate returns False for malformed tokens.",
+    "loads_unsafe on an empty-signature token returns (False, value)."
+   ],
+   "is_bug_fix": false,
+   "already_supported": false,
+   "realism": 3,
+   "size": "small"
+  },
+  {
+   "slug": "signature-expired-age-attributes",
+   "title": "Expose age and max_age on SignatureExpired",
+   "category": "error_reporting_and_exceptions",
+   "user_story": "As a developer showing users 'your link expired 3 hours ago', or logging how stale rejected tokens are, I want the exception to carry the computed age and the limit. Parsing the message string is brittle.",
+   "summary": "SignatureExpired accepts and stores two new optional attributes: age (int seconds, signing time to now, negative for future timestamps) and max_age (the limit that was enforced). TimestampSigner.unsign fills both whenever it raises SignatureExpired. Messages are unchanged, and both attributes default to None when the exception is created manually.",
+   "behaviors": [
+    "SignatureExpired(message, payload=None, date_signed=None, age=None, max_age=None) stores .age and .max_age. The existing positional arguments are unchanged.",
+    "When unsign rejects a token for age > max_age, the exception has age equal to get_timestamp() - token timestamp and max_age equal to the max_age argument.",
+    "When unsign rejects a token for age < 0, .age is the negative age and .max_age is the max_age argument.",
+    "date_signed, payload and message are unchanged ('Signature age ... seconds').",
+    "TimedSerializer.loads and URLSafeTimedSerializer.loads propagate the same exception object with the attributes set.",
+    "BadTimeSignature and other exceptions do not gain these attributes."
+   ],
+   "interactions": [
+    "TimestampSigner max_age / return_timestamp and SignatureExpired / BadTimeSignature.date_signed",
+    "TimedSerializer.loads stopping on SignatureExpired"
+   ],
+   "new_public_api": [
+    "SignatureExpired.age",
+    "SignatureExpired.max_age"
+   ],
+   "new_identifiers": [
+    "age",
+    "max_age"
+   ],
+   "modules": [
+    "src/itsdangerous/exc.py",
+    "src/itsdangerous/timed.py"
+   ],
+   "test_plan": [
+    "With frozen time, a token 20s old with max_age=10 has age == 20 and max_age == 10.",
+    "A future token (age -5) has age == -5.",
+    "date_signed and the message are unchanged.",
+    "TimedSerializer.loads exposes the attributes.",
+    "SignatureExpired('x') has age and max_age equal to None.",
+    "Subclass relationships are unchanged (BadTimeSignature, BadSignature)."
+   ],
+   "is_bug_fix": false,
+   "already_supported": false,
+   "realism": 4,
+   "size": "small"
+  },
+  {
+   "slug": "loads-unsafe-return-timestamp",
+   "title": "Return the signing time from TimedSerializer.loads_unsafe",
+   "category": "unsafe_and_inspection_apis",
+   "user_story": "As a developer debugging rejected password-reset links, I want to see when an expired or tampered token claims it was signed, along with its payload. Then I can tell users whether their link expired or was corrupted.",
+   "summary": "TimedSerializer.loads_unsafe gains return_timestamp: bool = False. When True it returns a 3-tuple (signature_valid, payload, timestamp), where timestamp is an aware UTC datetime or None. For valid tokens the timestamp comes from the successful load. For expired or bad-signature tokens it comes from BadTimeSignature.date_signed when available.",
+   "behaviors": [
+    "loads_unsafe(s) without return_timestamp keeps returning a 2-tuple exactly as before.",
+    "loads_unsafe(s, return_timestamp=True) on a valid token returns (True, payload, datetime) with the datetime timezone-aware in UTC and equal to the signing time.",
+    "For an expired token (max_age exceeded), it returns (False, payload, date_signed).",
+    "For a token with a tampered signature but intact timestamp, it returns (False, payload, date_signed), where date_signed comes from the BadTimeSignature.",
+    "If the timestamp cannot be decoded or the payload cannot be loaded, the timestamp is None, and the payload follows the existing rules (None if unloadable).",
+    "Signature order is preserved: s, max_age, salt, then return_timestamp, and URLSafeTimedSerializer supports the same option.",
+    "The method never raises for bad tokens."
+   ],
+   "interactions": [
+    "loads_unsafe returning (valid, payload) via BadSignature.payload",
+    "TimestampSigner max_age / return_timestamp and SignatureExpired / BadTimeSignature.date_signed",
+    "Serializer._loads_unsafe_impl",
+    "URLSafeSerializerMixin.load_payload"
+   ],
+   "new_public_api": [
+    "TimedSerializer.loads_unsafe(s, max_age=None, salt=None, return_timestamp=False)"
+   ],
+   "new_identifiers": [
+    "return_timestamp"
+   ],
+   "modules": [
+    "src/itsdangerous/timed.py",
+    "src/itsdangerous/serializer.py"
+   ],
+   "test_plan": [
+    "A valid token returns (True, value, ts), with ts equal to the frozen signing time in UTC.",
+    "An expired token with max_age returns (False, value, signing time).",
+    "A tampered signature returns (False, value, signing time).",
+    "A garbled timestamp returns a None timestamp.",
+    "An unloadable payload returns (False, None, ...).",
+    "The default call still returns a 2-tuple.",
+    "URLSafeTimedSerializer works with return_timestamp=True."
+   ],
+   "is_bug_fix": false,
+   "already_supported": false,
+   "realism": 3,
+   "size": "small"
+  },
+  {
+   "slug": "serializer-fallback-salts",
+   "title": "Support fallback_salts for migrating serializer salts",
+   "category": "serializer_configuration_and_salts",
+   "user_story": "As a developer renaming the salt used for a token type, for example after splitting one context into two, I want new tokens signed with the new salt while still accepting tokens issued under the old salt for a transition period.",
+   "summary": "Serializer accepts fallback_salts: list of str | bytes, or None, falling back to the class attribute default_fallback_salts = []. When loading without an explicit per-call salt, iter_unsigners tries the primary salt first, then each fallback salt in order, then the configured fallback_signers. dumps always uses the primary salt. Passing salt= to loads disables fallback salts for that call.",
+   "behaviors": [
+    "Serializer(key, salt='new', fallback_salts=['old']).loads(token) accepts tokens dumped by Serializer(key, salt='old').",
+    "dumps always signs with the primary salt; fallback salts are never used for signing.",
+    "iter_unsigners() yields, in order: make_signer(primary salt), then self.signer with self.signer_kwargs for each fallback salt (each verifying all secret_keys), then fallback_signers entries using the primary salt.",
+    "If a salt argument is passed to loads/iter_unsigners, fallback_salts are not used.",
+    "Fallback salts given as str are converted to bytes and stored on self.fallback_salts as a list of bytes. default_fallback_salts is copied, not shared.",
+    "For TimedSerializer, a SignatureExpired raised while trying a fallback salt stops iteration and is raised, as for any signer.",
+    "When no salt verifies, the last BadSignature is raised, and loads_unsafe still returns (False, payload)."
+   ],
+   "interactions": [
+    "fallback_signers iterated by Serializer.iter_unsigners",
+    "Key rotation via a list of secret_keys",
+    "TimedSerializer.loads stopping on SignatureExpired",
+    "Serializer typed __init__ overloads"
+   ],
+   "new_public_api": [
+    "Serializer(fallback_salts=None)",
+    "Serializer.default_fallback_salts"
+   ],
+   "new_identifiers": [
+    "fallback_salts",
+    "default_fallback_salts"
+   ],
+   "modules": [
+    "src/itsdangerous/serializer.py"
+   ],
+   "test_plan": [
+    "A token from the old salt loads with the new serializer for the json and pickle serializers.",
+    "dumps output only verifies with the primary salt.",
+    "An explicit salt in loads ignores fallback_salts.",
+    "The iter_unsigners order puts the primary salt first, then fallback salts, then fallback signers (inspect signer.salt).",
+    "Str fallback salts are stored as bytes.",
+    "URLSafeTimedSerializer: an expired old-salt token raises SignatureExpired.",
+    "An unknown salt raises BadSignature.",
+    "A subclass default_fallback_salts is used when the argument is omitted."
+   ],
+   "is_bug_fix": false,
+   "already_supported": false,
+   "realism": 3,
+   "size": "medium"
+  },
+  {
+   "slug": "default-signer-kwargs-attribute",
+   "title": "Add default_signer_kwargs class attribute to Serializer",
+   "category": "serializer_configuration_and_salts",
+   "user_story": "As a developer defining an app-wide serializer subclass, for example one that always uses SHA-256 with hmac key derivation, I want to set signer options once on the class. Otherwise every instantiation has to repeat signer_kwargs.",
+   "summary": "Serializer gains a class attribute default_signer_kwargs: dict[str, Any] = {}, mirroring default_signer and default_serializer. At construction, self.signer_kwargs is a new dict that merges default_signer_kwargs with the signer_kwargs argument, with explicit arguments winning. Fallback signers that reuse self.signer_kwargs see the merged values.",
+   "behaviors": [
+    "Serializer.default_signer_kwargs defaults to an empty dict, so behaviour is unchanged for existing code.",
+    "self.signer_kwargs == {**type(self).default_signer_kwargs, **(signer_kwargs or {})}.",
+    "Explicit signer_kwargs keys override keys from default_signer_kwargs.",
+    "self.signer_kwargs is a fresh dict; mutating it does not modify the class attribute.",
+    "make_signer passes the merged kwargs, so a subclass with {'digest_method': hashlib.sha256} produces SHA-256 signatures.",
+    "fallback_signers given as bare Signer classes use the merged signer_kwargs. Dict and tuple fallback entries still use only their own kwargs.",
+    "Works for TimedSerializer, URLSafeSerializer and URLSafeTimedSerializer subclasses."
+   ],
+   "interactions": [
+    "Serializer.make_signer and iter_unsigners",
+    "fallback_signers iterated by Serializer.iter_unsigners",
+    "default_signer / default_serializer class attributes",
+    "TimestampSigner via TimedSerializer"
+   ],
+   "new_public_api": [
+    "Serializer.default_signer_kwargs"
+   ],
+   "new_identifiers": [
+    "default_signer_kwargs"
+   ],
+   "modules": [
+    "src/itsdangerous/serializer.py"
+   ],
+   "test_plan": [
+    "A subclass with default_signer_kwargs digest sha256 produces a token verifiable by Signer(digest_method=sha256) with the same salt.",
+    "Explicit signer_kwargs override the class defaults.",
+    "Mutating instance.signer_kwargs does not change the class attribute.",
+    "A bare-class fallback signer receives the merged kwargs.",
+    "A dict fallback entry ignores the class defaults.",
+    "A URLSafeTimedSerializer subclass with key_derivation='hmac' round-trips.",
+    "Base Serializer signer_kwargs is {} when nothing is given."
+   ],
+   "is_bug_fix": false,
+   "already_supported": false,
+   "realism": 4,
+   "size": "small"
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+  1/1 Mean: 1.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:05 0:00:00
+adhoc • oracle
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 1.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 1.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 5s
+Results written to 
+/Users/niraj/Documents/new-service/innodata-task-factory/runs/itsdangerous-2.2.0
+/evidence/harbor/itsdangerous-max-age-timedelta/oracle/2026-12-06__13-20-47/resu
+lt.json
+Inspect results by running `harbor view 
+/Users/niraj/Documents/new-service/innodata-task-factory/runs/itsdangerous-2.2.0
+/evidence/harbor/itsdangerous-max-age-timedelta/oracle`
+Share results by running `harbor upload 
+/Users/niraj/Documents/new-service/innodata-task-factory/runs/itsdangerous-2.2.0
+/evidence/harbor/itsdangerous-max-age-timedelta/oracle/2026-12-06__13-20-47`
+

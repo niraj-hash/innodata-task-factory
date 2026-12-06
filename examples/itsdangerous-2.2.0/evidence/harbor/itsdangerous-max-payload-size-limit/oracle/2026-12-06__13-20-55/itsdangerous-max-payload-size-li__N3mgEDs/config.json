@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/Users/niraj/Documents/new-service/innodata-task-factory/runs/itsdangerous-2.2.0/tasks/itsdangerous-max-payload-size-limit"
+    },
+    "trial_name": "itsdangerous-max-payload-size-li__N3mgEDs",
+    "trials_dir": "/Users/niraj/Documents/new-service/innodata-task-factory/runs/itsdangerous-2.2.0/evidence/harbor/itsdangerous-max-payload-size-limit/oracle/2026-12-06__13-20-55",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "862b8154-96aa-438e-be31-82cf2505a0a1"
+}

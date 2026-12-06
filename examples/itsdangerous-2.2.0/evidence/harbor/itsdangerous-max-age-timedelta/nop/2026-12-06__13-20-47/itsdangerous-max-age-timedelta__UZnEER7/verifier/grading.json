@@ -1,0 +1,50 @@
+{
+ "reward": 0.0,
+ "reason": "0/16 feature tests passing",
+ "fail_to_pass": {
+  "total": 16,
+  "passed": 0,
+  "not_passing": [
+   "tests/test_max_age_timedelta.py::TestTimedSerializerTimedelta::test_loads_expired",
+   "tests/test_max_age_timedelta.py::TestTimedSerializerTimedelta::test_loads_negative",
+   "tests/test_max_age_timedelta.py::TestTimedSerializerTimedelta::test_loads_valid",
+   "tests/test_max_age_timedelta.py::TestTimedSerializerTimedelta::test_url_safe_loads_unsafe_expired",
+   "tests/test_max_age_timedelta.py::TestTimedSerializerTimedelta::test_url_safe_loads_unsafe_valid",
+   "tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_expired_message",
+   "tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_expired_timedelta",
+   "tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_fractional_seconds",
+   "tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_negative_int",
+   "tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_negative_timedelta",
+   "tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_return_timestamp",
+   "tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_same_as_int",
+   "tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_valid_within_timedelta",
+   "tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_validate_false",
+   "tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_validate_true",
+   "tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_zero_timedelta_allows_fresh_token"
+  ]
+ },
+ "pass_to_pass": {
+  "total": 297,
+  "not_passing": [],
+  "not_passing_count": 0
+ },
+ "collect_errors": [],
+ "outcomes": {
+  "tests/test_max_age_timedelta.py::TestTimedSerializerTimedelta::test_loads_expired": "failed",
+  "tests/test_max_age_timedelta.py::TestTimedSerializerTimedelta::test_loads_negative": "failed",
+  "tests/test_max_age_timedelta.py::TestTimedSerializerTimedelta::test_loads_valid": "failed",
+  "tests/test_max_age_timedelta.py::TestTimedSerializerTimedelta::test_url_safe_loads_unsafe_expired": "failed",
+  "tests/test_max_age_timedelta.py::TestTimedSerializerTimedelta::test_url_safe_loads_unsafe_valid": "failed",
+  "tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_expired_message": "failed",
+  "tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_expired_timedelta": "failed",
+  "tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_fractional_seconds": "failed",
+  "tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_negative_int": "failed",
+  "tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_negative_timedelta": "failed",
+  "tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_return_timestamp": "failed",
+  "tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_same_as_int": "failed",
+  "tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_valid_within_timedelta": "failed",
+  "tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_validate_false": "failed",
+  "tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_validate_true": "failed",
+  "tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_zero_timedelta_allows_fresh_token": "failed"
+ }
+}

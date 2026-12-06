@@ -1,0 +1,35 @@
+{
+ "reward": 1.0,
+ "reason": "18/18 feature tests passing",
+ "fail_to_pass": {
+  "total": 18,
+  "passed": 18,
+  "not_passing": []
+ },
+ "pass_to_pass": {
+  "total": 297,
+  "not_passing": [],
+  "not_passing_count": 0
+ },
+ "collect_errors": [],
+ "outcomes": {
+  "tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_bare_class_fallback_uses_merged_kwargs": "passed",
+  "tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_base_default_is_empty": "passed",
+  "tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_class_defaults_applied[json]": "passed",
+  "tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_class_defaults_applied[pickle]": "passed",
+  "tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_dict_fallback_ignores_class_defaults": "passed",
+  "tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_explicit_kwargs_override": "passed",
+  "tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_file_round_trip_uses_sha256[json]": "passed",
+  "tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_file_round_trip_uses_sha256[pickle]": "passed",
+  "tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_plain_serializer_rejects_token[json]": "passed",
+  "tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_plain_serializer_rejects_token[pickle]": "passed",
+  "tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_signer_kwargs_is_fresh_dict[json]": "passed",
+  "tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_signer_kwargs_is_fresh_dict[pickle]": "passed",
+  "tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_timed_serializer_subclass": "passed",
+  "tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_token_verifiable_with_sha256_signer[json]": "passed",
+  "tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_token_verifiable_with_sha256_signer[pickle]": "passed",
+  "tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_tuple_fallback_ignores_class_defaults": "passed",
+  "tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_url_safe_serializer_subclass": "passed",
+  "tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_url_safe_timed_hmac_round_trip": "passed"
+ }
+}

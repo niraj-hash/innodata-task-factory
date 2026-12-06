@@ -1,0 +1,16 @@
+FAILED tests/test_max_payload_size_limit.py::test_tampered_oversized_raises_bad_signature[json]
+FAILED tests/test_max_payload_size_limit.py::test_tampered_oversized_raises_bad_signature[pickle]
+FAILED tests/test_max_payload_size_limit.py::test_loads_unsafe_oversized_valid_signature[json]
+FAILED tests/test_max_payload_size_limit.py::test_loads_unsafe_oversized_valid_signature[pickle]
+FAILED tests/test_max_payload_size_limit.py::test_loads_unsafe_oversized_bad_signature[json]
+FAILED tests/test_max_payload_size_limit.py::test_loads_unsafe_oversized_bad_signature[pickle]
+FAILED tests/test_max_payload_size_limit.py::test_url_safe_limit_applies_to_decompressed[URLSafeSerializer]
+FAILED tests/test_max_payload_size_limit.py::test_url_safe_limit_applies_to_decompressed[URLSafeTimedSerializer]
+FAILED tests/test_max_payload_size_limit.py::test_url_safe_exact_limit_compressed[URLSafeSerializer]
+FAILED tests/test_max_payload_size_limit.py::test_url_safe_exact_limit_compressed[URLSafeTimedSerializer]
+FAILED tests/test_max_payload_size_limit.py::test_url_safe_zlib_bomb_not_inflated[URLSafeSerializer]
+FAILED tests/test_max_payload_size_limit.py::test_url_safe_zlib_bomb_not_inflated[URLSafeTimedSerializer]
+FAILED tests/test_max_payload_size_limit.py::test_url_safe_truncated_stream_still_bad_payload[URLSafeSerializer]
+FAILED tests/test_max_payload_size_limit.py::test_url_safe_truncated_stream_still_bad_payload[URLSafeTimedSerializer]
+28 failed, 297 passed in 0.48s
+[verifier] reward=0.0 (0/28 feature tests passing)

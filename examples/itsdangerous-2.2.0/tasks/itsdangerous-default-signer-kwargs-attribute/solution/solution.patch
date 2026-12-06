@@ -1,0 +1,50 @@
+diff --git a/src/itsdangerous/serializer.py b/src/itsdangerous/serializer.py
+index 5ddf387..b0b8ca9 100644
+--- a/src/itsdangerous/serializer.py
++++ b/src/itsdangerous/serializer.py
+@@ -66,13 +66,18 @@ class Serializer(t.Generic[_TSerialized]):
+         Defaults to :attr:`default_signer`, which defaults to
+         :class:`~itsdangerous.signer.Signer`.
+     :param signer_kwargs: Keyword arguments to pass when instantiating
+-        the ``Signer`` class.
++        the ``Signer`` class. Merged over
++        :attr:`default_signer_kwargs`, taking precedence.
+     :param fallback_signers: List of signer parameters to try when
+         unsigning with the default signer fails. Each item can be a dict
+         of ``signer_kwargs``, a ``Signer`` class, or a tuple of
+         ``(signer, signer_kwargs)``. Defaults to
+         :attr:`default_fallback_signers`.
+ 
++    .. versionchanged:: 2.3
++        Added :attr:`default_signer_kwargs`, which ``signer_kwargs`` is
++        merged over.
++
+     .. versionchanged:: 2.0
+         Added support for key rotation by passing a list to
+         ``secret_key``.
+@@ -100,6 +105,13 @@ class Serializer(t.Generic[_TSerialized]):
+     #: The default is :class:`itsdangerous.signer.Signer`.
+     default_signer: type[Signer] = Signer
+ 
++    #: The default keyword arguments to pass when instantiating the
++    #: ``Signer`` class. The ``signer_kwargs`` argument is merged over
++    #: these, with explicit arguments taking precedence.
++    #:
++    #: .. versionadded:: 2.3
++    default_signer_kwargs: dict[str, t.Any] = {}
++
+     #: The default fallback signers to try when unsigning fails.
+     default_fallback_signers: list[
+         dict[str, t.Any] | tuple[type[Signer], dict[str, t.Any]] | type[Signer]
+@@ -225,7 +237,10 @@ class Serializer(t.Generic[_TSerialized]):
+             signer = self.default_signer
+ 
+         self.signer: type[Signer] = signer
+-        self.signer_kwargs: dict[str, t.Any] = signer_kwargs or {}
++        self.signer_kwargs: dict[str, t.Any] = {
++            **self.default_signer_kwargs,
++            **(signer_kwargs or {}),
++        }
+ 
+         if fallback_signers is None:
+             fallback_signers = list(self.default_fallback_signers)

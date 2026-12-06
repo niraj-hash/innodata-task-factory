@@ -1,0 +1,45 @@
+{
+ "reward": 1.0,
+ "reason": "28/28 feature tests passing",
+ "fail_to_pass": {
+  "total": 28,
+  "passed": 28,
+  "not_passing": []
+ },
+ "pass_to_pass": {
+  "total": 297,
+  "not_passing": [],
+  "not_passing_count": 0
+ },
+ "collect_errors": [],
+ "outcomes": {
+  "tests/test_max_payload_size_limit.py::test_data_serializer_loads_not_called": "passed",
+  "tests/test_max_payload_size_limit.py::test_default_is_no_limit[json]": "passed",
+  "tests/test_max_payload_size_limit.py::test_default_is_no_limit[pickle]": "passed",
+  "tests/test_max_payload_size_limit.py::test_dumps_unaffected[json]": "passed",
+  "tests/test_max_payload_size_limit.py::test_dumps_unaffected[pickle]": "passed",
+  "tests/test_max_payload_size_limit.py::test_exact_limit_is_accepted[json]": "passed",
+  "tests/test_max_payload_size_limit.py::test_exact_limit_is_accepted[pickle]": "passed",
+  "tests/test_max_payload_size_limit.py::test_loads_unsafe_oversized_bad_signature[json]": "passed",
+  "tests/test_max_payload_size_limit.py::test_loads_unsafe_oversized_bad_signature[pickle]": "passed",
+  "tests/test_max_payload_size_limit.py::test_loads_unsafe_oversized_valid_signature[json]": "passed",
+  "tests/test_max_payload_size_limit.py::test_loads_unsafe_oversized_valid_signature[pickle]": "passed",
+  "tests/test_max_payload_size_limit.py::test_non_positive_limit_raises_value_error[-1]": "passed",
+  "tests/test_max_payload_size_limit.py::test_non_positive_limit_raises_value_error[0]": "passed",
+  "tests/test_max_payload_size_limit.py::test_over_limit_raises_bad_payload[json]": "passed",
+  "tests/test_max_payload_size_limit.py::test_over_limit_raises_bad_payload[pickle]": "passed",
+  "tests/test_max_payload_size_limit.py::test_subclass_default_applies": "passed",
+  "tests/test_max_payload_size_limit.py::test_tampered_oversized_raises_bad_signature[json]": "passed",
+  "tests/test_max_payload_size_limit.py::test_tampered_oversized_raises_bad_signature[pickle]": "passed",
+  "tests/test_max_payload_size_limit.py::test_under_limit_round_trips[json]": "passed",
+  "tests/test_max_payload_size_limit.py::test_under_limit_round_trips[pickle]": "passed",
+  "tests/test_max_payload_size_limit.py::test_url_safe_exact_limit_compressed[URLSafeSerializer]": "passed",
+  "tests/test_max_payload_size_limit.py::test_url_safe_exact_limit_compressed[URLSafeTimedSerializer]": "passed",
+  "tests/test_max_payload_size_limit.py::test_url_safe_limit_applies_to_decompressed[URLSafeSerializer]": "passed",
+  "tests/test_max_payload_size_limit.py::test_url_safe_limit_applies_to_decompressed[URLSafeTimedSerializer]": "passed",
+  "tests/test_max_payload_size_limit.py::test_url_safe_truncated_stream_still_bad_payload[URLSafeSerializer]": "passed",
+  "tests/test_max_payload_size_limit.py::test_url_safe_truncated_stream_still_bad_payload[URLSafeTimedSerializer]": "passed",
+  "tests/test_max_payload_size_limit.py::test_url_safe_zlib_bomb_not_inflated[URLSafeSerializer]": "passed",
+  "tests/test_max_payload_size_limit.py::test_url_safe_zlib_bomb_not_inflated[URLSafeTimedSerializer]": "passed"
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "reward": 1.0,
+ "reason": "15/15 feature tests passing",
+ "fail_to_pass": {
+  "total": 15,
+  "passed": 15,
+  "not_passing": []
+ },
+ "pass_to_pass": {
+  "total": 297,
+  "not_passing": [],
+  "not_passing_count": 0
+ },
+ "collect_errors": [],
+ "outcomes": {
+  "tests/test_signature_expired_age_attributes.py::TestManualConstruction::test_defaults_are_none": "passed",
+  "tests/test_signature_expired_age_attributes.py::TestManualConstruction::test_stores_age_and_max_age": "passed",
+  "tests/test_signature_expired_age_attributes.py::TestManualConstruction::test_subclass_relationships_unchanged": "passed",
+  "tests/test_signature_expired_age_attributes.py::TestSerializers::test_loads_exposes_attributes[timed]": "passed",
+  "tests/test_signature_expired_age_attributes.py::TestSerializers::test_loads_exposes_attributes[url_safe_timed]": "passed",
+  "tests/test_signature_expired_age_attributes.py::TestSerializers::test_loads_return_timestamp_exposes_attributes[timed]": "passed",
+  "tests/test_signature_expired_age_attributes.py::TestSerializers::test_loads_return_timestamp_exposes_attributes[url_safe_timed]": "passed",
+  "tests/test_signature_expired_age_attributes.py::TestTimestampSignerUnsign::test_age_uses_get_timestamp": "passed",
+  "tests/test_signature_expired_age_attributes.py::TestTimestampSignerUnsign::test_bad_time_signature_has_no_age": "passed",
+  "tests/test_signature_expired_age_attributes.py::TestTimestampSignerUnsign::test_date_signed_and_payload_unchanged": "passed",
+  "tests/test_signature_expired_age_attributes.py::TestTimestampSignerUnsign::test_expired_age_and_max_age": "passed",
+  "tests/test_signature_expired_age_attributes.py::TestTimestampSignerUnsign::test_expired_message_unchanged": "passed",
+  "tests/test_signature_expired_age_attributes.py::TestTimestampSignerUnsign::test_future_message_unchanged": "passed",
+  "tests/test_signature_expired_age_attributes.py::TestTimestampSignerUnsign::test_future_timestamp_negative_age": "passed",
+  "tests/test_signature_expired_age_attributes.py::TestTimestampSignerUnsign::test_max_age_zero": "passed"
+ }
+}

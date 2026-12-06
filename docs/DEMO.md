@@ -1,4 +1,4 @@
-# Walkthrough demo (video script, about 6 minutes)
+# Walkthrough demo (video script, about 7 minutes)
 
 Record the terminal (macOS: Cmd+Shift+5, "Record Selected Portion"). Start Docker, then run:
 
@@ -42,7 +42,14 @@ and the Harbor re-check take about 2 minutes in total. It writes only to `runs/`
 - Mutation testing: 94 of 96 mutants caught; the two survivors only delete a final falsy `return`
   whose result is tested for truthiness, so they cannot change behaviour.
 
-## 6. Close (30 s)
+## 6. Reuse: same engine, another repository (60 s)
+- `configs/itsdangerous.toml`: only the repository and its test packages are written; there is no profile.
+- 6b: the factory read pallets/itsdangerous and derived eight variation categories of its own.
+- 6c: the selftest runs live on the new repository with no code change.
+- 6d: the full run on itsdangerous produced validated tasks with the same code that made the Click tasks.
+
+## 7. Close (30 s)
 - Five tasks, five behaviour categories, all validated, every feature test fails on upstream `main`,
   no manual fixes, about $13 of model use for the whole run.
-- One-command Docker run in the README; design and assumptions in `docs/TECHNICAL.md`.
+- A reusable factory: a new repository is a config file (Python + pytest today; other languages need a
+  test adapter). One-command Docker run in the README; design and assumptions in `docs/TECHNICAL.md`.

@@ -1,0 +1,266 @@
+........................................................................ [ 23%]
+........................................................................ [ 46%]
+........................................................................ [ 69%]
+........................................................................ [ 92%]
+.........FFFFFFFFFFFFFFF                                                 [100%]
+=================================== FAILURES ===================================
+________________ TestManualConstruction.test_defaults_are_none _________________
+
+self = <test_signature_expired_age_attributes.TestManualConstruction object at 0xffff7d89fe90>
+
+    def test_defaults_are_none(self):
+        exc = SignatureExpired("x")
+>       assert exc.age is None
+               ^^^^^^^
+E       AttributeError: 'SignatureExpired' object has no attribute 'age'
+
+tests/test_signature_expired_age_attributes.py:48: AttributeError
+______________ TestManualConstruction.test_stores_age_and_max_age ______________
+
+self = <test_signature_expired_age_attributes.TestManualConstruction object at 0xffff7d56aa20>
+ts = datetime.datetime(2011, 6, 24, 0, 9, 5, tzinfo=datetime.timezone.utc)
+
+    def test_stores_age_and_max_age(self, ts):
+>       exc = SignatureExpired("msg", b"payload", ts, age=20, max_age=10)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: BadTimeSignature.__init__() got an unexpected keyword argument 'age'
+
+tests/test_signature_expired_age_attributes.py:52: TypeError
+_________ TestManualConstruction.test_subclass_relationships_unchanged _________
+
+self = <test_signature_expired_age_attributes.TestManualConstruction object at 0xffff7d56b0e0>
+
+    def test_subclass_relationships_unchanged(self):
+>       exc = SignatureExpired("x", age=-5, max_age=10)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: BadTimeSignature.__init__() got an unexpected keyword argument 'age'
+
+tests/test_signature_expired_age_attributes.py:60: TypeError
+____________ TestTimestampSignerUnsign.test_expired_age_and_max_age ____________
+
+self = <test_signature_expired_age_attributes.TestTimestampSignerUnsign object at 0xffff7d56a8d0>
+signer = <itsdangerous.timed.TimestampSigner object at 0xffff7d192540>
+freeze = <freezegun.api.FrozenDateTimeFactory object at 0xffff7d192e10>
+
+    def test_expired_age_and_max_age(self, signer, freeze):
+        signed = signer.sign("value")
+        freeze.tick(timedelta(seconds=20))
+        exc = _expired(signer, signed, 10)
+>       assert exc.age == 20
+               ^^^^^^^
+E       AttributeError: 'SignatureExpired' object has no attribute 'age'
+
+tests/test_signature_expired_age_attributes.py:71: AttributeError
+____________ TestTimestampSignerUnsign.test_age_uses_get_timestamp _____________
+
+self = <test_signature_expired_age_attributes.TestTimestampSignerUnsign object at 0xffff7d56a390>
+freeze = <freezegun.api.FrozenDateTimeFactory object at 0xffff7d89f740>
+
+    def test_age_uses_get_timestamp(self, freeze):
+        class FixedSigner(TimestampSigner):
+            now = 1_000_000
+    
+            def get_timestamp(self):
+                return self.now
+    
+        signer = FixedSigner("secret-key")
+        signed = signer.sign("value")
+        signer.now += 123
+        exc = _expired(signer, signed, 100)
+>       assert exc.age == 123
+               ^^^^^^^
+E       AttributeError: 'SignatureExpired' object has no attribute 'age'
+
+tests/test_signature_expired_age_attributes.py:85: AttributeError
+_________________ TestTimestampSignerUnsign.test_max_age_zero __________________
+
+self = <test_signature_expired_age_attributes.TestTimestampSignerUnsign object at 0xffff7d56ba10>
+signer = <itsdangerous.timed.TimestampSigner object at 0xffff7d192690>
+freeze = <freezegun.api.FrozenDateTimeFactory object at 0xffff7d192a80>
+
+    def test_max_age_zero(self, signer, freeze):
+        signed = signer.sign("value")
+        freeze.tick(timedelta(seconds=1))
+        exc = _expired(signer, signed, 0)
+>       assert exc.age == 1
+               ^^^^^^^
+E       AttributeError: 'SignatureExpired' object has no attribute 'age'
+
+tests/test_signature_expired_age_attributes.py:92: AttributeError
+_________ TestTimestampSignerUnsign.test_future_timestamp_negative_age _________
+
+self = <test_signature_expired_age_attributes.TestTimestampSignerUnsign object at 0xffff7d56a150>
+signer = <itsdangerous.timed.TimestampSigner object at 0xffff7d192780>
+freeze = <freezegun.api.FrozenDateTimeFactory object at 0xffff7d1936b0>
+
+    def test_future_timestamp_negative_age(self, signer, freeze):
+        signed = signer.sign("value")
+        freeze.tick(timedelta(seconds=-5))
+        exc = _expired(signer, signed, 10)
+>       assert exc.age == -5
+               ^^^^^^^
+E       AttributeError: 'SignatureExpired' object has no attribute 'age'
+
+tests/test_signature_expired_age_attributes.py:99: AttributeError
+___________ TestTimestampSignerUnsign.test_expired_message_unchanged ___________
+
+self = <test_signature_expired_age_attributes.TestTimestampSignerUnsign object at 0xffff7d56a030>
+signer = <itsdangerous.timed.TimestampSigner object at 0xffff7d193680>
+freeze = <freezegun.api.FrozenDateTimeFactory object at 0xffff7d187830>
+
+    def test_expired_message_unchanged(self, signer, freeze):
+        signed = signer.sign("value")
+        freeze.tick(timedelta(seconds=20))
+        exc = _expired(signer, signed, 10)
+        assert "Signature age 20 > 10 seconds" in str(exc)
+>       assert exc.age == 20
+               ^^^^^^^
+E       AttributeError: 'SignatureExpired' object has no attribute 'age'
+
+tests/test_signature_expired_age_attributes.py:107: AttributeError
+___________ TestTimestampSignerUnsign.test_future_message_unchanged ____________
+
+self = <test_signature_expired_age_attributes.TestTimestampSignerUnsign object at 0xffff7d569e50>
+signer = <itsdangerous.timed.TimestampSigner object at 0xffff7d186ae0>
+freeze = <freezegun.api.FrozenDateTimeFactory object at 0xffff7d186d50>
+
+    def test_future_message_unchanged(self, signer, freeze):
+        signed = signer.sign("value")
+        freeze.tick(timedelta(seconds=-5))
+        exc = _expired(signer, signed, 10)
+        assert "Signature age -5 < 0 seconds" in str(exc)
+>       assert exc.max_age == 10
+               ^^^^^^^^^^^
+E       AttributeError: 'SignatureExpired' object has no attribute 'max_age'
+
+tests/test_signature_expired_age_attributes.py:114: AttributeError
+_______ TestTimestampSignerUnsign.test_date_signed_and_payload_unchanged _______
+
+self = <test_signature_expired_age_attributes.TestTimestampSignerUnsign object at 0xffff7d569640>
+signer = <itsdangerous.timed.TimestampSigner object at 0xffff7d187380>
+ts = datetime.datetime(2011, 6, 24, 0, 9, 5, tzinfo=datetime.timezone.utc)
+freeze = <freezegun.api.FrozenDateTimeFactory object at 0xffff7d184230>
+
+    def test_date_signed_and_payload_unchanged(self, signer, ts, freeze):
+        signed = signer.sign("value")
+        freeze.tick(timedelta(seconds=20))
+        exc = _expired(signer, signed, 10)
+        assert exc.date_signed == ts
+        assert exc.payload == b"value"
+>       assert (exc.age, exc.max_age) == (20, 10)
+                ^^^^^^^
+E       AttributeError: 'SignatureExpired' object has no attribute 'age'
+
+tests/test_signature_expired_age_attributes.py:122: AttributeError
+_________ TestTimestampSignerUnsign.test_bad_time_signature_has_no_age _________
+
+self = <test_signature_expired_age_attributes.TestTimestampSignerUnsign object at 0xffff7d569b80>
+signer = <itsdangerous.timed.TimestampSigner object at 0xffff7d184140>
+freeze = <freezegun.api.FrozenDateTimeFactory object at 0xffff7d184d70>
+
+    def test_bad_time_signature_has_no_age(self, signer, freeze):
+        signed = signer.sign("value")
+        freeze.tick(timedelta(seconds=20))
+        expired = _expired(signer, signed, 10)
+>       assert expired.age == 20
+               ^^^^^^^^^^^
+E       AttributeError: 'SignatureExpired' object has no attribute 'age'
+
+tests/test_signature_expired_age_attributes.py:128: AttributeError
+_____________ TestSerializers.test_loads_exposes_attributes[timed] _____________
+
+self = <test_signature_expired_age_attributes.TestSerializers object at 0xffff7d5699a0>
+serializer = <itsdangerous.timed.TimedSerializer object at 0xffff7d184b90>
+value = {'id': 42}
+ts = datetime.datetime(2011, 6, 24, 0, 9, 5, tzinfo=datetime.timezone.utc)
+freeze = <freezegun.api.FrozenDateTimeFactory object at 0xffff7d185a60>
+
+    def test_loads_exposes_attributes(self, serializer, value, ts, freeze):
+        signed = serializer.dumps(value)
+        freeze.tick(timedelta(seconds=20))
+    
+        with pytest.raises(SignatureExpired) as exc_info:
+            serializer.loads(signed, max_age=10)
+    
+        exc = exc_info.value
+>       assert exc.age == 20
+               ^^^^^^^
+E       AttributeError: 'SignatureExpired' object has no attribute 'age'
+
+tests/test_signature_expired_age_attributes.py:163: AttributeError
+________ TestSerializers.test_loads_exposes_attributes[url_safe_timed] _________
+
+self = <test_signature_expired_age_attributes.TestSerializers object at 0xffff7d5698b0>
+serializer = <itsdangerous.url_safe.URLSafeTimedSerializer object at 0xffff7d186360>
+value = {'id': 42}
+ts = datetime.datetime(2011, 6, 24, 0, 9, 5, tzinfo=datetime.timezone.utc)
+freeze = <freezegun.api.FrozenDateTimeFactory object at 0xffff7d186870>
+
+    def test_loads_exposes_attributes(self, serializer, value, ts, freeze):
+        signed = serializer.dumps(value)
+        freeze.tick(timedelta(seconds=20))
+    
+        with pytest.raises(SignatureExpired) as exc_info:
+            serializer.loads(signed, max_age=10)
+    
+        exc = exc_info.value
+>       assert exc.age == 20
+               ^^^^^^^
+E       AttributeError: 'SignatureExpired' object has no attribute 'age'
+
+tests/test_signature_expired_age_attributes.py:163: AttributeError
+____ TestSerializers.test_loads_return_timestamp_exposes_attributes[timed] _____
+
+self = <test_signature_expired_age_attributes.TestSerializers object at 0xffff7d581bb0>
+serializer = <itsdangerous.timed.TimedSerializer object at 0xffff7d187590>
+value = {'id': 42}
+freeze = <freezegun.api.FrozenDateTimeFactory object at 0xffff7d187800>
+
+    def test_loads_return_timestamp_exposes_attributes(self, serializer, value, freeze):
+        signed = serializer.dumps(value)
+        freeze.tick(timedelta(seconds=-5))
+    
+        with pytest.raises(SignatureExpired) as exc_info:
+            serializer.loads(signed, max_age=10, return_timestamp=True)
+    
+>       assert exc_info.value.age == -5
+               ^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'SignatureExpired' object has no attribute 'age'
+
+tests/test_signature_expired_age_attributes.py:175: AttributeError
+_ TestSerializers.test_loads_return_timestamp_exposes_attributes[url_safe_timed] _
+
+self = <test_signature_expired_age_attributes.TestSerializers object at 0xffff7d582c60>
+serializer = <itsdangerous.url_safe.URLSafeTimedSerializer object at 0xffff7d16b980>
+value = {'id': 42}
+freeze = <freezegun.api.FrozenDateTimeFactory object at 0xffff7d16b9b0>
+
+    def test_loads_return_timestamp_exposes_attributes(self, serializer, value, freeze):
+        signed = serializer.dumps(value)
+        freeze.tick(timedelta(seconds=-5))
+    
+        with pytest.raises(SignatureExpired) as exc_info:
+            serializer.loads(signed, max_age=10, return_timestamp=True)
+    
+>       assert exc_info.value.age == -5
+               ^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'SignatureExpired' object has no attribute 'age'
+
+tests/test_signature_expired_age_attributes.py:175: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_signature_expired_age_attributes.py::TestManualConstruction::test_defaults_are_none
+FAILED tests/test_signature_expired_age_attributes.py::TestManualConstruction::test_stores_age_and_max_age
+FAILED tests/test_signature_expired_age_attributes.py::TestManualConstruction::test_subclass_relationships_unchanged
+FAILED tests/test_signature_expired_age_attributes.py::TestTimestampSignerUnsign::test_expired_age_and_max_age
+FAILED tests/test_signature_expired_age_attributes.py::TestTimestampSignerUnsign::test_age_uses_get_timestamp
+FAILED tests/test_signature_expired_age_attributes.py::TestTimestampSignerUnsign::test_max_age_zero
+FAILED tests/test_signature_expired_age_attributes.py::TestTimestampSignerUnsign::test_future_timestamp_negative_age
+FAILED tests/test_signature_expired_age_attributes.py::TestTimestampSignerUnsign::test_expired_message_unchanged
+FAILED tests/test_signature_expired_age_attributes.py::TestTimestampSignerUnsign::test_future_message_unchanged
+FAILED tests/test_signature_expired_age_attributes.py::TestTimestampSignerUnsign::test_date_signed_and_payload_unchanged
+FAILED tests/test_signature_expired_age_attributes.py::TestTimestampSignerUnsign::test_bad_time_signature_has_no_age
+FAILED tests/test_signature_expired_age_attributes.py::TestSerializers::test_loads_exposes_attributes[timed]
+FAILED tests/test_signature_expired_age_attributes.py::TestSerializers::test_loads_exposes_attributes[url_safe_timed]
+FAILED tests/test_signature_expired_age_attributes.py::TestSerializers::test_loads_return_timestamp_exposes_attributes[timed]
+FAILED tests/test_signature_expired_age_attributes.py::TestSerializers::test_loads_return_timestamp_exposes_attributes[url_safe_timed]
+15 failed, 297 passed in 0.51s

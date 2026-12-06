@@ -1,0 +1,92 @@
+{
+ "task": "itsdangerous-default-signer-kwargs-attribute",
+ "mutants": 5,
+ "killed": 5,
+ "score": 1.0,
+ "equivalent": [
+  "drop hunk at src/itsdangerous/serializer.py:66 (first added line: 'the ``Signer`` class. Merged over')"
+ ],
+ "by_kind": {
+  "hunk_drop": {
+   "mutants": 2,
+   "killed": 2
+  },
+  "operator": {
+   "mutants": 1,
+   "killed": 1
+  },
+  "deletion": {
+   "mutants": 2,
+   "killed": 2
+  }
+ },
+ "survivors": [],
+ "details": [
+  {
+   "mutant_id": "hunk-0-0",
+   "kind": "hunk_drop",
+   "file": "src/itsdangerous/serializer.py",
+   "line": 66,
+   "description": "drop hunk at src/itsdangerous/serializer.py:66 (first added line: 'the ``Signer`` class. Merged over')",
+   "equivalent": true,
+   "reward": null,
+   "killed": null,
+   "note": "equivalent: the hunk only changes docstrings, comments, type annotations or @overload stubs"
+  },
+  {
+   "mutant_id": "hunk-0-1",
+   "kind": "hunk_drop",
+   "file": "src/itsdangerous/serializer.py",
+   "line": 105,
+   "description": "drop hunk at src/itsdangerous/serializer.py:105 (first added line: '#: The default keyword arguments to pass when instantiating the')",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "233 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "hunk-0-2",
+   "kind": "hunk_drop",
+   "file": "src/itsdangerous/serializer.py",
+   "line": 237,
+   "description": "drop hunk at src/itsdangerous/serializer.py:237 (first added line: 'self.signer_kwargs: dict[str, t.Any] = {')",
+   "equivalent": false,
+   "reward": 0.0556,
+   "killed": true,
+   "note": "1/18 feature tests passing"
+  },
+  {
+   "mutant_id": "op-serializer-242-0",
+   "kind": "operator",
+   "file": "src/itsdangerous/serializer.py",
+   "line": 242,
+   "description": "or -> and at src/itsdangerous/serializer.py:242: '**(signer_kwargs or {}),' -> '**(signer_kwargs and {}),'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "221 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "del-serializer-113-0",
+   "kind": "deletion",
+   "file": "src/itsdangerous/serializer.py",
+   "line": 113,
+   "description": "delete `annassign` statement at src/itsdangerous/serializer.py:113: 'default_signer_kwargs: dict[str, t.Any] = {}'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "233 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "del-serializer-240-1",
+   "kind": "deletion",
+   "file": "src/itsdangerous/serializer.py",
+   "line": 240,
+   "description": "delete `annassign` statement at src/itsdangerous/serializer.py:240: 'self.signer_kwargs: dict[str, t.Any] = {'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "230 regression test(s) not passing"
+  }
+ ]
+}

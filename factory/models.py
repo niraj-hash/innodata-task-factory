@@ -2,40 +2,41 @@
 
 from __future__ import annotations
 
-from enum import Enum
-
 from pydantic import BaseModel, Field
 
 
-class Category(str, Enum):
-    """Variation axes. Each selected task must come from a different category."""
+class CategorySpec(BaseModel):
+    id: str = Field(description="snake_case id, e.g. 'parameter_rules'")
+    help: str = Field(description="What kind of behaviour change belongs here, in one line, with examples")
 
-    PARAM_TYPE = "parameter_type"            # a new ParamType / value conversion
-    PARAM_RULES = "parameter_rules"          # constraints between options/arguments
-    PARAM_SOURCES = "parameter_sources"      # where values come from: env vars, defaults, default_map
-    COMMAND_STRUCTURE = "command_structure"  # groups, chaining, aliases, dispatch
-    HELP_OUTPUT = "help_output"              # help/usage/error rendering
-    SHELL_COMPLETION = "shell_completion"
-    TERMINAL_UI = "terminal_ui"              # prompts, confirm, progress bar, style, pager
-    TESTING_UTILS = "testing_utils"          # CliRunner and friends
-    CONTEXT_LIFECYCLE = "context_lifecycle"  # Context, callbacks, resources, invoke
+
+class RepoProfile(BaseModel):
+    """The library's domain, as the factory needs it. Comes from the config or is derived by the model."""
+
+    users: str = Field(description="Who uses the library, as a short noun phrase, e.g. 'CLI authors'")
+    test_helpers: str = Field(description="The fixtures and helpers the existing tests use that new tests should reuse")
+    interaction_examples: list[str] = Field(description="4-6 existing features that new features most often have to cooperate with")
+    categories: list[CategorySpec] = Field(description="6-9 variation axes: kinds of behaviour change, not files")
+
+    def ids(self) -> list[str]:
+        return [c.id for c in self.categories]
 
 
 class FeatureIdea(BaseModel):
     slug: str = Field(description="kebab-case id, 3-6 words, e.g. 'duration-param-type'")
     title: str = Field(description="One line, imperative, like a GitHub issue title")
-    category: Category
+    category: str = Field(description="One of the category ids given in the request")
     user_story: str = Field(description="Who needs this and why, in 2-3 sentences")
     summary: str = Field(description="What the feature does, 3-6 sentences")
     behaviors: list[str] = Field(description="Observable rules the finished feature must follow, one per item (4-9 items)")
-    interactions: list[str] = Field(description="Existing Click features this one must work with (e.g. envvar, default_map, help)")
-    new_public_api: list[str] = Field(description="New public names or parameters, e.g. 'click.Duration', 'Option(exclusive_with=...)'")
+    interactions: list[str] = Field(description="Existing features of the library this one must work with")
+    new_public_api: list[str] = Field(description="New public names or parameters, e.g. 'pkg.NewThing', 'SomeClass(new_option=...)'")
     new_identifiers: list[str] = Field(description="Bare identifiers the change introduces (class, function, keyword argument names), used for the upstream check")
-    modules: list[str] = Field(description="Source files expected to change, e.g. 'src/click/types.py'")
+    modules: list[str] = Field(description="Source files expected to change, as repository paths")
     test_plan: list[str] = Field(description="Feature tests to write, one line each (6-14 items)")
     is_bug_fix: bool = Field(description="True if this mainly fixes existing behaviour (such ideas are rejected)")
-    already_supported: bool = Field(description="True if Click at the base commit can already do this")
-    realism: int = Field(description="1-5: how likely a real Click maintainer would accept this PR")
+    already_supported: bool = Field(description="True if the library at the base commit can already do this")
+    realism: int = Field(description="1-5: how likely a real maintainer of this library would accept this PR")
     size: str = Field(description="'small' (<80 lines of source), 'medium' (80-250) or 'large' (>250)")
 
 

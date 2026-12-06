@@ -1,0 +1,84 @@
+{
+ "stage": "profile",
+ "seconds": 13.7,
+ "stop_reason": "end_turn",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 29274
+  },
+  "cache_creation_input_tokens": 29274,
+  "cache_read_input_tokens": 0,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 4,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 29274
+    },
+    "cache_creation_input_tokens": 29274,
+    "cache_read_input_tokens": 0,
+    "input_tokens": 4,
+    "model": null,
+    "output_tokens": 1080,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 1080,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "server_tool_use": null,
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "prompt": "Before any tasks are designed, describe this library's domain for the task factory.\n\n- users: who uses the library, as a short noun phrase.\n- test_helpers: the fixtures and helpers the existing tests use that new feature tests should reuse\n  (name them as they appear in the tests overview).\n- interaction_examples: 4-6 existing features that new features most often have to cooperate with.\n- categories: 6-9 variation axes for feature tasks. Each is a KIND of behaviour change in this library\n  (what changes for users), not a file or module, and broad enough to hold several clearly different\n  feature ideas. Together they should cover the library's public behaviour, and two tasks from different\n  categories should differ in behaviour, rules and interactions, not only in names. Leave out areas the\n  maintainers say they decline (see the docs and <upstream_after_base>). ids are snake_case.",
+ "output": {
+  "users": "Python web application developers (e.g. Flask/Django users) who sign tokens, cookies, and URLs",
+  "test_helpers": "pytest fixtures `serializer_factory`, `serializer`, and `value` in the TestSerializer class (parametrized over Serializer and partial(Serializer, serializer=pickle)), the `coerce_str` helper for str/bytes-agnostic assertions, functools.partial for building configured serializers/signers, io.BytesIO/StringIO for dump/load file tests, pytest.raises with exc_info to inspect BadSignature.payload / BadPayload.original_error, and freezegun-style time control used in the timed tests",
+  "interaction_examples": [
+   "Key rotation via a list of secret_keys (newest signs, all verify)",
+   "fallback_signers iterated by Serializer.iter_unsigners",
+   "TimestampSigner max_age / return_timestamp and SignatureExpired / BadTimeSignature.date_signed",
+   "URLSafeSerializerMixin zlib compression and base64 payload encoding",
+   "Salt and key_derivation (concat, django-concat, hmac, none) in Signer.derive_key",
+   "loads_unsafe returning (valid, payload) via BadSignature.payload"
+  ],
+  "categories": [
+   {
+    "id": "signing_algorithms_and_key_derivation",
+    "help": "How signatures and signing keys are computed, e.g. a new key_derivation mode, a pluggable SigningAlgorithm option, truncated signature length, per-key digest methods"
+   },
+   {
+    "id": "key_rotation_and_fallbacks",
+    "help": "How multiple keys and fallback signers are selected and tried, e.g. reporting which key verified a token, key ids embedded in tokens, re-signing with the newest key, ordering/limiting fallback attempts"
+   },
+   {
+    "id": "timestamp_and_expiry_rules",
+    "help": "Time-based validation behaviour, e.g. allowed clock skew for future timestamps, max_age as timedelta, not-before times, returning age, custom time sources"
+   },
+   {
+    "id": "payload_serialization_and_compression",
+    "help": "How objects become payload bytes and back, e.g. configurable compression threshold or algorithm, serializer loads kwargs, custom JSON types, payload size limits"
+   },
+   {
+    "id": "token_format_and_encoding",
+    "help": "Shape of the signed string and its encoding utilities, e.g. configurable separators per part, padding handling in base64_decode, prefix/version markers, strict vs lenient decoding of malformed input"
+   },
+   {
+    "id": "error_reporting_and_exceptions",
+    "help": "What information exceptions carry and when each is raised, e.g. richer attributes on BadSignature/BadPayload, distinguishing malformed vs tampered tokens, consistent exception chaining"
+   },
+   {
+    "id": "unsafe_and_inspection_apis",
+    "help": "Ways to inspect or partially load tokens without full trust, e.g. loads_unsafe returning timestamps, peeking at the signing time or salt, validate() variants returning reasons"
+   },
+   {
+    "id": "serializer_configuration_and_salts",
+    "help": "Constructor and per-call options on Serializer and its subclasses, e.g. per-call salt namespaces, default signer_kwargs inheritance, dump/load file helpers, typed str/bytes output control"
+   }
+  ]
+ }
+}

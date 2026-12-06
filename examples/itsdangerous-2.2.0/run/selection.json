@@ -1,0 +1,26 @@
+{
+ "selected": [
+  "default-signer-kwargs-attribute",
+  "max-age-timedelta",
+  "signature-expired-age-attributes",
+  "signer-key-index-lookup",
+  "max-payload-size-limit"
+ ],
+ "reserves": [
+  "signer-token-prefix",
+  "callable-key-derivation",
+  "digest-method-by-name",
+  "loads-unsafe-return-timestamp",
+  "strict-base64-decode",
+  "timestamp-clock-skew-tolerance",
+  "serializer-fallback-salts",
+  "malformed-signature-exception",
+  "urlsafe-compression-settings"
+ ],
+ "rejected": [],
+ "variation_check": {
+  "distinct": true,
+  "overlapping_pairs": []
+ },
+ "swaps": []
+}

@@ -1,0 +1,20 @@
+[
+ "tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_bare_class_fallback_uses_merged_kwargs",
+ "tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_base_default_is_empty",
+ "tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_class_defaults_applied[json]",
+ "tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_class_defaults_applied[pickle]",
+ "tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_dict_fallback_ignores_class_defaults",
+ "tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_explicit_kwargs_override",
+ "tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_file_round_trip_uses_sha256[json]",
+ "tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_file_round_trip_uses_sha256[pickle]",
+ "tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_plain_serializer_rejects_token[json]",
+ "tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_plain_serializer_rejects_token[pickle]",
+ "tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_signer_kwargs_is_fresh_dict[json]",
+ "tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_signer_kwargs_is_fresh_dict[pickle]",
+ "tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_timed_serializer_subclass",
+ "tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_token_verifiable_with_sha256_signer[json]",
+ "tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_token_verifiable_with_sha256_signer[pickle]",
+ "tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_tuple_fallback_ignores_class_defaults",
+ "tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_url_safe_serializer_subclass",
+ "tests/test_default_signer_kwargs_attribute.py::TestDefaultSignerKwargs::test_url_safe_timed_hmac_round_trip"
+]

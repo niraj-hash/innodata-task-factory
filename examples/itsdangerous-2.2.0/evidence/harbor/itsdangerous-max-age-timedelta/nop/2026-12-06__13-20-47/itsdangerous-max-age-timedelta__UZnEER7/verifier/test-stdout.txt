@@ -1,0 +1,16 @@
+FAILED tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_expired_message
+FAILED tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_same_as_int
+FAILED tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_fractional_seconds
+FAILED tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_zero_timedelta_allows_fresh_token
+FAILED tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_return_timestamp
+FAILED tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_negative_timedelta
+FAILED tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_negative_int
+FAILED tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_validate_true
+FAILED tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_validate_false
+FAILED tests/test_max_age_timedelta.py::TestTimedSerializerTimedelta::test_loads_valid
+FAILED tests/test_max_age_timedelta.py::TestTimedSerializerTimedelta::test_loads_expired
+FAILED tests/test_max_age_timedelta.py::TestTimedSerializerTimedelta::test_loads_negative
+FAILED tests/test_max_age_timedelta.py::TestTimedSerializerTimedelta::test_url_safe_loads_unsafe_expired
+FAILED tests/test_max_age_timedelta.py::TestTimedSerializerTimedelta::test_url_safe_loads_unsafe_valid
+16 failed, 297 passed in 0.56s
+[verifier] reward=0.0 (0/16 feature tests passing)

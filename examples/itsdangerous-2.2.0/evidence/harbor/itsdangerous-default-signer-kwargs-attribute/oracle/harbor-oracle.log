@@ -1,0 +1,28 @@
+  1/1 Mean: 1.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:05 0:00:00
+adhoc • oracle
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 1.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 1.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 5s
+Results written to 
+/Users/niraj/Documents/new-service/innodata-task-factory/runs/itsdangerous-2.2.0
+/evidence/harbor/itsdangerous-default-signer-kwargs-attribute/oracle/2026-12-06_
+_13-20-39/result.json
+Inspect results by running `harbor view 
+/Users/niraj/Documents/new-service/innodata-task-factory/runs/itsdangerous-2.2.0
+/evidence/harbor/itsdangerous-default-signer-kwargs-attribute/oracle`
+Share results by running `harbor upload 
+/Users/niraj/Documents/new-service/innodata-task-factory/runs/itsdangerous-2.2.0
+/evidence/harbor/itsdangerous-default-signer-kwargs-attribute/oracle/2026-12-06_
+_13-20-39`
+

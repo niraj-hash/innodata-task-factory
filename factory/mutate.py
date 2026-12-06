@@ -68,17 +68,36 @@ def _path_of(header: str) -> str:
     return m.group(1) if m else "?"
 
 
+def _is_overload(node: ast.AST) -> bool:
+    """A typing @overload stub: replaced at runtime by the real definition that follows it."""
+    if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        return False
+    return any((isinstance(d, ast.Name) and d.id == "overload") or (isinstance(d, ast.Attribute) and d.attr == "overload")
+               for d in node.decorator_list)
+
+
 def normalized_ast(src: str) -> str:
-    """AST dump without docstrings and annotation-only statements (neither changes behaviour)."""
+    """AST dump without what cannot change behaviour: docstrings, type annotations (annotation-only
+    statements, parameter and return annotations) and @overload stubs.
+
+    Assumes the library does not read its own annotations at runtime (true for Click and itsdangerous;
+    not for, e.g., pydantic models or dataclass field declarations)."""
     tree = ast.parse(src)
     for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            node.returns = None
+            a = node.args
+            for arg in [*a.posonlyargs, *a.args, *a.kwonlyargs, a.vararg, a.kwarg]:
+                if arg is not None:
+                    arg.annotation = None
         body = getattr(node, "body", None)
         if not isinstance(body, list):
             continue
         if body and isinstance(body[0], ast.Expr) and isinstance(getattr(body[0], "value", None), ast.Constant) \
                 and isinstance(body[0].value.value, str):
             body = body[1:]
-        body = [n for n in body if not (isinstance(n, ast.AnnAssign) and n.value is None and n.simple)]
+        body = [n for n in body if not (isinstance(n, ast.AnnAssign) and n.value is None and n.simple)
+                and not _is_overload(n)]
         node.body = body or [ast.Pass()]
     return ast.dump(tree, include_attributes=False)
 
@@ -140,7 +159,7 @@ def mark_equivalent(solved: Path, mutants: list[Mutant]) -> None:
         except (GitError, SyntaxError):
             f.write_text(before)
         if m.equivalent:
-            m.note = "equivalent: the hunk only changes docstrings, comments or annotations"
+            m.note = "equivalent: the hunk only changes docstrings, comments, type annotations or @overload stubs"
 
 
 # ------------------------------------------------------------ operator flips

@@ -1,0 +1,120 @@
+{
+    "id": "7710099d-3387-4487-807e-e0ef9342cd81",
+    "task_name": "task-factory/itsdangerous-max-payload-size-limit",
+    "trial_name": "itsdangerous-max-payload-size-li__yS7EiJt",
+    "trial_uri": "file:///Users/niraj/Documents/new-service/innodata-task-factory/runs/itsdangerous-2.2.0/evidence/harbor/itsdangerous-max-payload-size-limit/nop/2026-12-06__13-20-55/itsdangerous-max-payload-size-li__yS7EiJt",
+    "task_id": {
+        "path": "/Users/niraj/Documents/new-service/innodata-task-factory/runs/itsdangerous-2.2.0/tasks/itsdangerous-max-payload-size-limit"
+    },
+    "source": null,
+    "task_checksum": "d2952bb2328be19e70f49847a97bc6f825e7c560fe55e0d3e48682583ea26096",
+    "config": {
+        "task": {
+            "path": "/Users/niraj/Documents/new-service/innodata-task-factory/runs/itsdangerous-2.2.0/tasks/itsdangerous-max-payload-size-limit",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "itsdangerous-max-payload-size-li__yS7EiJt",
+        "trials_dir": "/Users/niraj/Documents/new-service/innodata-task-factory/runs/itsdangerous-2.2.0/evidence/harbor/itsdangerous-max-payload-size-limit/nop/2026-12-06__13-20-55",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "nop",
+            "import_path": null,
+            "model_name": null,
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {},
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": false,
+            "stream": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "ced8c2a2-77d0-449f-a9f1-d0e9f0db170e",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "nop",
+        "version": "1.0.0",
+        "model_info": null
+    },
+    "agent_result": {
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null,
+        "model_usage": null,
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 0.0
+        }
+    },
+    "verifier_environment_mode": "shared",
+    "exception_info": null,
+    "started_at": "2026-12-06T07:50:55.898070Z",
+    "finished_at": "2026-12-06T07:51:00.338806Z",
+    "environment_setup": {
+        "started_at": "2026-12-06T07:50:55.988190Z",
+        "finished_at": "2026-12-06T07:50:57.582764Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-06T07:50:57.582876Z",
+        "finished_at": "2026-12-06T07:50:57.582957Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-06T07:50:57.583099Z",
+        "finished_at": "2026-12-06T07:50:57.583962Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-06T07:50:57.824797Z",
+        "finished_at": "2026-12-06T07:50:58.905042Z"
+    },
+    "step_results": null
+}

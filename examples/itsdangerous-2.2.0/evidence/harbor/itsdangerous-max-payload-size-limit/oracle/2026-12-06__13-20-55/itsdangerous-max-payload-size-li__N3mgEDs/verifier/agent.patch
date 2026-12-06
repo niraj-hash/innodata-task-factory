@@ -1,0 +1,189 @@
+diff --git a/src/itsdangerous/serializer.py b/src/itsdangerous/serializer.py
+index 5ddf387..a7710aa 100644
+--- a/src/itsdangerous/serializer.py
++++ b/src/itsdangerous/serializer.py
+@@ -39,6 +39,14 @@ def is_text_serializer(
+     return isinstance(serializer.dumps({}), str)
+ 
+ 
++class _PayloadTooLarge(BadPayload):
++    """Raised by :meth:`Serializer.load_payload` if the payload is longer
++    than :attr:`Serializer.max_payload_size`. Private so that it can be
++    distinguished in :meth:`Serializer.loads_unsafe`; users should catch
++    :exc:`.BadPayload`.
++    """
++
++
+ class Serializer(t.Generic[_TSerialized]):
+     """A serializer wraps a :class:`~itsdangerous.signer.Signer` to
+     enable serializing and securely signing data other than bytes. It
+@@ -72,6 +80,14 @@ class Serializer(t.Generic[_TSerialized]):
+         of ``signer_kwargs``, a ``Signer`` class, or a tuple of
+         ``(signer, signer_kwargs)``. Defaults to
+         :attr:`default_fallback_signers`.
++    :param max_payload_size: The maximum size in bytes of a payload
++        passed to the data serializer when loading. A larger payload
++        raises :exc:`.BadPayload`. Defaults to
++        :attr:`default_max_payload_size`, which defaults to ``None``,
++        meaning no limit. Signing with :meth:`dumps` is not limited.
++
++    .. versionchanged:: 2.3
++        Added the ``max_payload_size`` parameter.
+ 
+     .. versionchanged:: 2.0
+         Added support for key rotation by passing a list to
+@@ -105,6 +121,12 @@ class Serializer(t.Generic[_TSerialized]):
+         dict[str, t.Any] | tuple[type[Signer], dict[str, t.Any]] | type[Signer]
+     ] = []
+ 
++    #: The default maximum size in bytes of a payload passed to the data
++    #: serializer when loading. ``None`` means no limit.
++    #:
++    #: .. versionadded:: 2.3
++    default_max_payload_size: int | None = None
++
+     # Serializer[str] if no data serializer is provided, or if it returns str.
+     @t.overload
+     def __init__(
+@@ -119,6 +141,7 @@ class Serializer(t.Generic[_TSerialized]):
+             dict[str, t.Any] | tuple[type[Signer], dict[str, t.Any]] | type[Signer]
+         ]
+         | None = None,
++        max_payload_size: int | None = None,
+     ): ...
+ 
+     # Serializer[bytes] with a bytes data serializer positional argument.
+@@ -135,6 +158,7 @@ class Serializer(t.Generic[_TSerialized]):
+             dict[str, t.Any] | tuple[type[Signer], dict[str, t.Any]] | type[Signer]
+         ]
+         | None = None,
++        max_payload_size: int | None = None,
+     ): ...
+ 
+     # Serializer[bytes] with a bytes data serializer keyword argument.
+@@ -152,6 +176,7 @@ class Serializer(t.Generic[_TSerialized]):
+             dict[str, t.Any] | tuple[type[Signer], dict[str, t.Any]] | type[Signer]
+         ]
+         | None = None,
++        max_payload_size: int | None = None,
+     ): ...
+ 
+     # Fall back with a positional argument. If the strict signature of
+@@ -170,6 +195,7 @@ class Serializer(t.Generic[_TSerialized]):
+             dict[str, t.Any] | tuple[type[Signer], dict[str, t.Any]] | type[Signer]
+         ]
+         | None = None,
++        max_payload_size: int | None = None,
+     ): ...
+ 
+     # Fall back with a keyword argument.
+@@ -187,6 +213,7 @@ class Serializer(t.Generic[_TSerialized]):
+             dict[str, t.Any] | tuple[type[Signer], dict[str, t.Any]] | type[Signer]
+         ]
+         | None = None,
++        max_payload_size: int | None = None,
+     ): ...
+ 
+     def __init__(
+@@ -201,6 +228,7 @@ class Serializer(t.Generic[_TSerialized]):
+             dict[str, t.Any] | tuple[type[Signer], dict[str, t.Any]] | type[Signer]
+         ]
+         | None = None,
++        max_payload_size: int | None = None,
+     ):
+         #: The list of secret keys to try for verifying signatures, from
+         #: oldest to newest. The newest (last) key is used for signing.
+@@ -235,6 +263,16 @@ class Serializer(t.Generic[_TSerialized]):
+         ] = fallback_signers
+         self.serializer_kwargs: dict[str, t.Any] = serializer_kwargs or {}
+ 
++        if max_payload_size is None:
++            max_payload_size = self.default_max_payload_size
++
++        if max_payload_size is not None and max_payload_size <= 0:
++            raise ValueError("'max_payload_size' must be greater than 0 or None.")
++
++        #: The maximum size in bytes of a payload passed to the data
++        #: serializer when loading. ``None`` means no limit.
++        self.max_payload_size: int | None = max_payload_size
++
+     @property
+     def secret_key(self) -> bytes:
+         """The newest (last) entry in the :attr:`secret_keys` list. This
+@@ -250,7 +288,17 @@ class Serializer(t.Generic[_TSerialized]):
+         ``serializer`` parameter can be used to override the serializer
+         stored on the class. The encoded ``payload`` should always be
+         bytes.
++
++        .. versionchanged:: 2.3
++            Raises :class:`.BadPayload` if the payload is longer than
++            :attr:`max_payload_size`.
+         """
++        if self.max_payload_size is not None and len(payload) > self.max_payload_size:
++            raise _PayloadTooLarge(
++                "Could not load the payload because it exceeds the maximum size"
++                f" of {self.max_payload_size} bytes."
++            )
++
+         if serializer is None:
+             use_serializer = self.serializer
+             is_text = self.is_text_serializer
+@@ -362,6 +410,10 @@ class Serializer(t.Generic[_TSerialized]):
+         module is not exploitable (for example, do not use it with a
+         pickle serializer).
+ 
++        .. versionchanged:: 2.3
++            Returns ``(False, None)`` if the payload is longer than
++            :attr:`max_payload_size`, even if the signature is valid.
++
+         .. versionadded:: 0.15
+         """
+         return self._loads_unsafe_impl(s, salt)
+@@ -381,6 +433,9 @@ class Serializer(t.Generic[_TSerialized]):
+ 
+         try:
+             return True, self.loads(s, salt=salt, **load_kwargs)
++        except _PayloadTooLarge:
++            # The signature was valid, but the payload was too large to load.
++            return False, None
+         except BadSignature as e:
+             if e.payload is None:
+                 return False, None
+diff --git a/src/itsdangerous/url_safe.py b/src/itsdangerous/url_safe.py
+index 56a0793..9eab69d 100644
+--- a/src/itsdangerous/url_safe.py
++++ b/src/itsdangerous/url_safe.py
+@@ -43,7 +43,7 @@ class URLSafeSerializerMixin(Serializer[str]):
+ 
+         if decompress:
+             try:
+-                json = zlib.decompress(json)
++                json = self._decompress(json)
+             except Exception as e:
+                 raise BadPayload(
+                     "Could not zlib decompress the payload before decoding the payload",
+@@ -52,6 +52,24 @@ class URLSafeSerializerMixin(Serializer[str]):
+ 
+         return super().load_payload(json, *args, **kwargs)
+ 
++    def _decompress(self, data: bytes) -> bytes:
++        """Decompress zlib data. If :attr:`max_payload_size` is set, stop
++        after one byte more than the limit, so that a highly compressed
++        payload is never fully inflated. The size check itself is done
++        by :meth:`load_payload` afterwards.
++        """
++        if self.max_payload_size is None:
++            return zlib.decompress(data)
++
++        d = zlib.decompressobj()
++        rv = d.decompress(data, self.max_payload_size + 1)
++
++        if len(rv) <= self.max_payload_size and not d.eof:
++            # Match zlib.decompress, which fails on an incomplete stream.
++            raise zlib.error("incomplete or truncated stream")
++
++        return rv
++
+     def dump_payload(self, obj: t.Any) -> bytes:
+         json = super().dump_payload(obj)
+         is_compressed = False

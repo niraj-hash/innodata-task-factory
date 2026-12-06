@@ -1,0 +1,18 @@
+{
+    "job_name": "2026-12-06__13-20-47",
+    "jobs_dir": "/Users/niraj/Documents/new-service/innodata-task-factory/runs/itsdangerous-2.2.0/evidence/harbor/itsdangerous-max-age-timedelta/nop",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "/Users/niraj/Documents/new-service/innodata-task-factory/runs/itsdangerous-2.2.0/tasks/itsdangerous-max-age-timedelta"
+        }
+    ]
+}

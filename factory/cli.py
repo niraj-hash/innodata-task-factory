@@ -133,7 +133,9 @@ def selftest(pipe) -> int:
     log = logging.getLogger("factory")
     pipe.setup()
     wt = pipe.repo.worktree(pipe.run_dir / "work" / "fixture" / "repo")
-    fx.write_fixture(wt)
+    repo_cfg = pipe.cfg.repo
+    fx.write_fixture(wt, repo_cfg.source_dirs[0], repo_cfg.test_dir, repo_cfg.import_name)
+    fixture_tests, fixture_instruction = fx.fixture_texts(repo_cfg.import_name)
     sol = pipe.repo.diff(wt, exclude=[pipe.cfg.repo.test_dir])
     tst = pipe.repo.diff(wt, include=[pipe.cfg.repo.test_dir])
     v = verify(pipe.sandbox, pipe.baseline, sol, tst, repeats=2)
@@ -141,10 +143,11 @@ def selftest(pipe) -> int:
     if not v.ok:
         return 1
     rec = TaskRecord(task_id=f"{pipe.cfg.repo.name}-selftest-format-count", slug="selftest-format-count",
-                     title="Add click.utils.format_count", category="selftest", instruction=fx.FIXTURE_INSTRUCTION,
+                     title=f"Add {repo_cfg.import_name}.{fx.MODULE}.format_count", category="selftest",
+                     instruction=fixture_instruction,
                      solution_patch=sol, test_patch=tst, fail_to_pass=v.fail_to_pass,
                      pass_to_pass=pipe.baseline.pass_to_pass,
-                     new_test_files={"tests/test_selftest_format_count.py": fx.FIXTURE_TESTS})
+                     new_test_files={fx.test_path(repo_cfg.test_dir): fixture_tests})
     write_task(pipe.cfg, pipe.repo.commit, pipe.sandbox.dockerfile(), pipe.sandbox.base_image, rec, pipe.tasks_dir)
     results = pipe.validate()
     summaries = pipe.mutate()

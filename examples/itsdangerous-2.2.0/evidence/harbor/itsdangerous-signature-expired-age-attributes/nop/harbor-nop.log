@@ -1,0 +1,28 @@
+  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:04 0:00:00
+adhoc • nop
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 0.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 4s
+Results written to 
+/Users/niraj/Documents/new-service/innodata-task-factory/runs/itsdangerous-2.2.0
+/evidence/harbor/itsdangerous-signature-expired-age-attributes/nop/2026-12-06__1
+3-21-03/result.json
+Inspect results by running `harbor view 
+/Users/niraj/Documents/new-service/innodata-task-factory/runs/itsdangerous-2.2.0
+/evidence/harbor/itsdangerous-signature-expired-age-attributes/nop`
+Share results by running `harbor upload 
+/Users/niraj/Documents/new-service/innodata-task-factory/runs/itsdangerous-2.2.0
+/evidence/harbor/itsdangerous-signature-expired-age-attributes/nop/2026-12-06__1
+3-21-03`
+

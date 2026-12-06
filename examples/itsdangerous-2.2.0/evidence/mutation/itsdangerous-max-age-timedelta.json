@@ -1,0 +1,261 @@
+{
+ "task": "itsdangerous-max-age-timedelta",
+ "mutants": 16,
+ "killed": 16,
+ "score": 1.0,
+ "equivalent": [
+  "drop hunk at src/itsdangerous/timed.py:84 (first added line: 'max_age: int | timedelta | None = None,')",
+  "drop hunk at src/itsdangerous/timed.py:92 (first added line: 'max_age: int | timedelta | None = None,')",
+  "drop hunk at src/itsdangerous/timed.py:195 (first added line: 'def validate(')",
+  "drop hunk at src/itsdangerous/timed.py:229 (first added line: 'max_age: int | timedelta | None = None,')",
+  "drop hunk at src/itsdangerous/timed.py:270 (first added line: 'max_age: int | timedelta | None = None,')"
+ ],
+ "by_kind": {
+  "hunk_drop": {
+   "mutants": 4,
+   "killed": 4
+  },
+  "operator": {
+   "mutants": 5,
+   "killed": 5
+  },
+  "deletion": {
+   "mutants": 7,
+   "killed": 7
+  }
+ },
+ "survivors": [],
+ "details": [
+  {
+   "mutant_id": "hunk-0-0",
+   "kind": "hunk_drop",
+   "file": "src/itsdangerous/timed.py",
+   "line": 4,
+   "description": "drop hunk at src/itsdangerous/timed.py:4 (first added line: 'from datetime import timedelta')",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "6 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "hunk-0-1",
+   "kind": "hunk_drop",
+   "file": "src/itsdangerous/timed.py",
+   "line": 20,
+   "description": "drop hunk at src/itsdangerous/timed.py:20 (first added line: 'def _max_age_seconds(max_age: float | timedelta | None) -> float | None:')",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "97 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "hunk-0-2",
+   "kind": "hunk_drop",
+   "file": "src/itsdangerous/timed.py",
+   "line": 84,
+   "description": "drop hunk at src/itsdangerous/timed.py:84 (first added line: 'max_age: int | timedelta | None = None,')",
+   "equivalent": true,
+   "reward": null,
+   "killed": null,
+   "note": "equivalent: the hunk only changes docstrings, comments, type annotations or @overload stubs"
+  },
+  {
+   "mutant_id": "hunk-0-3",
+   "kind": "hunk_drop",
+   "file": "src/itsdangerous/timed.py",
+   "line": 92,
+   "description": "drop hunk at src/itsdangerous/timed.py:92 (first added line: 'max_age: int | timedelta | None = None,')",
+   "equivalent": true,
+   "reward": null,
+   "killed": null,
+   "note": "equivalent: the hunk only changes docstrings, comments, type annotations or @overload stubs"
+  },
+  {
+   "mutant_id": "hunk-0-4",
+   "kind": "hunk_drop",
+   "file": "src/itsdangerous/timed.py",
+   "line": 108,
+   "description": "drop hunk at src/itsdangerous/timed.py:108 (first added line: ':param max_age: Raise :exc:`.SignatureExpired` if the signature')",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "86 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "hunk-0-5",
+   "kind": "hunk_drop",
+   "file": "src/itsdangerous/timed.py",
+   "line": 173,
+   "description": "drop hunk at src/itsdangerous/timed.py:173 (first added line: 'if max_age_seconds is not None:')",
+   "equivalent": false,
+   "reward": 0.1875,
+   "killed": true,
+   "note": "3/16 feature tests passing"
+  },
+  {
+   "mutant_id": "hunk-0-6",
+   "kind": "hunk_drop",
+   "file": "src/itsdangerous/timed.py",
+   "line": 195,
+   "description": "drop hunk at src/itsdangerous/timed.py:195 (first added line: 'def validate(')",
+   "equivalent": true,
+   "reward": null,
+   "killed": null,
+   "note": "equivalent: the hunk only changes docstrings, comments, type annotations or @overload stubs"
+  },
+  {
+   "mutant_id": "hunk-0-7",
+   "kind": "hunk_drop",
+   "file": "src/itsdangerous/timed.py",
+   "line": 229,
+   "description": "drop hunk at src/itsdangerous/timed.py:229 (first added line: 'max_age: int | timedelta | None = None,')",
+   "equivalent": true,
+   "reward": null,
+   "killed": null,
+   "note": "equivalent: the hunk only changes docstrings, comments, type annotations or @overload stubs"
+  },
+  {
+   "mutant_id": "hunk-0-8",
+   "kind": "hunk_drop",
+   "file": "src/itsdangerous/timed.py",
+   "line": 270,
+   "description": "drop hunk at src/itsdangerous/timed.py:270 (first added line: 'max_age: int | timedelta | None = None,')",
+   "equivalent": true,
+   "reward": null,
+   "killed": null,
+   "note": "equivalent: the hunk only changes docstrings, comments, type annotations or @overload stubs"
+  },
+  {
+   "mutant_id": "op-timed-30-0",
+   "kind": "operator",
+   "file": "src/itsdangerous/timed.py",
+   "line": 30,
+   "description": "is -> is not at src/itsdangerous/timed.py:30: 'if max_age is None:' -> 'if max_age is not None:'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "97 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "op-timed-43-1",
+   "kind": "operator",
+   "file": "src/itsdangerous/timed.py",
+   "line": 43,
+   "description": "< -> <= at src/itsdangerous/timed.py:43: 'if seconds < 0:' -> 'if seconds <= 0:'",
+   "equivalent": false,
+   "reward": 0.9375,
+   "killed": true,
+   "note": "15/16 feature tests passing"
+  },
+  {
+   "mutant_id": "op-timed-43-2",
+   "kind": "operator",
+   "file": "src/itsdangerous/timed.py",
+   "line": 43,
+   "description": "0 -> 1 at src/itsdangerous/timed.py:43: 'if seconds < 0:' -> 'if seconds < 1:'",
+   "equivalent": false,
+   "reward": 0.9375,
+   "killed": true,
+   "note": "15/16 feature tests passing"
+  },
+  {
+   "mutant_id": "op-timed-176-3",
+   "kind": "operator",
+   "file": "src/itsdangerous/timed.py",
+   "line": 176,
+   "description": "remove `not` at src/itsdangerous/timed.py:176: 'if max_age_seconds is not None:' -> 'if max_age_seconds is None:'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "86 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "op-timed-179-4",
+   "kind": "operator",
+   "file": "src/itsdangerous/timed.py",
+   "line": 179,
+   "description": "> -> >= at src/itsdangerous/timed.py:179: 'if age > max_age_seconds:' -> 'if age >= max_age_seconds:'",
+   "equivalent": false,
+   "reward": 0.9375,
+   "killed": true,
+   "note": "15/16 feature tests passing"
+  },
+  {
+   "mutant_id": "del-timed-31-0",
+   "kind": "deletion",
+   "file": "src/itsdangerous/timed.py",
+   "line": 31,
+   "description": "delete `return` statement at src/itsdangerous/timed.py:31: 'return None'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "91 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "del-timed-36-1",
+   "kind": "deletion",
+   "file": "src/itsdangerous/timed.py",
+   "line": 36,
+   "description": "delete `assign` statement at src/itsdangerous/timed.py:36: 'seconds = max_age.total_seconds()'",
+   "equivalent": false,
+   "reward": 0.0625,
+   "killed": true,
+   "note": "1/16 feature tests passing"
+  },
+  {
+   "mutant_id": "del-timed-39-2",
+   "kind": "deletion",
+   "file": "src/itsdangerous/timed.py",
+   "line": 39,
+   "description": "delete `assign` statement at src/itsdangerous/timed.py:39: 'seconds = int(seconds)'",
+   "equivalent": false,
+   "reward": 0.9375,
+   "killed": true,
+   "note": "15/16 feature tests passing"
+  },
+  {
+   "mutant_id": "del-timed-41-3",
+   "kind": "deletion",
+   "file": "src/itsdangerous/timed.py",
+   "line": 41,
+   "description": "delete `assign` statement at src/itsdangerous/timed.py:41: 'seconds = max_age'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "6 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "del-timed-44-4",
+   "kind": "deletion",
+   "file": "src/itsdangerous/timed.py",
+   "line": 44,
+   "description": "delete `raise` statement at src/itsdangerous/timed.py:44: 'raise ValueError(f\"max_age must not be negative, got {max_age!r}.\")'",
+   "equivalent": false,
+   "reward": 0.8125,
+   "killed": true,
+   "note": "13/16 feature tests passing"
+  },
+  {
+   "mutant_id": "del-timed-46-5",
+   "kind": "deletion",
+   "file": "src/itsdangerous/timed.py",
+   "line": 46,
+   "description": "delete `return` statement at src/itsdangerous/timed.py:46: 'return seconds'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "6 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "del-timed-124-6",
+   "kind": "deletion",
+   "file": "src/itsdangerous/timed.py",
+   "line": 124,
+   "description": "delete `assign` statement at src/itsdangerous/timed.py:124: 'max_age_seconds = _max_age_seconds(max_age)'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "86 regression test(s) not passing"
+  }
+ ]
+}

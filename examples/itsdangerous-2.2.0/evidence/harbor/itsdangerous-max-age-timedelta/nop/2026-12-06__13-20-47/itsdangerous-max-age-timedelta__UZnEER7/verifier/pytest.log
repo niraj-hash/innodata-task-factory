@@ -1,0 +1,1564 @@
+........................................................................ [ 23%]
+........................................................................ [ 46%]
+........................................................................ [ 69%]
+........................................................................ [ 92%]
+.........FFFFFFFFFFFFFFFF                                                [100%]
+=================================== FAILURES ===================================
+___________ TestTimestampSignerTimedelta.test_valid_within_timedelta ___________
+
+self = <test_max_age_timedelta.TestTimestampSignerTimedelta object at 0xffffbaa6c230>
+signer = <itsdangerous.timed.TimestampSigner object at 0xffffba32aea0>
+freeze = <freezegun.api.FrozenDateTimeFactory object at 0xffffba32b080>
+
+    def test_valid_within_timedelta(self, signer, freeze):
+        signed = signer.sign("value")
+        freeze.tick(timedelta(seconds=5))
+>       assert signer.unsign(signed, max_age=timedelta(seconds=10)) == b"value"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_max_age_timedelta.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <itsdangerous.timed.TimestampSigner object at 0xffffba32aea0>
+signed_value = b'value.TgPVoQ.UuTmbd1hhGp7tyOFjT0H9ILwyfg'
+max_age = datetime.timedelta(seconds=10), return_timestamp = False
+
+    def unsign(
+        self,
+        signed_value: str | bytes,
+        max_age: int | None = None,
+        return_timestamp: bool = False,
+    ) -> tuple[bytes, datetime] | bytes:
+        """Works like the regular :meth:`.Signer.unsign` but can also
+        validate the time. See the base docstring of the class for
+        the general behavior. If ``return_timestamp`` is ``True`` the
+        timestamp of the signature will be returned as an aware
+        :class:`datetime.datetime` object in UTC.
+    
+        .. versionchanged:: 2.0
+            The timestamp is returned as a timezone-aware ``datetime``
+            in UTC rather than a naive ``datetime`` assumed to be UTC.
+        """
+        try:
+            result = super().unsign(signed_value)
+            sig_error = None
+        except BadSignature as e:
+            sig_error = e
+            result = e.payload or b""
+    
+        sep = want_bytes(self.sep)
+    
+        # If there is no timestamp in the result there is something
+        # seriously wrong. In case there was a signature error, we raise
+        # that one directly, otherwise we have a weird situation in
+        # which we shouldn't have come except someone uses a time-based
+        # serializer on non-timestamp data, so catch that.
+        if sep not in result:
+            if sig_error:
+                raise sig_error
+    
+            raise BadTimeSignature("timestamp missing", payload=result)
+    
+        value, ts_bytes = result.rsplit(sep, 1)
+        ts_int: int | None = None
+        ts_dt: datetime | None = None
+    
+        try:
+            ts_int = bytes_to_int(base64_decode(ts_bytes))
+        except Exception:
+            pass
+    
+        # Signature is *not* okay. Raise a proper error now that we have
+        # split the value and the timestamp.
+        if sig_error is not None:
+            if ts_int is not None:
+                try:
+                    ts_dt = self.timestamp_to_datetime(ts_int)
+                except (ValueError, OSError, OverflowError) as exc:
+                    # Windows raises OSError
+                    # 32-bit raises OverflowError
+                    raise BadTimeSignature(
+                        "Malformed timestamp", payload=value
+                    ) from exc
+    
+            raise BadTimeSignature(str(sig_error), payload=value, date_signed=ts_dt)
+    
+        # Signature was okay but the timestamp is actually not there or
+        # malformed. Should not happen, but we handle it anyway.
+        if ts_int is None:
+            raise BadTimeSignature("Malformed timestamp", payload=value)
+    
+        # Check timestamp is not older than max_age
+        if max_age is not None:
+            age = self.get_timestamp() - ts_int
+    
+>           if age > max_age:
+               ^^^^^^^^^^^^^
+E           TypeError: '>' not supported between instances of 'int' and 'datetime.timedelta'
+
+src/itsdangerous/timed.py:141: TypeError
+_____________ TestTimestampSignerTimedelta.test_expired_timedelta ______________
+
+self = <test_max_age_timedelta.TestTimestampSignerTimedelta object at 0xffffba73db80>
+signer = <itsdangerous.timed.TimestampSigner object at 0xffffbaa53710>
+ts = datetime.datetime(2011, 6, 24, 0, 9, 5, tzinfo=datetime.timezone.utc)
+freeze = <freezegun.api.FrozenDateTimeFactory object at 0xffffbaa506e0>
+
+    def test_expired_timedelta(self, signer, ts, freeze):
+        signed = signer.sign("value")
+        freeze.tick(timedelta(seconds=11))
+    
+        with pytest.raises(SignatureExpired) as exc_info:
+>           signer.unsign(signed, max_age=timedelta(seconds=10))
+
+tests/test_max_age_timedelta.py:28: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <itsdangerous.timed.TimestampSigner object at 0xffffbaa53710>
+signed_value = b'value.TgPVoQ.UuTmbd1hhGp7tyOFjT0H9ILwyfg'
+max_age = datetime.timedelta(seconds=10), return_timestamp = False
+
+    def unsign(
+        self,
+        signed_value: str | bytes,
+        max_age: int | None = None,
+        return_timestamp: bool = False,
+    ) -> tuple[bytes, datetime] | bytes:
+        """Works like the regular :meth:`.Signer.unsign` but can also
+        validate the time. See the base docstring of the class for
+        the general behavior. If ``return_timestamp`` is ``True`` the
+        timestamp of the signature will be returned as an aware
+        :class:`datetime.datetime` object in UTC.
+    
+        .. versionchanged:: 2.0
+            The timestamp is returned as a timezone-aware ``datetime``
+            in UTC rather than a naive ``datetime`` assumed to be UTC.
+        """
+        try:
+            result = super().unsign(signed_value)
+            sig_error = None
+        except BadSignature as e:
+            sig_error = e
+            result = e.payload or b""
+    
+        sep = want_bytes(self.sep)
+    
+        # If there is no timestamp in the result there is something
+        # seriously wrong. In case there was a signature error, we raise
+        # that one directly, otherwise we have a weird situation in
+        # which we shouldn't have come except someone uses a time-based
+        # serializer on non-timestamp data, so catch that.
+        if sep not in result:
+            if sig_error:
+                raise sig_error
+    
+            raise BadTimeSignature("timestamp missing", payload=result)
+    
+        value, ts_bytes = result.rsplit(sep, 1)
+        ts_int: int | None = None
+        ts_dt: datetime | None = None
+    
+        try:
+            ts_int = bytes_to_int(base64_decode(ts_bytes))
+        except Exception:
+            pass
+    
+        # Signature is *not* okay. Raise a proper error now that we have
+        # split the value and the timestamp.
+        if sig_error is not None:
+            if ts_int is not None:
+                try:
+                    ts_dt = self.timestamp_to_datetime(ts_int)
+                except (ValueError, OSError, OverflowError) as exc:
+                    # Windows raises OSError
+                    # 32-bit raises OverflowError
+                    raise BadTimeSignature(
+                        "Malformed timestamp", payload=value
+                    ) from exc
+    
+            raise BadTimeSignature(str(sig_error), payload=value, date_signed=ts_dt)
+    
+        # Signature was okay but the timestamp is actually not there or
+        # malformed. Should not happen, but we handle it anyway.
+        if ts_int is None:
+            raise BadTimeSignature("Malformed timestamp", payload=value)
+    
+        # Check timestamp is not older than max_age
+        if max_age is not None:
+            age = self.get_timestamp() - ts_int
+    
+>           if age > max_age:
+               ^^^^^^^^^^^^^
+E           TypeError: '>' not supported between instances of 'int' and 'datetime.timedelta'
+
+src/itsdangerous/timed.py:141: TypeError
+______________ TestTimestampSignerTimedelta.test_expired_message _______________
+
+self = <test_max_age_timedelta.TestTimestampSignerTimedelta object at 0xffffba73e510>
+signer = <itsdangerous.timed.TimestampSigner object at 0xffffbaa41df0>
+freeze = <freezegun.api.FrozenDateTimeFactory object at 0xffffbaa43620>
+
+    def test_expired_message(self, signer, freeze):
+        signed = signer.sign("value")
+        freeze.tick(timedelta(seconds=11))
+    
+        with pytest.raises(SignatureExpired) as exc_info:
+>           signer.unsign(signed, max_age=timedelta(seconds=10))
+
+tests/test_max_age_timedelta.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <itsdangerous.timed.TimestampSigner object at 0xffffbaa41df0>
+signed_value = b'value.TgPVoQ.UuTmbd1hhGp7tyOFjT0H9ILwyfg'
+max_age = datetime.timedelta(seconds=10), return_timestamp = False
+
+    def unsign(
+        self,
+        signed_value: str | bytes,
+        max_age: int | None = None,
+        return_timestamp: bool = False,
+    ) -> tuple[bytes, datetime] | bytes:
+        """Works like the regular :meth:`.Signer.unsign` but can also
+        validate the time. See the base docstring of the class for
+        the general behavior. If ``return_timestamp`` is ``True`` the
+        timestamp of the signature will be returned as an aware
+        :class:`datetime.datetime` object in UTC.
+    
+        .. versionchanged:: 2.0
+            The timestamp is returned as a timezone-aware ``datetime``
+            in UTC rather than a naive ``datetime`` assumed to be UTC.
+        """
+        try:
+            result = super().unsign(signed_value)
+            sig_error = None
+        except BadSignature as e:
+            sig_error = e
+            result = e.payload or b""
+    
+        sep = want_bytes(self.sep)
+    
+        # If there is no timestamp in the result there is something
+        # seriously wrong. In case there was a signature error, we raise
+        # that one directly, otherwise we have a weird situation in
+        # which we shouldn't have come except someone uses a time-based
+        # serializer on non-timestamp data, so catch that.
+        if sep not in result:
+            if sig_error:
+                raise sig_error
+    
+            raise BadTimeSignature("timestamp missing", payload=result)
+    
+        value, ts_bytes = result.rsplit(sep, 1)
+        ts_int: int | None = None
+        ts_dt: datetime | None = None
+    
+        try:
+            ts_int = bytes_to_int(base64_decode(ts_bytes))
+        except Exception:
+            pass
+    
+        # Signature is *not* okay. Raise a proper error now that we have
+        # split the value and the timestamp.
+        if sig_error is not None:
+            if ts_int is not None:
+                try:
+                    ts_dt = self.timestamp_to_datetime(ts_int)
+                except (ValueError, OSError, OverflowError) as exc:
+                    # Windows raises OSError
+                    # 32-bit raises OverflowError
+                    raise BadTimeSignature(
+                        "Malformed timestamp", payload=value
+                    ) from exc
+    
+            raise BadTimeSignature(str(sig_error), payload=value, date_signed=ts_dt)
+    
+        # Signature was okay but the timestamp is actually not there or
+        # malformed. Should not happen, but we handle it anyway.
+        if ts_int is None:
+            raise BadTimeSignature("Malformed timestamp", payload=value)
+    
+        # Check timestamp is not older than max_age
+        if max_age is not None:
+            age = self.get_timestamp() - ts_int
+    
+>           if age > max_age:
+               ^^^^^^^^^^^^^
+E           TypeError: '>' not supported between instances of 'int' and 'datetime.timedelta'
+
+src/itsdangerous/timed.py:141: TypeError
+________________ TestTimestampSignerTimedelta.test_same_as_int _________________
+
+self = <test_max_age_timedelta.TestTimestampSignerTimedelta object at 0xffffba73d880>
+signer = <itsdangerous.timed.TimestampSigner object at 0xffffba32b4a0>
+freeze = <freezegun.api.FrozenDateTimeFactory object at 0xffffba32b4d0>
+
+    def test_same_as_int(self, signer, freeze):
+        signed = signer.sign("value")
+        freeze.tick(timedelta(seconds=11))
+    
+        with pytest.raises(SignatureExpired) as int_info:
+            signer.unsign(signed, max_age=10)
+    
+        with pytest.raises(SignatureExpired) as td_info:
+>           signer.unsign(signed, max_age=timedelta(seconds=10))
+
+tests/test_max_age_timedelta.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <itsdangerous.timed.TimestampSigner object at 0xffffba32b4a0>
+signed_value = b'value.TgPVoQ.UuTmbd1hhGp7tyOFjT0H9ILwyfg'
+max_age = datetime.timedelta(seconds=10), return_timestamp = False
+
+    def unsign(
+        self,
+        signed_value: str | bytes,
+        max_age: int | None = None,
+        return_timestamp: bool = False,
+    ) -> tuple[bytes, datetime] | bytes:
+        """Works like the regular :meth:`.Signer.unsign` but can also
+        validate the time. See the base docstring of the class for
+        the general behavior. If ``return_timestamp`` is ``True`` the
+        timestamp of the signature will be returned as an aware
+        :class:`datetime.datetime` object in UTC.
+    
+        .. versionchanged:: 2.0
+            The timestamp is returned as a timezone-aware ``datetime``
+            in UTC rather than a naive ``datetime`` assumed to be UTC.
+        """
+        try:
+            result = super().unsign(signed_value)
+            sig_error = None
+        except BadSignature as e:
+            sig_error = e
+            result = e.payload or b""
+    
+        sep = want_bytes(self.sep)
+    
+        # If there is no timestamp in the result there is something
+        # seriously wrong. In case there was a signature error, we raise
+        # that one directly, otherwise we have a weird situation in
+        # which we shouldn't have come except someone uses a time-based
+        # serializer on non-timestamp data, so catch that.
+        if sep not in result:
+            if sig_error:
+                raise sig_error
+    
+            raise BadTimeSignature("timestamp missing", payload=result)
+    
+        value, ts_bytes = result.rsplit(sep, 1)
+        ts_int: int | None = None
+        ts_dt: datetime | None = None
+    
+        try:
+            ts_int = bytes_to_int(base64_decode(ts_bytes))
+        except Exception:
+            pass
+    
+        # Signature is *not* okay. Raise a proper error now that we have
+        # split the value and the timestamp.
+        if sig_error is not None:
+            if ts_int is not None:
+                try:
+                    ts_dt = self.timestamp_to_datetime(ts_int)
+                except (ValueError, OSError, OverflowError) as exc:
+                    # Windows raises OSError
+                    # 32-bit raises OverflowError
+                    raise BadTimeSignature(
+                        "Malformed timestamp", payload=value
+                    ) from exc
+    
+            raise BadTimeSignature(str(sig_error), payload=value, date_signed=ts_dt)
+    
+        # Signature was okay but the timestamp is actually not there or
+        # malformed. Should not happen, but we handle it anyway.
+        if ts_int is None:
+            raise BadTimeSignature("Malformed timestamp", payload=value)
+    
+        # Check timestamp is not older than max_age
+        if max_age is not None:
+            age = self.get_timestamp() - ts_int
+    
+>           if age > max_age:
+               ^^^^^^^^^^^^^
+E           TypeError: '>' not supported between instances of 'int' and 'datetime.timedelta'
+
+src/itsdangerous/timed.py:141: TypeError
+_____________ TestTimestampSignerTimedelta.test_fractional_seconds _____________
+
+self = <test_max_age_timedelta.TestTimestampSignerTimedelta object at 0xffffba73d9d0>
+signer = <itsdangerous.timed.TimestampSigner object at 0xffffba32eff0>
+freeze = <freezegun.api.FrozenDateTimeFactory object at 0xffffba32e960>
+
+    def test_fractional_seconds(self, signer, freeze):
+        signed = signer.sign("value")
+        freeze.tick(timedelta(seconds=2))
+    
+        with pytest.raises(SignatureExpired):
+>           signer.unsign(signed, max_age=timedelta(seconds=1.5))
+
+tests/test_max_age_timedelta.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <itsdangerous.timed.TimestampSigner object at 0xffffba32eff0>
+signed_value = b'value.TgPVoQ.UuTmbd1hhGp7tyOFjT0H9ILwyfg'
+max_age = datetime.timedelta(seconds=1, microseconds=500000)
+return_timestamp = False
+
+    def unsign(
+        self,
+        signed_value: str | bytes,
+        max_age: int | None = None,
+        return_timestamp: bool = False,
+    ) -> tuple[bytes, datetime] | bytes:
+        """Works like the regular :meth:`.Signer.unsign` but can also
+        validate the time. See the base docstring of the class for
+        the general behavior. If ``return_timestamp`` is ``True`` the
+        timestamp of the signature will be returned as an aware
+        :class:`datetime.datetime` object in UTC.
+    
+        .. versionchanged:: 2.0
+            The timestamp is returned as a timezone-aware ``datetime``
+            in UTC rather than a naive ``datetime`` assumed to be UTC.
+        """
+        try:
+            result = super().unsign(signed_value)
+            sig_error = None
+        except BadSignature as e:
+            sig_error = e
+            result = e.payload or b""
+    
+        sep = want_bytes(self.sep)
+    
+        # If there is no timestamp in the result there is something
+        # seriously wrong. In case there was a signature error, we raise
+        # that one directly, otherwise we have a weird situation in
+        # which we shouldn't have come except someone uses a time-based
+        # serializer on non-timestamp data, so catch that.
+        if sep not in result:
+            if sig_error:
+                raise sig_error
+    
+            raise BadTimeSignature("timestamp missing", payload=result)
+    
+        value, ts_bytes = result.rsplit(sep, 1)
+        ts_int: int | None = None
+        ts_dt: datetime | None = None
+    
+        try:
+            ts_int = bytes_to_int(base64_decode(ts_bytes))
+        except Exception:
+            pass
+    
+        # Signature is *not* okay. Raise a proper error now that we have
+        # split the value and the timestamp.
+        if sig_error is not None:
+            if ts_int is not None:
+                try:
+                    ts_dt = self.timestamp_to_datetime(ts_int)
+                except (ValueError, OSError, OverflowError) as exc:
+                    # Windows raises OSError
+                    # 32-bit raises OverflowError
+                    raise BadTimeSignature(
+                        "Malformed timestamp", payload=value
+                    ) from exc
+    
+            raise BadTimeSignature(str(sig_error), payload=value, date_signed=ts_dt)
+    
+        # Signature was okay but the timestamp is actually not there or
+        # malformed. Should not happen, but we handle it anyway.
+        if ts_int is None:
+            raise BadTimeSignature("Malformed timestamp", payload=value)
+    
+        # Check timestamp is not older than max_age
+        if max_age is not None:
+            age = self.get_timestamp() - ts_int
+    
+>           if age > max_age:
+               ^^^^^^^^^^^^^
+E           TypeError: '>' not supported between instances of 'int' and 'datetime.timedelta'
+
+src/itsdangerous/timed.py:141: TypeError
+_____ TestTimestampSignerTimedelta.test_zero_timedelta_allows_fresh_token ______
+
+self = <test_max_age_timedelta.TestTimestampSignerTimedelta object at 0xffffba73d580>
+signer = <itsdangerous.timed.TimestampSigner object at 0xffffbaa539e0>
+
+    def test_zero_timedelta_allows_fresh_token(self, signer):
+        signed = signer.sign("value")
+>       assert signer.unsign(signed, max_age=timedelta(0)) == b"value"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_max_age_timedelta.py:66: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <itsdangerous.timed.TimestampSigner object at 0xffffbaa539e0>
+signed_value = b'value.TgPVoQ.UuTmbd1hhGp7tyOFjT0H9ILwyfg'
+max_age = datetime.timedelta(0), return_timestamp = False
+
+    def unsign(
+        self,
+        signed_value: str | bytes,
+        max_age: int | None = None,
+        return_timestamp: bool = False,
+    ) -> tuple[bytes, datetime] | bytes:
+        """Works like the regular :meth:`.Signer.unsign` but can also
+        validate the time. See the base docstring of the class for
+        the general behavior. If ``return_timestamp`` is ``True`` the
+        timestamp of the signature will be returned as an aware
+        :class:`datetime.datetime` object in UTC.
+    
+        .. versionchanged:: 2.0
+            The timestamp is returned as a timezone-aware ``datetime``
+            in UTC rather than a naive ``datetime`` assumed to be UTC.
+        """
+        try:
+            result = super().unsign(signed_value)
+            sig_error = None
+        except BadSignature as e:
+            sig_error = e
+            result = e.payload or b""
+    
+        sep = want_bytes(self.sep)
+    
+        # If there is no timestamp in the result there is something
+        # seriously wrong. In case there was a signature error, we raise
+        # that one directly, otherwise we have a weird situation in
+        # which we shouldn't have come except someone uses a time-based
+        # serializer on non-timestamp data, so catch that.
+        if sep not in result:
+            if sig_error:
+                raise sig_error
+    
+            raise BadTimeSignature("timestamp missing", payload=result)
+    
+        value, ts_bytes = result.rsplit(sep, 1)
+        ts_int: int | None = None
+        ts_dt: datetime | None = None
+    
+        try:
+            ts_int = bytes_to_int(base64_decode(ts_bytes))
+        except Exception:
+            pass
+    
+        # Signature is *not* okay. Raise a proper error now that we have
+        # split the value and the timestamp.
+        if sig_error is not None:
+            if ts_int is not None:
+                try:
+                    ts_dt = self.timestamp_to_datetime(ts_int)
+                except (ValueError, OSError, OverflowError) as exc:
+                    # Windows raises OSError
+                    # 32-bit raises OverflowError
+                    raise BadTimeSignature(
+                        "Malformed timestamp", payload=value
+                    ) from exc
+    
+            raise BadTimeSignature(str(sig_error), payload=value, date_signed=ts_dt)
+    
+        # Signature was okay but the timestamp is actually not there or
+        # malformed. Should not happen, but we handle it anyway.
+        if ts_int is None:
+            raise BadTimeSignature("Malformed timestamp", payload=value)
+    
+        # Check timestamp is not older than max_age
+        if max_age is not None:
+            age = self.get_timestamp() - ts_int
+    
+>           if age > max_age:
+               ^^^^^^^^^^^^^
+E           TypeError: '>' not supported between instances of 'int' and 'datetime.timedelta'
+
+src/itsdangerous/timed.py:141: TypeError
+______________ TestTimestampSignerTimedelta.test_return_timestamp ______________
+
+self = <test_max_age_timedelta.TestTimestampSignerTimedelta object at 0xffffba73d550>
+signer = <itsdangerous.timed.TimestampSigner object at 0xffffba32bbc0>
+ts = datetime.datetime(2011, 6, 24, 0, 9, 5, tzinfo=datetime.timezone.utc)
+freeze = <freezegun.api.FrozenDateTimeFactory object at 0xffffba32bb60>
+
+    def test_return_timestamp(self, signer, ts, freeze):
+        signed = signer.sign("value")
+        freeze.tick(timedelta(seconds=5))
+>       result = signer.unsign(
+            signed, max_age=timedelta(seconds=10), return_timestamp=True
+        )
+
+tests/test_max_age_timedelta.py:71: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <itsdangerous.timed.TimestampSigner object at 0xffffba32bbc0>
+signed_value = b'value.TgPVoQ.UuTmbd1hhGp7tyOFjT0H9ILwyfg'
+max_age = datetime.timedelta(seconds=10), return_timestamp = True
+
+    def unsign(
+        self,
+        signed_value: str | bytes,
+        max_age: int | None = None,
+        return_timestamp: bool = False,
+    ) -> tuple[bytes, datetime] | bytes:
+        """Works like the regular :meth:`.Signer.unsign` but can also
+        validate the time. See the base docstring of the class for
+        the general behavior. If ``return_timestamp`` is ``True`` the
+        timestamp of the signature will be returned as an aware
+        :class:`datetime.datetime` object in UTC.
+    
+        .. versionchanged:: 2.0
+            The timestamp is returned as a timezone-aware ``datetime``
+            in UTC rather than a naive ``datetime`` assumed to be UTC.
+        """
+        try:
+            result = super().unsign(signed_value)
+            sig_error = None
+        except BadSignature as e:
+            sig_error = e
+            result = e.payload or b""
+    
+        sep = want_bytes(self.sep)
+    
+        # If there is no timestamp in the result there is something
+        # seriously wrong. In case there was a signature error, we raise
+        # that one directly, otherwise we have a weird situation in
+        # which we shouldn't have come except someone uses a time-based
+        # serializer on non-timestamp data, so catch that.
+        if sep not in result:
+            if sig_error:
+                raise sig_error
+    
+            raise BadTimeSignature("timestamp missing", payload=result)
+    
+        value, ts_bytes = result.rsplit(sep, 1)
+        ts_int: int | None = None
+        ts_dt: datetime | None = None
+    
+        try:
+            ts_int = bytes_to_int(base64_decode(ts_bytes))
+        except Exception:
+            pass
+    
+        # Signature is *not* okay. Raise a proper error now that we have
+        # split the value and the timestamp.
+        if sig_error is not None:
+            if ts_int is not None:
+                try:
+                    ts_dt = self.timestamp_to_datetime(ts_int)
+                except (ValueError, OSError, OverflowError) as exc:
+                    # Windows raises OSError
+                    # 32-bit raises OverflowError
+                    raise BadTimeSignature(
+                        "Malformed timestamp", payload=value
+                    ) from exc
+    
+            raise BadTimeSignature(str(sig_error), payload=value, date_signed=ts_dt)
+    
+        # Signature was okay but the timestamp is actually not there or
+        # malformed. Should not happen, but we handle it anyway.
+        if ts_int is None:
+            raise BadTimeSignature("Malformed timestamp", payload=value)
+    
+        # Check timestamp is not older than max_age
+        if max_age is not None:
+            age = self.get_timestamp() - ts_int
+    
+>           if age > max_age:
+               ^^^^^^^^^^^^^
+E           TypeError: '>' not supported between instances of 'int' and 'datetime.timedelta'
+
+src/itsdangerous/timed.py:141: TypeError
+_____________ TestTimestampSignerTimedelta.test_negative_timedelta _____________
+
+self = <test_max_age_timedelta.TestTimestampSignerTimedelta object at 0xffffba73c500>
+signer = <itsdangerous.timed.TimestampSigner object at 0xffffba32b2c0>
+
+    def test_negative_timedelta(self, signer):
+        signed = signer.sign("value")
+    
+        with pytest.raises(ValueError, match="max_age"):
+>           signer.unsign(signed, max_age=timedelta(seconds=-1))
+
+tests/test_max_age_timedelta.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <itsdangerous.timed.TimestampSigner object at 0xffffba32b2c0>
+signed_value = b'value.TgPVoQ.UuTmbd1hhGp7tyOFjT0H9ILwyfg'
+max_age = datetime.timedelta(days=-1, seconds=86399), return_timestamp = False
+
+    def unsign(
+        self,
+        signed_value: str | bytes,
+        max_age: int | None = None,
+        return_timestamp: bool = False,
+    ) -> tuple[bytes, datetime] | bytes:
+        """Works like the regular :meth:`.Signer.unsign` but can also
+        validate the time. See the base docstring of the class for
+        the general behavior. If ``return_timestamp`` is ``True`` the
+        timestamp of the signature will be returned as an aware
+        :class:`datetime.datetime` object in UTC.
+    
+        .. versionchanged:: 2.0
+            The timestamp is returned as a timezone-aware ``datetime``
+            in UTC rather than a naive ``datetime`` assumed to be UTC.
+        """
+        try:
+            result = super().unsign(signed_value)
+            sig_error = None
+        except BadSignature as e:
+            sig_error = e
+            result = e.payload or b""
+    
+        sep = want_bytes(self.sep)
+    
+        # If there is no timestamp in the result there is something
+        # seriously wrong. In case there was a signature error, we raise
+        # that one directly, otherwise we have a weird situation in
+        # which we shouldn't have come except someone uses a time-based
+        # serializer on non-timestamp data, so catch that.
+        if sep not in result:
+            if sig_error:
+                raise sig_error
+    
+            raise BadTimeSignature("timestamp missing", payload=result)
+    
+        value, ts_bytes = result.rsplit(sep, 1)
+        ts_int: int | None = None
+        ts_dt: datetime | None = None
+    
+        try:
+            ts_int = bytes_to_int(base64_decode(ts_bytes))
+        except Exception:
+            pass
+    
+        # Signature is *not* okay. Raise a proper error now that we have
+        # split the value and the timestamp.
+        if sig_error is not None:
+            if ts_int is not None:
+                try:
+                    ts_dt = self.timestamp_to_datetime(ts_int)
+                except (ValueError, OSError, OverflowError) as exc:
+                    # Windows raises OSError
+                    # 32-bit raises OverflowError
+                    raise BadTimeSignature(
+                        "Malformed timestamp", payload=value
+                    ) from exc
+    
+            raise BadTimeSignature(str(sig_error), payload=value, date_signed=ts_dt)
+    
+        # Signature was okay but the timestamp is actually not there or
+        # malformed. Should not happen, but we handle it anyway.
+        if ts_int is None:
+            raise BadTimeSignature("Malformed timestamp", payload=value)
+    
+        # Check timestamp is not older than max_age
+        if max_age is not None:
+            age = self.get_timestamp() - ts_int
+    
+>           if age > max_age:
+               ^^^^^^^^^^^^^
+E           TypeError: '>' not supported between instances of 'int' and 'datetime.timedelta'
+
+src/itsdangerous/timed.py:141: TypeError
+________________ TestTimestampSignerTimedelta.test_negative_int ________________
+
+self = <test_max_age_timedelta.TestTimestampSignerTimedelta object at 0xffffba73c680>
+signer = <itsdangerous.timed.TimestampSigner object at 0xffffba32f410>
+
+    def test_negative_int(self, signer):
+        signed = signer.sign("value")
+    
+        with pytest.raises(ValueError, match="max_age"):
+>           signer.unsign(signed, max_age=-1)
+
+tests/test_max_age_timedelta.py:86: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <itsdangerous.timed.TimestampSigner object at 0xffffba32f410>
+signed_value = b'value.TgPVoQ.UuTmbd1hhGp7tyOFjT0H9ILwyfg', max_age = -1
+return_timestamp = False
+
+    def unsign(
+        self,
+        signed_value: str | bytes,
+        max_age: int | None = None,
+        return_timestamp: bool = False,
+    ) -> tuple[bytes, datetime] | bytes:
+        """Works like the regular :meth:`.Signer.unsign` but can also
+        validate the time. See the base docstring of the class for
+        the general behavior. If ``return_timestamp`` is ``True`` the
+        timestamp of the signature will be returned as an aware
+        :class:`datetime.datetime` object in UTC.
+    
+        .. versionchanged:: 2.0
+            The timestamp is returned as a timezone-aware ``datetime``
+            in UTC rather than a naive ``datetime`` assumed to be UTC.
+        """
+        try:
+            result = super().unsign(signed_value)
+            sig_error = None
+        except BadSignature as e:
+            sig_error = e
+            result = e.payload or b""
+    
+        sep = want_bytes(self.sep)
+    
+        # If there is no timestamp in the result there is something
+        # seriously wrong. In case there was a signature error, we raise
+        # that one directly, otherwise we have a weird situation in
+        # which we shouldn't have come except someone uses a time-based
+        # serializer on non-timestamp data, so catch that.
+        if sep not in result:
+            if sig_error:
+                raise sig_error
+    
+            raise BadTimeSignature("timestamp missing", payload=result)
+    
+        value, ts_bytes = result.rsplit(sep, 1)
+        ts_int: int | None = None
+        ts_dt: datetime | None = None
+    
+        try:
+            ts_int = bytes_to_int(base64_decode(ts_bytes))
+        except Exception:
+            pass
+    
+        # Signature is *not* okay. Raise a proper error now that we have
+        # split the value and the timestamp.
+        if sig_error is not None:
+            if ts_int is not None:
+                try:
+                    ts_dt = self.timestamp_to_datetime(ts_int)
+                except (ValueError, OSError, OverflowError) as exc:
+                    # Windows raises OSError
+                    # 32-bit raises OverflowError
+                    raise BadTimeSignature(
+                        "Malformed timestamp", payload=value
+                    ) from exc
+    
+            raise BadTimeSignature(str(sig_error), payload=value, date_signed=ts_dt)
+    
+        # Signature was okay but the timestamp is actually not there or
+        # malformed. Should not happen, but we handle it anyway.
+        if ts_int is None:
+            raise BadTimeSignature("Malformed timestamp", payload=value)
+    
+        # Check timestamp is not older than max_age
+        if max_age is not None:
+            age = self.get_timestamp() - ts_int
+    
+            if age > max_age:
+>               raise SignatureExpired(
+                    f"Signature age {age} > {max_age} seconds",
+                    payload=value,
+                    date_signed=self.timestamp_to_datetime(ts_int),
+                )
+E               itsdangerous.exc.SignatureExpired: Signature age 0 > -1 seconds
+
+src/itsdangerous/timed.py:142: SignatureExpired
+_______________ TestTimestampSignerTimedelta.test_validate_true ________________
+
+self = <test_max_age_timedelta.TestTimestampSignerTimedelta object at 0xffffba73fad0>
+signer = <itsdangerous.timed.TimestampSigner object at 0xffffba32dfa0>
+freeze = <freezegun.api.FrozenDateTimeFactory object at 0xffffba32e1e0>
+
+    def test_validate_true(self, signer, freeze):
+        signed = signer.sign("value")
+        freeze.tick(timedelta(seconds=5))
+>       assert signer.validate(signed, max_age=timedelta(seconds=10)) is True
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_max_age_timedelta.py:91: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/itsdangerous/timed.py:164: in validate
+    self.unsign(signed_value, max_age=max_age)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <itsdangerous.timed.TimestampSigner object at 0xffffba32dfa0>
+signed_value = b'value.TgPVoQ.UuTmbd1hhGp7tyOFjT0H9ILwyfg'
+max_age = datetime.timedelta(seconds=10), return_timestamp = False
+
+    def unsign(
+        self,
+        signed_value: str | bytes,
+        max_age: int | None = None,
+        return_timestamp: bool = False,
+    ) -> tuple[bytes, datetime] | bytes:
+        """Works like the regular :meth:`.Signer.unsign` but can also
+        validate the time. See the base docstring of the class for
+        the general behavior. If ``return_timestamp`` is ``True`` the
+        timestamp of the signature will be returned as an aware
+        :class:`datetime.datetime` object in UTC.
+    
+        .. versionchanged:: 2.0
+            The timestamp is returned as a timezone-aware ``datetime``
+            in UTC rather than a naive ``datetime`` assumed to be UTC.
+        """
+        try:
+            result = super().unsign(signed_value)
+            sig_error = None
+        except BadSignature as e:
+            sig_error = e
+            result = e.payload or b""
+    
+        sep = want_bytes(self.sep)
+    
+        # If there is no timestamp in the result there is something
+        # seriously wrong. In case there was a signature error, we raise
+        # that one directly, otherwise we have a weird situation in
+        # which we shouldn't have come except someone uses a time-based
+        # serializer on non-timestamp data, so catch that.
+        if sep not in result:
+            if sig_error:
+                raise sig_error
+    
+            raise BadTimeSignature("timestamp missing", payload=result)
+    
+        value, ts_bytes = result.rsplit(sep, 1)
+        ts_int: int | None = None
+        ts_dt: datetime | None = None
+    
+        try:
+            ts_int = bytes_to_int(base64_decode(ts_bytes))
+        except Exception:
+            pass
+    
+        # Signature is *not* okay. Raise a proper error now that we have
+        # split the value and the timestamp.
+        if sig_error is not None:
+            if ts_int is not None:
+                try:
+                    ts_dt = self.timestamp_to_datetime(ts_int)
+                except (ValueError, OSError, OverflowError) as exc:
+                    # Windows raises OSError
+                    # 32-bit raises OverflowError
+                    raise BadTimeSignature(
+                        "Malformed timestamp", payload=value
+                    ) from exc
+    
+            raise BadTimeSignature(str(sig_error), payload=value, date_signed=ts_dt)
+    
+        # Signature was okay but the timestamp is actually not there or
+        # malformed. Should not happen, but we handle it anyway.
+        if ts_int is None:
+            raise BadTimeSignature("Malformed timestamp", payload=value)
+    
+        # Check timestamp is not older than max_age
+        if max_age is not None:
+            age = self.get_timestamp() - ts_int
+    
+>           if age > max_age:
+               ^^^^^^^^^^^^^
+E           TypeError: '>' not supported between instances of 'int' and 'datetime.timedelta'
+
+src/itsdangerous/timed.py:141: TypeError
+_______________ TestTimestampSignerTimedelta.test_validate_false _______________
+
+self = <test_max_age_timedelta.TestTimestampSignerTimedelta object at 0xffffba73fce0>
+signer = <itsdangerous.timed.TimestampSigner object at 0xffffba32c590>
+freeze = <freezegun.api.FrozenDateTimeFactory object at 0xffffba32c890>
+
+    def test_validate_false(self, signer, freeze):
+        signed = signer.sign("value")
+        freeze.tick(timedelta(seconds=11))
+>       assert signer.validate(signed, max_age=timedelta(seconds=10)) is False
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_max_age_timedelta.py:96: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/itsdangerous/timed.py:164: in validate
+    self.unsign(signed_value, max_age=max_age)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <itsdangerous.timed.TimestampSigner object at 0xffffba32c590>
+signed_value = b'value.TgPVoQ.UuTmbd1hhGp7tyOFjT0H9ILwyfg'
+max_age = datetime.timedelta(seconds=10), return_timestamp = False
+
+    def unsign(
+        self,
+        signed_value: str | bytes,
+        max_age: int | None = None,
+        return_timestamp: bool = False,
+    ) -> tuple[bytes, datetime] | bytes:
+        """Works like the regular :meth:`.Signer.unsign` but can also
+        validate the time. See the base docstring of the class for
+        the general behavior. If ``return_timestamp`` is ``True`` the
+        timestamp of the signature will be returned as an aware
+        :class:`datetime.datetime` object in UTC.
+    
+        .. versionchanged:: 2.0
+            The timestamp is returned as a timezone-aware ``datetime``
+            in UTC rather than a naive ``datetime`` assumed to be UTC.
+        """
+        try:
+            result = super().unsign(signed_value)
+            sig_error = None
+        except BadSignature as e:
+            sig_error = e
+            result = e.payload or b""
+    
+        sep = want_bytes(self.sep)
+    
+        # If there is no timestamp in the result there is something
+        # seriously wrong. In case there was a signature error, we raise
+        # that one directly, otherwise we have a weird situation in
+        # which we shouldn't have come except someone uses a time-based
+        # serializer on non-timestamp data, so catch that.
+        if sep not in result:
+            if sig_error:
+                raise sig_error
+    
+            raise BadTimeSignature("timestamp missing", payload=result)
+    
+        value, ts_bytes = result.rsplit(sep, 1)
+        ts_int: int | None = None
+        ts_dt: datetime | None = None
+    
+        try:
+            ts_int = bytes_to_int(base64_decode(ts_bytes))
+        except Exception:
+            pass
+    
+        # Signature is *not* okay. Raise a proper error now that we have
+        # split the value and the timestamp.
+        if sig_error is not None:
+            if ts_int is not None:
+                try:
+                    ts_dt = self.timestamp_to_datetime(ts_int)
+                except (ValueError, OSError, OverflowError) as exc:
+                    # Windows raises OSError
+                    # 32-bit raises OverflowError
+                    raise BadTimeSignature(
+                        "Malformed timestamp", payload=value
+                    ) from exc
+    
+            raise BadTimeSignature(str(sig_error), payload=value, date_signed=ts_dt)
+    
+        # Signature was okay but the timestamp is actually not there or
+        # malformed. Should not happen, but we handle it anyway.
+        if ts_int is None:
+            raise BadTimeSignature("Malformed timestamp", payload=value)
+    
+        # Check timestamp is not older than max_age
+        if max_age is not None:
+            age = self.get_timestamp() - ts_int
+    
+>           if age > max_age:
+               ^^^^^^^^^^^^^
+E           TypeError: '>' not supported between instances of 'int' and 'datetime.timedelta'
+
+src/itsdangerous/timed.py:141: TypeError
+________________ TestTimedSerializerTimedelta.test_loads_valid _________________
+
+self = <test_max_age_timedelta.TestTimedSerializerTimedelta object at 0xffffba7b0080>
+serializer = <itsdangerous.timed.TimedSerializer object at 0xffffba329010>
+value = {'id': 42}
+freeze = <freezegun.api.FrozenDateTimeFactory object at 0xffffba32acf0>
+
+    def test_loads_valid(self, serializer, value, freeze):
+        signed = serializer.dumps(value)
+        freeze.tick(timedelta(seconds=5))
+>       assert serializer.loads(signed, max_age=timedelta(seconds=10)) == value
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_max_age_timedelta.py:121: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/itsdangerous/timed.py:204: in loads
+    base64d, timestamp = signer.unsign(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <itsdangerous.timed.TimestampSigner object at 0xffffba329100>
+signed_value = b'\x80\x04\x95\x0b\x00\x00\x00\x00\x00\x00\x00}\x94\x8c\x02id\x94K*s..TgPVoQ.GWgh8U1qxqL8FWxoPuNwTfYu1pk'
+max_age = datetime.timedelta(seconds=10), return_timestamp = True
+
+    def unsign(
+        self,
+        signed_value: str | bytes,
+        max_age: int | None = None,
+        return_timestamp: bool = False,
+    ) -> tuple[bytes, datetime] | bytes:
+        """Works like the regular :meth:`.Signer.unsign` but can also
+        validate the time. See the base docstring of the class for
+        the general behavior. If ``return_timestamp`` is ``True`` the
+        timestamp of the signature will be returned as an aware
+        :class:`datetime.datetime` object in UTC.
+    
+        .. versionchanged:: 2.0
+            The timestamp is returned as a timezone-aware ``datetime``
+            in UTC rather than a naive ``datetime`` assumed to be UTC.
+        """
+        try:
+            result = super().unsign(signed_value)
+            sig_error = None
+        except BadSignature as e:
+            sig_error = e
+            result = e.payload or b""
+    
+        sep = want_bytes(self.sep)
+    
+        # If there is no timestamp in the result there is something
+        # seriously wrong. In case there was a signature error, we raise
+        # that one directly, otherwise we have a weird situation in
+        # which we shouldn't have come except someone uses a time-based
+        # serializer on non-timestamp data, so catch that.
+        if sep not in result:
+            if sig_error:
+                raise sig_error
+    
+            raise BadTimeSignature("timestamp missing", payload=result)
+    
+        value, ts_bytes = result.rsplit(sep, 1)
+        ts_int: int | None = None
+        ts_dt: datetime | None = None
+    
+        try:
+            ts_int = bytes_to_int(base64_decode(ts_bytes))
+        except Exception:
+            pass
+    
+        # Signature is *not* okay. Raise a proper error now that we have
+        # split the value and the timestamp.
+        if sig_error is not None:
+            if ts_int is not None:
+                try:
+                    ts_dt = self.timestamp_to_datetime(ts_int)
+                except (ValueError, OSError, OverflowError) as exc:
+                    # Windows raises OSError
+                    # 32-bit raises OverflowError
+                    raise BadTimeSignature(
+                        "Malformed timestamp", payload=value
+                    ) from exc
+    
+            raise BadTimeSignature(str(sig_error), payload=value, date_signed=ts_dt)
+    
+        # Signature was okay but the timestamp is actually not there or
+        # malformed. Should not happen, but we handle it anyway.
+        if ts_int is None:
+            raise BadTimeSignature("Malformed timestamp", payload=value)
+    
+        # Check timestamp is not older than max_age
+        if max_age is not None:
+            age = self.get_timestamp() - ts_int
+    
+>           if age > max_age:
+               ^^^^^^^^^^^^^
+E           TypeError: '>' not supported between instances of 'int' and 'datetime.timedelta'
+
+src/itsdangerous/timed.py:141: TypeError
+_______________ TestTimedSerializerTimedelta.test_loads_expired ________________
+
+self = <test_max_age_timedelta.TestTimedSerializerTimedelta object at 0xffffba7b0290>
+serializer = <itsdangerous.timed.TimedSerializer object at 0xffffba32bf20>
+value = {'id': 42}
+ts = datetime.datetime(2011, 6, 24, 0, 9, 5, tzinfo=datetime.timezone.utc)
+freeze = <freezegun.api.FrozenDateTimeFactory object at 0xffffba32bc20>
+
+    def test_loads_expired(self, serializer, value, ts, freeze):
+        signed = serializer.dumps(value)
+        freeze.tick(timedelta(seconds=11))
+    
+        with pytest.raises(SignatureExpired) as exc_info:
+>           serializer.loads(signed, max_age=timedelta(seconds=10))
+
+tests/test_max_age_timedelta.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/itsdangerous/timed.py:204: in loads
+    base64d, timestamp = signer.unsign(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <itsdangerous.timed.TimestampSigner object at 0xffffba73fb60>
+signed_value = b'\x80\x04\x95\x0b\x00\x00\x00\x00\x00\x00\x00}\x94\x8c\x02id\x94K*s..TgPVoQ.GWgh8U1qxqL8FWxoPuNwTfYu1pk'
+max_age = datetime.timedelta(seconds=10), return_timestamp = True
+
+    def unsign(
+        self,
+        signed_value: str | bytes,
+        max_age: int | None = None,
+        return_timestamp: bool = False,
+    ) -> tuple[bytes, datetime] | bytes:
+        """Works like the regular :meth:`.Signer.unsign` but can also
+        validate the time. See the base docstring of the class for
+        the general behavior. If ``return_timestamp`` is ``True`` the
+        timestamp of the signature will be returned as an aware
+        :class:`datetime.datetime` object in UTC.
+    
+        .. versionchanged:: 2.0
+            The timestamp is returned as a timezone-aware ``datetime``
+            in UTC rather than a naive ``datetime`` assumed to be UTC.
+        """
+        try:
+            result = super().unsign(signed_value)
+            sig_error = None
+        except BadSignature as e:
+            sig_error = e
+            result = e.payload or b""
+    
+        sep = want_bytes(self.sep)
+    
+        # If there is no timestamp in the result there is something
+        # seriously wrong. In case there was a signature error, we raise
+        # that one directly, otherwise we have a weird situation in
+        # which we shouldn't have come except someone uses a time-based
+        # serializer on non-timestamp data, so catch that.
+        if sep not in result:
+            if sig_error:
+                raise sig_error
+    
+            raise BadTimeSignature("timestamp missing", payload=result)
+    
+        value, ts_bytes = result.rsplit(sep, 1)
+        ts_int: int | None = None
+        ts_dt: datetime | None = None
+    
+        try:
+            ts_int = bytes_to_int(base64_decode(ts_bytes))
+        except Exception:
+            pass
+    
+        # Signature is *not* okay. Raise a proper error now that we have
+        # split the value and the timestamp.
+        if sig_error is not None:
+            if ts_int is not None:
+                try:
+                    ts_dt = self.timestamp_to_datetime(ts_int)
+                except (ValueError, OSError, OverflowError) as exc:
+                    # Windows raises OSError
+                    # 32-bit raises OverflowError
+                    raise BadTimeSignature(
+                        "Malformed timestamp", payload=value
+                    ) from exc
+    
+            raise BadTimeSignature(str(sig_error), payload=value, date_signed=ts_dt)
+    
+        # Signature was okay but the timestamp is actually not there or
+        # malformed. Should not happen, but we handle it anyway.
+        if ts_int is None:
+            raise BadTimeSignature("Malformed timestamp", payload=value)
+    
+        # Check timestamp is not older than max_age
+        if max_age is not None:
+            age = self.get_timestamp() - ts_int
+    
+>           if age > max_age:
+               ^^^^^^^^^^^^^
+E           TypeError: '>' not supported between instances of 'int' and 'datetime.timedelta'
+
+src/itsdangerous/timed.py:141: TypeError
+_______________ TestTimedSerializerTimedelta.test_loads_negative _______________
+
+self = <test_max_age_timedelta.TestTimedSerializerTimedelta object at 0xffffba7b04a0>
+serializer = <itsdangerous.timed.TimedSerializer object at 0xffffba32cb90>
+value = {'id': 42}
+
+    def test_loads_negative(self, serializer, value):
+        signed = serializer.dumps(value)
+    
+        with pytest.raises(ValueError, match="max_age"):
+>           serializer.loads(signed, max_age=timedelta(hours=-1))
+
+tests/test_max_age_timedelta.py:137: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/itsdangerous/timed.py:204: in loads
+    base64d, timestamp = signer.unsign(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <itsdangerous.timed.TimestampSigner object at 0xffffba32f9e0>
+signed_value = b'\x80\x04\x95\x0b\x00\x00\x00\x00\x00\x00\x00}\x94\x8c\x02id\x94K*s..TgPVoQ.GWgh8U1qxqL8FWxoPuNwTfYu1pk'
+max_age = datetime.timedelta(days=-1, seconds=82800), return_timestamp = True
+
+    def unsign(
+        self,
+        signed_value: str | bytes,
+        max_age: int | None = None,
+        return_timestamp: bool = False,
+    ) -> tuple[bytes, datetime] | bytes:
+        """Works like the regular :meth:`.Signer.unsign` but can also
+        validate the time. See the base docstring of the class for
+        the general behavior. If ``return_timestamp`` is ``True`` the
+        timestamp of the signature will be returned as an aware
+        :class:`datetime.datetime` object in UTC.
+    
+        .. versionchanged:: 2.0
+            The timestamp is returned as a timezone-aware ``datetime``
+            in UTC rather than a naive ``datetime`` assumed to be UTC.
+        """
+        try:
+            result = super().unsign(signed_value)
+            sig_error = None
+        except BadSignature as e:
+            sig_error = e
+            result = e.payload or b""
+    
+        sep = want_bytes(self.sep)
+    
+        # If there is no timestamp in the result there is something
+        # seriously wrong. In case there was a signature error, we raise
+        # that one directly, otherwise we have a weird situation in
+        # which we shouldn't have come except someone uses a time-based
+        # serializer on non-timestamp data, so catch that.
+        if sep not in result:
+            if sig_error:
+                raise sig_error
+    
+            raise BadTimeSignature("timestamp missing", payload=result)
+    
+        value, ts_bytes = result.rsplit(sep, 1)
+        ts_int: int | None = None
+        ts_dt: datetime | None = None
+    
+        try:
+            ts_int = bytes_to_int(base64_decode(ts_bytes))
+        except Exception:
+            pass
+    
+        # Signature is *not* okay. Raise a proper error now that we have
+        # split the value and the timestamp.
+        if sig_error is not None:
+            if ts_int is not None:
+                try:
+                    ts_dt = self.timestamp_to_datetime(ts_int)
+                except (ValueError, OSError, OverflowError) as exc:
+                    # Windows raises OSError
+                    # 32-bit raises OverflowError
+                    raise BadTimeSignature(
+                        "Malformed timestamp", payload=value
+                    ) from exc
+    
+            raise BadTimeSignature(str(sig_error), payload=value, date_signed=ts_dt)
+    
+        # Signature was okay but the timestamp is actually not there or
+        # malformed. Should not happen, but we handle it anyway.
+        if ts_int is None:
+            raise BadTimeSignature("Malformed timestamp", payload=value)
+    
+        # Check timestamp is not older than max_age
+        if max_age is not None:
+            age = self.get_timestamp() - ts_int
+    
+>           if age > max_age:
+               ^^^^^^^^^^^^^
+E           TypeError: '>' not supported between instances of 'int' and 'datetime.timedelta'
+
+src/itsdangerous/timed.py:141: TypeError
+_______ TestTimedSerializerTimedelta.test_url_safe_loads_unsafe_expired ________
+
+self = <test_max_age_timedelta.TestTimedSerializerTimedelta object at 0xffffba7b06b0>
+url_safe_serializer = <itsdangerous.url_safe.URLSafeTimedSerializer object at 0xffffba32e9c0>
+value = {'id': 42}
+freeze = <freezegun.api.FrozenDateTimeFactory object at 0xffffba32e090>
+
+    def test_url_safe_loads_unsafe_expired(self, url_safe_serializer, value, freeze):
+        signed = url_safe_serializer.dumps(value)
+        freeze.tick(timedelta(seconds=11))
+>       result = url_safe_serializer.loads_unsafe(
+            signed, max_age=timedelta(seconds=10)
+        )
+
+tests/test_max_age_timedelta.py:142: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/itsdangerous/timed.py:228: in loads_unsafe
+    return self._loads_unsafe_impl(s, salt, load_kwargs={"max_age": max_age})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/itsdangerous/serializer.py:383: in _loads_unsafe_impl
+    return True, self.loads(s, salt=salt, **load_kwargs)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/itsdangerous/timed.py:204: in loads
+    base64d, timestamp = signer.unsign(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <itsdangerous.timed.TimestampSigner object at 0xffffba32ff80>
+signed_value = b'eyJpZCI6NDJ9.TgPVoQ.OrMFcbcNb1bOevFzF4w643CiYnI'
+max_age = datetime.timedelta(seconds=10), return_timestamp = True
+
+    def unsign(
+        self,
+        signed_value: str | bytes,
+        max_age: int | None = None,
+        return_timestamp: bool = False,
+    ) -> tuple[bytes, datetime] | bytes:
+        """Works like the regular :meth:`.Signer.unsign` but can also
+        validate the time. See the base docstring of the class for
+        the general behavior. If ``return_timestamp`` is ``True`` the
+        timestamp of the signature will be returned as an aware
+        :class:`datetime.datetime` object in UTC.
+    
+        .. versionchanged:: 2.0
+            The timestamp is returned as a timezone-aware ``datetime``
+            in UTC rather than a naive ``datetime`` assumed to be UTC.
+        """
+        try:
+            result = super().unsign(signed_value)
+            sig_error = None
+        except BadSignature as e:
+            sig_error = e
+            result = e.payload or b""
+    
+        sep = want_bytes(self.sep)
+    
+        # If there is no timestamp in the result there is something
+        # seriously wrong. In case there was a signature error, we raise
+        # that one directly, otherwise we have a weird situation in
+        # which we shouldn't have come except someone uses a time-based
+        # serializer on non-timestamp data, so catch that.
+        if sep not in result:
+            if sig_error:
+                raise sig_error
+    
+            raise BadTimeSignature("timestamp missing", payload=result)
+    
+        value, ts_bytes = result.rsplit(sep, 1)
+        ts_int: int | None = None
+        ts_dt: datetime | None = None
+    
+        try:
+            ts_int = bytes_to_int(base64_decode(ts_bytes))
+        except Exception:
+            pass
+    
+        # Signature is *not* okay. Raise a proper error now that we have
+        # split the value and the timestamp.
+        if sig_error is not None:
+            if ts_int is not None:
+                try:
+                    ts_dt = self.timestamp_to_datetime(ts_int)
+                except (ValueError, OSError, OverflowError) as exc:
+                    # Windows raises OSError
+                    # 32-bit raises OverflowError
+                    raise BadTimeSignature(
+                        "Malformed timestamp", payload=value
+                    ) from exc
+    
+            raise BadTimeSignature(str(sig_error), payload=value, date_signed=ts_dt)
+    
+        # Signature was okay but the timestamp is actually not there or
+        # malformed. Should not happen, but we handle it anyway.
+        if ts_int is None:
+            raise BadTimeSignature("Malformed timestamp", payload=value)
+    
+        # Check timestamp is not older than max_age
+        if max_age is not None:
+            age = self.get_timestamp() - ts_int
+    
+>           if age > max_age:
+               ^^^^^^^^^^^^^
+E           TypeError: '>' not supported between instances of 'int' and 'datetime.timedelta'
+
+src/itsdangerous/timed.py:141: TypeError
+________ TestTimedSerializerTimedelta.test_url_safe_loads_unsafe_valid _________
+
+self = <test_max_age_timedelta.TestTimedSerializerTimedelta object at 0xffffba7b08c0>
+url_safe_serializer = <itsdangerous.url_safe.URLSafeTimedSerializer object at 0xffffba32e480>
+value = {'id': 42}
+freeze = <freezegun.api.FrozenDateTimeFactory object at 0xffffba32e150>
+
+    def test_url_safe_loads_unsafe_valid(self, url_safe_serializer, value, freeze):
+        signed = url_safe_serializer.dumps(value)
+        freeze.tick(timedelta(seconds=5))
+>       result = url_safe_serializer.loads_unsafe(
+            signed, max_age=timedelta(seconds=10)
+        )
+
+tests/test_max_age_timedelta.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/itsdangerous/timed.py:228: in loads_unsafe
+    return self._loads_unsafe_impl(s, salt, load_kwargs={"max_age": max_age})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/itsdangerous/serializer.py:383: in _loads_unsafe_impl
+    return True, self.loads(s, salt=salt, **load_kwargs)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/itsdangerous/timed.py:204: in loads
+    base64d, timestamp = signer.unsign(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <itsdangerous.timed.TimestampSigner object at 0xffffba32e4b0>
+signed_value = b'eyJpZCI6NDJ9.TgPVoQ.OrMFcbcNb1bOevFzF4w643CiYnI'
+max_age = datetime.timedelta(seconds=10), return_timestamp = True
+
+    def unsign(
+        self,
+        signed_value: str | bytes,
+        max_age: int | None = None,
+        return_timestamp: bool = False,
+    ) -> tuple[bytes, datetime] | bytes:
+        """Works like the regular :meth:`.Signer.unsign` but can also
+        validate the time. See the base docstring of the class for
+        the general behavior. If ``return_timestamp`` is ``True`` the
+        timestamp of the signature will be returned as an aware
+        :class:`datetime.datetime` object in UTC.
+    
+        .. versionchanged:: 2.0
+            The timestamp is returned as a timezone-aware ``datetime``
+            in UTC rather than a naive ``datetime`` assumed to be UTC.
+        """
+        try:
+            result = super().unsign(signed_value)
+            sig_error = None
+        except BadSignature as e:
+            sig_error = e
+            result = e.payload or b""
+    
+        sep = want_bytes(self.sep)
+    
+        # If there is no timestamp in the result there is something
+        # seriously wrong. In case there was a signature error, we raise
+        # that one directly, otherwise we have a weird situation in
+        # which we shouldn't have come except someone uses a time-based
+        # serializer on non-timestamp data, so catch that.
+        if sep not in result:
+            if sig_error:
+                raise sig_error
+    
+            raise BadTimeSignature("timestamp missing", payload=result)
+    
+        value, ts_bytes = result.rsplit(sep, 1)
+        ts_int: int | None = None
+        ts_dt: datetime | None = None
+    
+        try:
+            ts_int = bytes_to_int(base64_decode(ts_bytes))
+        except Exception:
+            pass
+    
+        # Signature is *not* okay. Raise a proper error now that we have
+        # split the value and the timestamp.
+        if sig_error is not None:
+            if ts_int is not None:
+                try:
+                    ts_dt = self.timestamp_to_datetime(ts_int)
+                except (ValueError, OSError, OverflowError) as exc:
+                    # Windows raises OSError
+                    # 32-bit raises OverflowError
+                    raise BadTimeSignature(
+                        "Malformed timestamp", payload=value
+                    ) from exc
+    
+            raise BadTimeSignature(str(sig_error), payload=value, date_signed=ts_dt)
+    
+        # Signature was okay but the timestamp is actually not there or
+        # malformed. Should not happen, but we handle it anyway.
+        if ts_int is None:
+            raise BadTimeSignature("Malformed timestamp", payload=value)
+    
+        # Check timestamp is not older than max_age
+        if max_age is not None:
+            age = self.get_timestamp() - ts_int
+    
+>           if age > max_age:
+               ^^^^^^^^^^^^^
+E           TypeError: '>' not supported between instances of 'int' and 'datetime.timedelta'
+
+src/itsdangerous/timed.py:141: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_valid_within_timedelta
+FAILED tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_expired_timedelta
+FAILED tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_expired_message
+FAILED tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_same_as_int
+FAILED tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_fractional_seconds
+FAILED tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_zero_timedelta_allows_fresh_token
+FAILED tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_return_timestamp
+FAILED tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_negative_timedelta
+FAILED tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_negative_int
+FAILED tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_validate_true
+FAILED tests/test_max_age_timedelta.py::TestTimestampSignerTimedelta::test_validate_false
+FAILED tests/test_max_age_timedelta.py::TestTimedSerializerTimedelta::test_loads_valid
+FAILED tests/test_max_age_timedelta.py::TestTimedSerializerTimedelta::test_loads_expired
+FAILED tests/test_max_age_timedelta.py::TestTimedSerializerTimedelta::test_loads_negative
+FAILED tests/test_max_age_timedelta.py::TestTimedSerializerTimedelta::test_url_safe_loads_unsafe_expired
+FAILED tests/test_max_age_timedelta.py::TestTimedSerializerTimedelta::test_url_safe_loads_unsafe_valid
+16 failed, 297 passed in 0.56s

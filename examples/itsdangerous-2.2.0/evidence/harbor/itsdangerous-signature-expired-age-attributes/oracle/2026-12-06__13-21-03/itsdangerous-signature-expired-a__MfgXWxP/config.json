@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/Users/niraj/Documents/new-service/innodata-task-factory/runs/itsdangerous-2.2.0/tasks/itsdangerous-signature-expired-age-attributes"
+    },
+    "trial_name": "itsdangerous-signature-expired-a__MfgXWxP",
+    "trials_dir": "/Users/niraj/Documents/new-service/innodata-task-factory/runs/itsdangerous-2.2.0/evidence/harbor/itsdangerous-signature-expired-age-attributes/oracle/2026-12-06__13-21-03",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "21dfcef4-fc04-4c73-93e0-8c7321cceb78"
+}

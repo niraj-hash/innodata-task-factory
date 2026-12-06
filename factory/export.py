@@ -22,7 +22,7 @@ SECRET_PATTERNS = {
     "Google API key": re.compile(r"AIza[0-9A-Za-z_\-]{30,}"),
     "private key": re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
 }
-RUN_FILES = ["REPORT.md", "metrics.json", "run.json", "baseline.json", "ideas.json", "selection.json",
+RUN_FILES = ["REPORT.md", "metrics.json", "run.json", "baseline.json", "profile.json", "ideas.json", "selection.json",
              "outcomes.json", "pipeline.log"]
 
 

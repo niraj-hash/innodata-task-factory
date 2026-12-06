@@ -1,0 +1,16 @@
+FAILED tests/test_signer_key_index_lookup.py::TestSerializerGetKeyIndex::test_dumps_returns_newest_index[Serializer]
+FAILED tests/test_signer_key_index_lookup.py::TestSerializerGetKeyIndex::test_dumps_returns_newest_index[serializer_factory1]
+FAILED tests/test_signer_key_index_lookup.py::TestSerializerGetKeyIndex::test_old_key_token[Serializer]
+FAILED tests/test_signer_key_index_lookup.py::TestSerializerGetKeyIndex::test_old_key_token[serializer_factory1]
+FAILED tests/test_signer_key_index_lookup.py::TestSerializerGetKeyIndex::test_accepts_str_and_bytes
+FAILED tests/test_signer_key_index_lookup.py::TestSerializerGetKeyIndex::test_tampered_token[Serializer]
+FAILED tests/test_signer_key_index_lookup.py::TestSerializerGetKeyIndex::test_tampered_token[serializer_factory1]
+FAILED tests/test_signer_key_index_lookup.py::TestSerializerGetKeyIndex::test_different_salt[Serializer]
+FAILED tests/test_signer_key_index_lookup.py::TestSerializerGetKeyIndex::test_different_salt[serializer_factory1]
+FAILED tests/test_signer_key_index_lookup.py::TestSerializerGetKeyIndex::test_missing_separator[Serializer]
+FAILED tests/test_signer_key_index_lookup.py::TestSerializerGetKeyIndex::test_missing_separator[serializer_factory1]
+FAILED tests/test_signer_key_index_lookup.py::TestSerializerGetKeyIndex::test_fallback_signers_not_tried[Serializer]
+FAILED tests/test_signer_key_index_lookup.py::TestSerializerGetKeyIndex::test_fallback_signers_not_tried[serializer_factory1]
+FAILED tests/test_signer_key_index_lookup.py::test_url_safe_timed_serializer
+23 failed, 297 passed in 0.51s
+[verifier] reward=0.0 (0/23 feature tests passing)

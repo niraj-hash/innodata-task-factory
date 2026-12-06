@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import shutil
 import subprocess
 import threading
@@ -117,16 +118,34 @@ class Repo:
         extra = ""
         if conftest in files:
             extra = f"\n\n<file path=\"{conftest}\">\n{self.read_at_base(conftest)}</file>"
-        sample = f"{self.cfg.test_dir}/test_options.py"
-        if sample in files:
+        for sample in self.style_tests():
             head = "\n".join(self.read_at_base(sample).splitlines()[:120])
             extra += f"\n\n<file path=\"{sample}\" lines=\"1-120\">\n{head}\n</file>"
         return f"Test files at the base commit:\n{listing}{extra}"
 
+    def style_tests(self) -> list[str]:
+        """Test files shown as house style: the configured ones, else the largest test module."""
+        if self.cfg.style_tests:
+            return self.cfg.style_tests
+        out = git(self.clone_dir, "ls-tree", "-r", "-l", self.commit, "--", self.cfg.test_dir)
+        sized = []
+        for line in out.splitlines():
+            meta, _, path = line.partition("\t")
+            name = path.rsplit("/", 1)[-1]
+            if name.startswith("test_") and name.endswith(".py"):
+                sized.append((int(meta.split()[3]), path))
+        return [max(sized)[1]] if sized else []
+
+    def changelog_path(self) -> str:
+        """The configured changelog, else CHANGES/CHANGELOG/HISTORY/NEWS(.md|.rst|.txt) at the root."""
+        if self.cfg.changelog:
+            return self.cfg.changelog
+        names = git(self.clone_dir, "ls-tree", "--name-only", self.commit).splitlines()
+        return next((n for n in names if re.fullmatch(r"(?i)(changes|changelog|history|news)(\.(md|rst|txt))?", n)), "")
+
     def changelog_head(self, lines: int = 160) -> str:
-        if "CHANGES.md" not in self.cfg.docs:
-            return ""
-        return "\n".join(self.read_at_base("CHANGES.md").splitlines()[:lines])
+        path = self.changelog_path()
+        return "\n".join(self.read_at_base(path).splitlines()[:lines]) if path else ""
 
     def docs_index(self) -> str:
         rows = []
@@ -143,12 +162,13 @@ class Repo:
     def upstream_summary(self) -> str:
         """What upstream changed after the base commit: features we must not re-propose."""
         log = git(self.clone_dir, "log", "--format=- %s", f"{self.commit}..{self.upstream}", check=False)
-        changes = git(self.clone_dir, "diff", self.commit, self.upstream, "--", "CHANGES.md", check=False)
+        changelog = self.changelog_path()
+        changes = git(self.clone_dir, "diff", self.commit, self.upstream, "--", changelog, check=False) if changelog else ""
         docs = git(self.clone_dir, "diff", self.commit, self.upstream, "--", "docs", check=False)
         if len(docs) > 12000:
             docs = docs[:12000] + "\n... (truncated)"
         return (f"Commits on {self.upstream} after the base commit:\n{log or '(none)'}\n\n"
-                f"CHANGES.md diff:\n{changes or '(none)'}\n\n"
+                f"{changelog or 'Changelog'} diff:\n{changes or '(none)'}\n\n"
                 f"Documentation diff (includes the maintainers' statements of scope):\n{docs or '(none)'}")
 
     # ------------------------------------------------------- upstream check

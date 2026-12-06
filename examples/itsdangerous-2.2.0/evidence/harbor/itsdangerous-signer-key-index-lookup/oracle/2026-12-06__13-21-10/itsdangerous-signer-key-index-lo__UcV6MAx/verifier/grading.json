@@ -1,0 +1,40 @@
+{
+ "reward": 1.0,
+ "reason": "23/23 feature tests passing",
+ "fail_to_pass": {
+  "total": 23,
+  "passed": 23,
+  "not_passing": []
+ },
+ "pass_to_pass": {
+  "total": 297,
+  "not_passing": [],
+  "not_passing_count": 0
+ },
+ "collect_errors": [],
+ "outcomes": {
+  "tests/test_signer_key_index_lookup.py::TestSerializerGetKeyIndex::test_accepts_str_and_bytes": "passed",
+  "tests/test_signer_key_index_lookup.py::TestSerializerGetKeyIndex::test_different_salt[Serializer]": "passed",
+  "tests/test_signer_key_index_lookup.py::TestSerializerGetKeyIndex::test_different_salt[serializer_factory1]": "passed",
+  "tests/test_signer_key_index_lookup.py::TestSerializerGetKeyIndex::test_dumps_returns_newest_index[Serializer]": "passed",
+  "tests/test_signer_key_index_lookup.py::TestSerializerGetKeyIndex::test_dumps_returns_newest_index[serializer_factory1]": "passed",
+  "tests/test_signer_key_index_lookup.py::TestSerializerGetKeyIndex::test_fallback_signers_not_tried[Serializer]": "passed",
+  "tests/test_signer_key_index_lookup.py::TestSerializerGetKeyIndex::test_fallback_signers_not_tried[serializer_factory1]": "passed",
+  "tests/test_signer_key_index_lookup.py::TestSerializerGetKeyIndex::test_missing_separator[Serializer]": "passed",
+  "tests/test_signer_key_index_lookup.py::TestSerializerGetKeyIndex::test_missing_separator[serializer_factory1]": "passed",
+  "tests/test_signer_key_index_lookup.py::TestSerializerGetKeyIndex::test_old_key_token[Serializer]": "passed",
+  "tests/test_signer_key_index_lookup.py::TestSerializerGetKeyIndex::test_old_key_token[serializer_factory1]": "passed",
+  "tests/test_signer_key_index_lookup.py::TestSerializerGetKeyIndex::test_tampered_token[Serializer]": "passed",
+  "tests/test_signer_key_index_lookup.py::TestSerializerGetKeyIndex::test_tampered_token[serializer_factory1]": "passed",
+  "tests/test_signer_key_index_lookup.py::TestSignerGetKeyIndex::test_bad_signature": "passed",
+  "tests/test_signer_key_index_lookup.py::TestSignerGetKeyIndex::test_duplicate_keys_newest_first": "passed",
+  "tests/test_signer_key_index_lookup.py::TestSignerGetKeyIndex::test_middle_key": "passed",
+  "tests/test_signer_key_index_lookup.py::TestSignerGetKeyIndex::test_missing_separator": "passed",
+  "tests/test_signer_key_index_lookup.py::TestSignerGetKeyIndex::test_newest_key_returns_last_index": "passed",
+  "tests/test_signer_key_index_lookup.py::TestSignerGetKeyIndex::test_old_key_returns_zero": "passed",
+  "tests/test_signer_key_index_lookup.py::TestSignerGetKeyIndex::test_str_signed_value": "passed",
+  "tests/test_signer_key_index_lookup.py::TestSignerGetKeyIndex::test_timestamp_signer_ignores_age": "passed",
+  "tests/test_signer_key_index_lookup.py::TestSignerGetKeyIndex::test_unknown_key": "passed",
+  "tests/test_signer_key_index_lookup.py::test_url_safe_timed_serializer": "passed"
+ }
+}

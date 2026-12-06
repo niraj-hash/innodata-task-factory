@@ -1,0 +1,375 @@
+{
+ "task": "itsdangerous-max-payload-size-limit",
+ "mutants": 24,
+ "killed": 23,
+ "score": 0.958,
+ "equivalent": [
+  "drop hunk at src/itsdangerous/serializer.py:80 (first added line: ':param max_payload_size: The maximum size in bytes of a payload')",
+  "drop hunk at src/itsdangerous/serializer.py:141 (first added line: 'max_payload_size: int | None = None,')",
+  "drop hunk at src/itsdangerous/serializer.py:158 (first added line: 'max_payload_size: int | None = None,')",
+  "drop hunk at src/itsdangerous/serializer.py:176 (first added line: 'max_payload_size: int | None = None,')",
+  "drop hunk at src/itsdangerous/serializer.py:195 (first added line: 'max_payload_size: int | None = None,')",
+  "drop hunk at src/itsdangerous/serializer.py:213 (first added line: 'max_payload_size: int | None = None,')",
+  "drop hunk at src/itsdangerous/serializer.py:410 (first added line: '.. versionchanged:: 2.3')"
+ ],
+ "by_kind": {
+  "hunk_drop": {
+   "mutants": 8,
+   "killed": 8
+  },
+  "operator": {
+   "mutants": 9,
+   "killed": 8
+  },
+  "deletion": {
+   "mutants": 7,
+   "killed": 7
+  }
+ },
+ "survivors": [
+  "<= -> < at src/itsdangerous/url_safe.py:67: 'if len(rv) <= self.max_payload_size and not d.eof:' -> 'if len(rv) < self.max_payload_size and not d.eof:'"
+ ],
+ "details": [
+  {
+   "mutant_id": "hunk-0-0",
+   "kind": "hunk_drop",
+   "file": "src/itsdangerous/serializer.py",
+   "line": 39,
+   "description": "drop hunk at src/itsdangerous/serializer.py:39 (first added line: 'class _PayloadTooLarge(BadPayload):')",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "12 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "hunk-0-1",
+   "kind": "hunk_drop",
+   "file": "src/itsdangerous/serializer.py",
+   "line": 80,
+   "description": "drop hunk at src/itsdangerous/serializer.py:80 (first added line: ':param max_payload_size: The maximum size in bytes of a payload')",
+   "equivalent": true,
+   "reward": null,
+   "killed": null,
+   "note": "equivalent: the hunk only changes docstrings, comments, type annotations or @overload stubs"
+  },
+  {
+   "mutant_id": "hunk-0-2",
+   "kind": "hunk_drop",
+   "file": "src/itsdangerous/serializer.py",
+   "line": 121,
+   "description": "drop hunk at src/itsdangerous/serializer.py:121 (first added line: '#: The default maximum size in bytes of a payload passed to the data')",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "233 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "hunk-0-3",
+   "kind": "hunk_drop",
+   "file": "src/itsdangerous/serializer.py",
+   "line": 141,
+   "description": "drop hunk at src/itsdangerous/serializer.py:141 (first added line: 'max_payload_size: int | None = None,')",
+   "equivalent": true,
+   "reward": null,
+   "killed": null,
+   "note": "equivalent: the hunk only changes docstrings, comments, type annotations or @overload stubs"
+  },
+  {
+   "mutant_id": "hunk-0-4",
+   "kind": "hunk_drop",
+   "file": "src/itsdangerous/serializer.py",
+   "line": 158,
+   "description": "drop hunk at src/itsdangerous/serializer.py:158 (first added line: 'max_payload_size: int | None = None,')",
+   "equivalent": true,
+   "reward": null,
+   "killed": null,
+   "note": "equivalent: the hunk only changes docstrings, comments, type annotations or @overload stubs"
+  },
+  {
+   "mutant_id": "hunk-0-5",
+   "kind": "hunk_drop",
+   "file": "src/itsdangerous/serializer.py",
+   "line": 176,
+   "description": "drop hunk at src/itsdangerous/serializer.py:176 (first added line: 'max_payload_size: int | None = None,')",
+   "equivalent": true,
+   "reward": null,
+   "killed": null,
+   "note": "equivalent: the hunk only changes docstrings, comments, type annotations or @overload stubs"
+  },
+  {
+   "mutant_id": "hunk-0-6",
+   "kind": "hunk_drop",
+   "file": "src/itsdangerous/serializer.py",
+   "line": 195,
+   "description": "drop hunk at src/itsdangerous/serializer.py:195 (first added line: 'max_payload_size: int | None = None,')",
+   "equivalent": true,
+   "reward": null,
+   "killed": null,
+   "note": "equivalent: the hunk only changes docstrings, comments, type annotations or @overload stubs"
+  },
+  {
+   "mutant_id": "hunk-0-7",
+   "kind": "hunk_drop",
+   "file": "src/itsdangerous/serializer.py",
+   "line": 213,
+   "description": "drop hunk at src/itsdangerous/serializer.py:213 (first added line: 'max_payload_size: int | None = None,')",
+   "equivalent": true,
+   "reward": null,
+   "killed": null,
+   "note": "equivalent: the hunk only changes docstrings, comments, type annotations or @overload stubs"
+  },
+  {
+   "mutant_id": "hunk-0-8",
+   "kind": "hunk_drop",
+   "file": "src/itsdangerous/serializer.py",
+   "line": 228,
+   "description": "drop hunk at src/itsdangerous/serializer.py:228 (first added line: 'max_payload_size: int | None = None,')",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "233 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "hunk-0-9",
+   "kind": "hunk_drop",
+   "file": "src/itsdangerous/serializer.py",
+   "line": 263,
+   "description": "drop hunk at src/itsdangerous/serializer.py:263 (first added line: 'if max_payload_size is None:')",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "216 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "hunk-0-10",
+   "kind": "hunk_drop",
+   "file": "src/itsdangerous/serializer.py",
+   "line": 288,
+   "description": "drop hunk at src/itsdangerous/serializer.py:288 (first added line: '.. versionchanged:: 2.3')",
+   "equivalent": false,
+   "reward": 0.5,
+   "killed": true,
+   "note": "14/28 feature tests passing"
+  },
+  {
+   "mutant_id": "hunk-0-11",
+   "kind": "hunk_drop",
+   "file": "src/itsdangerous/serializer.py",
+   "line": 410,
+   "description": "drop hunk at src/itsdangerous/serializer.py:410 (first added line: '.. versionchanged:: 2.3')",
+   "equivalent": true,
+   "reward": null,
+   "killed": null,
+   "note": "equivalent: the hunk only changes docstrings, comments, type annotations or @overload stubs"
+  },
+  {
+   "mutant_id": "hunk-0-12",
+   "kind": "hunk_drop",
+   "file": "src/itsdangerous/serializer.py",
+   "line": 433,
+   "description": "drop hunk at src/itsdangerous/serializer.py:433 (first added line: 'except _PayloadTooLarge:')",
+   "equivalent": false,
+   "reward": 0.9286,
+   "killed": true,
+   "note": "26/28 feature tests passing"
+  },
+  {
+   "mutant_id": "hunk-1-0",
+   "kind": "hunk_drop",
+   "file": "src/itsdangerous/url_safe.py",
+   "line": 43,
+   "description": "drop hunk at src/itsdangerous/url_safe.py:43 (first added line: 'json = self._decompress(json)')",
+   "equivalent": false,
+   "reward": 0.9286,
+   "killed": true,
+   "note": "26/28 feature tests passing"
+  },
+  {
+   "mutant_id": "hunk-1-1",
+   "kind": "hunk_drop",
+   "file": "src/itsdangerous/url_safe.py",
+   "line": 52,
+   "description": "drop hunk at src/itsdangerous/url_safe.py:52 (first added line: 'def _decompress(self, data: bytes) -> bytes:')",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "24 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "del-serializer-128-0",
+   "kind": "deletion",
+   "file": "src/itsdangerous/serializer.py",
+   "line": 128,
+   "description": "delete `annassign` statement at src/itsdangerous/serializer.py:128: 'default_max_payload_size: int | None = None'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "233 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "op-serializer-266-0",
+   "kind": "operator",
+   "file": "src/itsdangerous/serializer.py",
+   "line": 266,
+   "description": "is -> is not at src/itsdangerous/serializer.py:266: 'if max_payload_size is None:' -> 'if max_payload_size is not None:'",
+   "equivalent": false,
+   "reward": 0.3571,
+   "killed": true,
+   "note": "10/28 feature tests passing"
+  },
+  {
+   "mutant_id": "op-serializer-269-1",
+   "kind": "operator",
+   "file": "src/itsdangerous/serializer.py",
+   "line": 269,
+   "description": "remove `not` at src/itsdangerous/serializer.py:269: 'if max_payload_size is not None and max_payload_size <= 0:' -> 'if max_payload_size is None and max_payload_size <= 0:'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "233 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "op-serializer-269-4",
+   "kind": "operator",
+   "file": "src/itsdangerous/serializer.py",
+   "line": 269,
+   "description": "0 -> 1 at src/itsdangerous/serializer.py:269: 'if max_payload_size is not None and max_payload_size <= 0:' -> 'if max_payload_size is not None and max_payload_size <= 1:'",
+   "equivalent": false,
+   "reward": 0.9286,
+   "killed": true,
+   "note": "26/28 feature tests passing"
+  },
+  {
+   "mutant_id": "del-serializer-274-3",
+   "kind": "deletion",
+   "file": "src/itsdangerous/serializer.py",
+   "line": 274,
+   "description": "delete `annassign` statement at src/itsdangerous/serializer.py:274: 'self.max_payload_size: int | None = max_payload_size'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "216 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "op-serializer-296-5",
+   "kind": "operator",
+   "file": "src/itsdangerous/serializer.py",
+   "line": 296,
+   "description": "remove `not` at src/itsdangerous/serializer.py:296: 'if self.max_payload_size is not None and len(payload) > self.max_payload_size:' -> 'if self.max_payload_size is None and len(payload) > self.max_payload_size:'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "216 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "op-serializer-296-7",
+   "kind": "operator",
+   "file": "src/itsdangerous/serializer.py",
+   "line": 296,
+   "description": "> -> >= at src/itsdangerous/serializer.py:296: 'if self.max_payload_size is not None and len(payload) > self.max_payload_size:' -> 'if self.max_payload_size is not None and len(payload) >= self.max_payload_size:'",
+   "equivalent": false,
+   "reward": 0.8571,
+   "killed": true,
+   "note": "24/28 feature tests passing"
+  },
+  {
+   "mutant_id": "op-serializer-438-8",
+   "kind": "operator",
+   "file": "src/itsdangerous/serializer.py",
+   "line": 438,
+   "description": "False -> True at src/itsdangerous/serializer.py:438: 'return False, None' -> 'return True, None'",
+   "equivalent": false,
+   "reward": 0.9286,
+   "killed": true,
+   "note": "26/28 feature tests passing"
+  },
+  {
+   "mutant_id": "del-url_safe-46-0",
+   "kind": "deletion",
+   "file": "src/itsdangerous/url_safe.py",
+   "line": 46,
+   "description": "delete `assign` statement at src/itsdangerous/url_safe.py:46: 'json = self._decompress(json)'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "24 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "op-url_safe-61-0",
+   "kind": "operator",
+   "file": "src/itsdangerous/url_safe.py",
+   "line": 61,
+   "description": "is -> is not at src/itsdangerous/url_safe.py:61: 'if self.max_payload_size is None:' -> 'if self.max_payload_size is not None:'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "24 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "del-url_safe-64-2",
+   "kind": "deletion",
+   "file": "src/itsdangerous/url_safe.py",
+   "line": 64,
+   "description": "delete `assign` statement at src/itsdangerous/url_safe.py:64: 'd = zlib.decompressobj()'",
+   "equivalent": false,
+   "reward": 0.7143,
+   "killed": true,
+   "note": "20/28 feature tests passing"
+  },
+  {
+   "mutant_id": "del-url_safe-65-3",
+   "kind": "deletion",
+   "file": "src/itsdangerous/url_safe.py",
+   "line": 65,
+   "description": "delete `assign` statement at src/itsdangerous/url_safe.py:65: 'rv = d.decompress(data, self.max_payload_size + 1)'",
+   "equivalent": false,
+   "reward": 0.7143,
+   "killed": true,
+   "note": "20/28 feature tests passing"
+  },
+  {
+   "mutant_id": "op-url_safe-65-1",
+   "kind": "operator",
+   "file": "src/itsdangerous/url_safe.py",
+   "line": 65,
+   "description": "+ -> - at src/itsdangerous/url_safe.py:65: 'rv = d.decompress(data, self.max_payload_size + 1)' -> 'rv = d.decompress(data, self.max_payload_size - 1)'",
+   "equivalent": false,
+   "reward": 0.7857,
+   "killed": true,
+   "note": "22/28 feature tests passing"
+  },
+  {
+   "mutant_id": "op-url_safe-67-3",
+   "kind": "operator",
+   "file": "src/itsdangerous/url_safe.py",
+   "line": 67,
+   "description": "<= -> < at src/itsdangerous/url_safe.py:67: 'if len(rv) <= self.max_payload_size and not d.eof:' -> 'if len(rv) < self.max_payload_size and not d.eof:'",
+   "equivalent": false,
+   "reward": 1.0,
+   "killed": false,
+   "note": "28/28 feature tests passing"
+  },
+  {
+   "mutant_id": "del-url_safe-69-4",
+   "kind": "deletion",
+   "file": "src/itsdangerous/url_safe.py",
+   "line": 69,
+   "description": "delete `raise` statement at src/itsdangerous/url_safe.py:69: 'raise zlib.error(\"incomplete or truncated stream\")'",
+   "equivalent": false,
+   "reward": 0.9286,
+   "killed": true,
+   "note": "26/28 feature tests passing"
+  },
+  {
+   "mutant_id": "del-url_safe-71-5",
+   "kind": "deletion",
+   "file": "src/itsdangerous/url_safe.py",
+   "line": 71,
+   "description": "delete `return` statement at src/itsdangerous/url_safe.py:71: 'return rv'",
+   "equivalent": false,
+   "reward": 0.7857,
+   "killed": true,
+   "note": "22/28 feature tests passing"
+  }
+ ]
+}

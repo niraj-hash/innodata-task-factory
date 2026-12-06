@@ -105,10 +105,22 @@ def write(cfg: Config, run_dir: Path) -> Path:
                           for k, label in (("hunk_drop", "hunk drops"), ("operator", "operator flips"),
                                            ("deletion", "statement deletions")) if k in mu["by_kind"])
         L.append(f"- `{t}`: {mu['killed']}/{mu['mutants']} killed (score {mu['score']}); {kinds}; "
-                 f"{len(mu.get('equivalent', []))} equivalent (docstring/annotation-only) hunk drops not counted")
+                 f"{len(mu.get('equivalent', []))} equivalent hunk drops (docstrings, type annotations or @overload stubs only) not counted")
         for s in mu["survivors"]:
             L.append(f"  - survived: {s}")
     L.append("")
+
+    prof_path = run_dir / "profile.json"
+    if prof_path.exists():
+        prof = json.loads(prof_path.read_text())
+        pr = prof["profile"]
+        L += ["## Repository profile", "",
+              f"Source: **{prof['source']}** ({'written in the config' if prof['source'] == 'config' else 'derived by the model from the repository'}).",
+              f"Users: {pr['users']}. Test helpers: {pr['test_helpers']}. "
+              f"Typical interactions: {', '.join(pr['interaction_examples'])}.", "",
+              "Variation categories:", ""]
+        L += [f"- `{c['id']}`: {c['help']}" for c in pr["categories"]]
+        L.append("")
 
     L += ["## Ideation and selection", "",
           f"{len(ideas)} ideas proposed, {len(selection.get('rejected', []))} rejected by the screens, "

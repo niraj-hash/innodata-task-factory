@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import tomllib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 
@@ -19,6 +19,13 @@ class RepoConfig:
     source_dirs: list[str]     # where the library code lives, e.g. ["src/click"]
     test_dir: str              # e.g. "tests"
     docs: list[str]            # files/dirs given to the model as background, e.g. ["CHANGES.md", "docs"]
+    package: str = ""          # import name; default: last part of the first source dir ("src/click" -> "click")
+    changelog: str = ""        # changelog file; default: CHANGES/CHANGELOG/HISTORY/NEWS(.md|.rst|.txt) at the root
+    style_tests: list[str] = field(default_factory=list)  # test files shown as house style; default: the largest
+
+    @property
+    def import_name(self) -> str:
+        return self.package or self.source_dirs[0].rstrip("/").split("/")[-1]
 
 
 @dataclass(frozen=True)
@@ -49,22 +56,45 @@ class FactoryConfig:
 
 
 @dataclass(frozen=True)
+class ProfileConfig:
+    """What the factory needs to know about the library's domain. Every field is optional: whatever is
+    missing is derived by the model from the repository (the `profile` stage) and saved in the run."""
+
+    users: str = ""                 # who uses the library, e.g. "authors of command-line tools"
+    test_helpers: str = ""          # fixtures/helpers new tests should use
+    interaction_examples: list[str] = field(default_factory=list)  # existing features new work must respect
+    categories: list[dict] = field(default_factory=list)          # variation axes: [{id, help}, ...]
+
+    def complete(self) -> bool:
+        return bool(self.users and self.test_helpers and self.interaction_examples and len(self.categories) >= 5)
+
+
+SUPPORTED_LANGUAGES = {"python"}   # one adapter today: Python + pytest (see docs/TECHNICAL.md, "Reuse")
+
+
+@dataclass(frozen=True)
 class Config:
     repo: RepoConfig
     environment: EnvironmentConfig
     model: ModelConfig
     factory: FactoryConfig
     path: Path
+    profile: ProfileConfig = field(default_factory=ProfileConfig)
 
     @staticmethod
     def load(path: str | Path) -> "Config":
         path = Path(path).resolve()
         with open(path, "rb") as fh:
             raw = tomllib.load(fh)
-        return Config(
+        cfg = Config(
             repo=RepoConfig(**raw["repo"]),
             environment=EnvironmentConfig(**raw["environment"]),
             model=ModelConfig(**raw["model"]),
             factory=FactoryConfig(**raw["factory"]),
             path=path,
+            profile=ProfileConfig(**raw.get("profile", {})),
         )
+        if cfg.repo.language not in SUPPORTED_LANGUAGES:
+            raise SystemExit(f"{path.name}: language {cfg.repo.language!r} has no adapter yet "
+                             f"(supported: {', '.join(sorted(SUPPORTED_LANGUAGES))}).")
+        return cfg

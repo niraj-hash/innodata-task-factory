@@ -1,0 +1,48 @@
+{
+ "reward": 0.0,
+ "reason": "0/15 feature tests passing",
+ "fail_to_pass": {
+  "total": 15,
+  "passed": 0,
+  "not_passing": [
+   "tests/test_signature_expired_age_attributes.py::TestManualConstruction::test_defaults_are_none",
+   "tests/test_signature_expired_age_attributes.py::TestManualConstruction::test_stores_age_and_max_age",
+   "tests/test_signature_expired_age_attributes.py::TestManualConstruction::test_subclass_relationships_unchanged",
+   "tests/test_signature_expired_age_attributes.py::TestSerializers::test_loads_exposes_attributes[timed]",
+   "tests/test_signature_expired_age_attributes.py::TestSerializers::test_loads_exposes_attributes[url_safe_timed]",
+   "tests/test_signature_expired_age_attributes.py::TestSerializers::test_loads_return_timestamp_exposes_attributes[timed]",
+   "tests/test_signature_expired_age_attributes.py::TestSerializers::test_loads_return_timestamp_exposes_attributes[url_safe_timed]",
+   "tests/test_signature_expired_age_attributes.py::TestTimestampSignerUnsign::test_age_uses_get_timestamp",
+   "tests/test_signature_expired_age_attributes.py::TestTimestampSignerUnsign::test_bad_time_signature_has_no_age",
+   "tests/test_signature_expired_age_attributes.py::TestTimestampSignerUnsign::test_date_signed_and_payload_unchanged",
+   "tests/test_signature_expired_age_attributes.py::TestTimestampSignerUnsign::test_expired_age_and_max_age",
+   "tests/test_signature_expired_age_attributes.py::TestTimestampSignerUnsign::test_expired_message_unchanged",
+   "tests/test_signature_expired_age_attributes.py::TestTimestampSignerUnsign::test_future_message_unchanged",
+   "tests/test_signature_expired_age_attributes.py::TestTimestampSignerUnsign::test_future_timestamp_negative_age",
+   "tests/test_signature_expired_age_attributes.py::TestTimestampSignerUnsign::test_max_age_zero"
+  ]
+ },
+ "pass_to_pass": {
+  "total": 297,
+  "not_passing": [],
+  "not_passing_count": 0
+ },
+ "collect_errors": [],
+ "outcomes": {
+  "tests/test_signature_expired_age_attributes.py::TestManualConstruction::test_defaults_are_none": "failed",
+  "tests/test_signature_expired_age_attributes.py::TestManualConstruction::test_stores_age_and_max_age": "failed",
+  "tests/test_signature_expired_age_attributes.py::TestManualConstruction::test_subclass_relationships_unchanged": "failed",
+  "tests/test_signature_expired_age_attributes.py::TestSerializers::test_loads_exposes_attributes[timed]": "failed",
+  "tests/test_signature_expired_age_attributes.py::TestSerializers::test_loads_exposes_attributes[url_safe_timed]": "failed",
+  "tests/test_signature_expired_age_attributes.py::TestSerializers::test_loads_return_timestamp_exposes_attributes[timed]": "failed",
+  "tests/test_signature_expired_age_attributes.py::TestSerializers::test_loads_return_timestamp_exposes_attributes[url_safe_timed]": "failed",
+  "tests/test_signature_expired_age_attributes.py::TestTimestampSignerUnsign::test_age_uses_get_timestamp": "failed",
+  "tests/test_signature_expired_age_attributes.py::TestTimestampSignerUnsign::test_bad_time_signature_has_no_age": "failed",
+  "tests/test_signature_expired_age_attributes.py::TestTimestampSignerUnsign::test_date_signed_and_payload_unchanged": "failed",
+  "tests/test_signature_expired_age_attributes.py::TestTimestampSignerUnsign::test_expired_age_and_max_age": "failed",
+  "tests/test_signature_expired_age_attributes.py::TestTimestampSignerUnsign::test_expired_message_unchanged": "failed",
+  "tests/test_signature_expired_age_attributes.py::TestTimestampSignerUnsign::test_future_message_unchanged": "failed",
+  "tests/test_signature_expired_age_attributes.py::TestTimestampSignerUnsign::test_future_timestamp_negative_age": "failed",
+  "tests/test_signature_expired_age_attributes.py::TestTimestampSignerUnsign::test_max_age_zero": "failed"
+ }
+}

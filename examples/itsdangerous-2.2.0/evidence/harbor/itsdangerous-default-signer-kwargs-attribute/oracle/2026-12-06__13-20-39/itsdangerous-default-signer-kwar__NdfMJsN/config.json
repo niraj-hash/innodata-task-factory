@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/Users/niraj/Documents/new-service/innodata-task-factory/runs/itsdangerous-2.2.0/tasks/itsdangerous-default-signer-kwargs-attribute"
+    },
+    "trial_name": "itsdangerous-default-signer-kwar__NdfMJsN",
+    "trials_dir": "/Users/niraj/Documents/new-service/innodata-task-factory/runs/itsdangerous-2.2.0/evidence/harbor/itsdangerous-default-signer-kwargs-attribute/oracle/2026-12-06__13-20-39",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "6361fdd8-ce69-40cb-9a6c-9d32c9ee5c35"
+}

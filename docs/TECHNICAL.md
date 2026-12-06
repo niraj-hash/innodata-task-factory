@@ -2,13 +2,16 @@
 
 ## 1. What the factory does
 
-Input: a local clone of one starter repository (pallets/click) checked out at a real release commit.
-Output: feature-development task packages in the Harbor 0.25 format, plus the evidence that each one is
-valid. Nothing in a task package is written by hand; the pipeline writes every file.
+Input: a config file naming one repository and a real release commit (pallets/click 8.5.1 for the
+submission). Output: feature-development task packages in the Harbor 0.25 format, plus the evidence that
+each one is valid. Nothing in a task package is written by hand; the pipeline writes every file.
+The factory is not tied to Click: everything repository-specific lives in the config, and what the config
+leaves out is derived from the repository (section 3a).
 
 | Stage | Who | What it produces |
 |---|---|---|
 | snapshot | code | the task image (pinned base image + exact commit), `pass_to_pass` from two clean full-suite runs |
+| profile | config or Claude | the library's users, test helpers, typical interactions and 6-9 variation categories: taken from the config's `[profile]`, or derived from the repository when the config has none |
 | ideate | Claude (structured output) | 14 candidate features with behaviours, interactions, new identifiers, test plan |
 | screen | code | rejects bug fixes, already-supported or large ideas, low realism, identifiers that appeared upstream after the base commit |
 | select | code + Claude | one idea per category with low file/identifier overlap; a Claude judge checks the set for real variation and over-similar pairs are swapped |
@@ -71,8 +74,9 @@ touched, and both versions of every instruction are kept as evidence.)
 flip one token on a line the solution added (`==`/`!=`, `and`/`or`, `True`/`False`, remove `not`,
 `<`/`<=`, `+`/`-`, `0`/`1`, `in`/`not in`, `is`/`is not`), or replace one added simple statement with
 `pass`. At most 24 per task (seeded sample). A hunk drop whose file has the same syntax tree once
-docstrings and annotation-only declarations are ignored cannot change behaviour; it is reported as
-equivalent and not scored. Every mutant is graded with the same grader Harbor's verifier uses.
+docstrings, type annotations (annotation-only declarations, parameter and return annotations) and
+`@overload` stubs are ignored cannot change behaviour; it is reported as equivalent and not scored. This
+assumes the library does not read its own annotations at runtime, which holds for Click and itsdangerous. Every mutant is graded with the same grader Harbor's verifier uses.
 
 **Resumable.** Each stage writes its result into the run folder (`baseline.json`, `ideas.json`,
 `selection.json`, `work/<idea>/state.json`, ...) and is skipped on a re-run.
@@ -80,9 +84,10 @@ equivalent and not scored. Every mutant is graded with the same grader Harbor's 
 ## 3. Variation strategy
 
 Variation is enforced at three points:
-1. **Ideation** asks for ideas across nine behaviour categories (parameter types, rules between parameters,
-   value sources, command structure, help output, shell completion, terminal UI, testing utilities,
-   context lifecycle), at most two per category, each with its own behaviours and interactions.
+1. **Ideation** asks for ideas across the repository's behaviour categories (for Click, nine written in
+   `configs/click.toml`: parameter types, rules between parameters, value sources, command structure, help
+   output, shell completion, terminal UI, testing utilities, context lifecycle), at most two per category,
+   each with its own behaviours and interactions.
 2. **Selection** takes at most one task per category and rejects pairs that share both files and new
    identifiers (Jaccard thresholds relaxed only if fewer than five tasks qualify).
 3. **A judge call** reads the selected tasks' behaviour lists and names pairs that differ only in naming or
@@ -90,6 +95,34 @@ Variation is enforced at three points:
 
 The categories describe what kind of behaviour changes, not which file is touched, so two tasks in
 different categories differ in rules and interactions, not only in names.
+
+## 3a. Reuse: pointing the factory at another repository
+
+A repository is described by one config file (`configs/<name>.toml`):
+- `[repo]`: URL, release ref, upstream branch, licence, source and test folders, docs; optionally the
+  import name, changelog file and house-style test files (each has an automatic default).
+- `[environment]`: base image, system packages, extra pip packages for the test suite.
+- `[profile]` (optional): users, test helpers, typical interactions and variation categories. Whatever is
+  missing is derived by Claude from the repository's source, tests, docs and upstream history in a
+  `profile` stage, saved as `profile.json` in the run and shown in `REPORT.md`. A person can pin any field.
+
+No code names Click any more. The prompts take the package name, test helpers and categories from the
+profile, and the selftest fixture is written into whatever package the config names. Click keeps its
+hand-written profile, so its categories are exactly those of the submitted run. Its prompts differ from
+the run's in one phrase (the ideation prompt now names the `runner` fixture as well as CliRunner).
+
+**Proof on a second repository.** `configs/itsdangerous.toml` points the same code at pallets/itsdangerous
+2.2.0 with no `[profile]` (results in `examples/itsdangerous-2.2.0/`, see section 9). Only `[repo]` and
+`[environment]` were written. The selftest passes there unchanged, and the full run derived eight
+categories of its own (signing algorithms, key rotation, expiry rules, serialization, token format,
+errors, unsafe/inspection APIs, serializer configuration).
+
+**Languages.** The language adapter is the part that runs tests: the Dockerfile template, the pytest
+outcome plugin, the agent's `run_tests` tool and the Python-aware mutation operators. One adapter exists
+(Python + pytest). A config naming another language is refused with a clear message rather than failing
+halfway. A zod (vitest) or jsoncpp (ctest) adapter needs those four pieces: a Node or C++ image template,
+a JSON/JUnit outcome reader feeding the same grader, a test command, and token-level mutation operators
+(hunk drops already work for any language).
 
 ## 4. Assumptions
 
@@ -142,13 +175,13 @@ file or states that there were none.
 
 ## 8. Limitations
 
-- Mutation testing uses simple operators. Docstring/annotation-only hunk drops are recognised as
-  equivalent automatically; any other survivor is listed for a person to judge (it may still be an
+- Mutation testing uses simple operators. Hunk drops that only touch docstrings, type annotations or
+  `@overload` stubs are recognised as equivalent automatically; any other survivor is listed for a person to judge (it may still be an
   equivalent mutant, or a real gap in the hidden tests).
 - The fairness review is itself a model judgement. It is backed by the measured checks above, not a
   replacement for them.
-- The pipeline currently ships one repository adapter (Python + pytest). zod (vitest) and jsoncpp (ctest)
-  would need their own image template and outcome reporter.
+- One language adapter (Python + pytest). Any Python + pytest repository works from a config file
+  (shown on itsdangerous); zod (vitest) and jsoncpp (ctest) need an adapter (section 3a).
 
 ## 9. Results of the submitted run
 
@@ -168,3 +201,17 @@ The two surviving mutants both replace a final falsy `return` with `pass`
 (`Duration._parse` returning `None` from its last `except` branch, and `Option._should_show_envvar`
 returning `False` as its fallback). Callers only test the result's truthiness, so the mutants are
 equivalent; they are left visible in the report rather than filtered out.
+
+### Reuse run: pallets/itsdangerous 2.2.0 (`examples/itsdangerous-2.2.0/`)
+
+The same code pointed at a second repository through `configs/itsdangerous.toml`, which has no
+`[profile]`. These tasks are reuse evidence, not part of the challenge outputs.
+
+| Measure | Value |
+|---|---|
+| Profile | derived by Claude: 8 categories (signing algorithms, key rotation, expiry rules, serialization, token format, errors, unsafe/inspection APIs, serializer configuration) |
+| Ideas / rejected / selected | 14 / 0 / 5, each from a different category; variation judge: distinct |
+| Tasks | `max_age` accepts `timedelta`; a maximum payload size; `SignatureExpired` age attributes; signer key-index lookup; a `default_signer_kwargs` class attribute |
+| Harbor nop / oracle | 0.0 / 1.0 for all five |
+| Mutation testing | 64 of 67 caught; 3 survivors listed in the report (a `<=`/`<` boundary on the size limit, and two deleted `return None` statements) |
+| Model use | about $4, about 9 minutes end to end, no repairs and no manual fixes |

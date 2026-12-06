@@ -1,0 +1,51 @@
+13:13:04 INFO base commit 096c8d42545d3b68ea21a4f890fb2b2d8979c0bd (2.2.0)
+13:13:07 INFO environment image task-factory/itsdangerous:096c8d42545d (from python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016)
+13:13:07 INFO upstream image task-factory/itsdangerous:672971d66a2e (origin/main)
+13:13:08 INFO baseline: 297 tests collected, 297 pass_to_pass
+13:13:22 INFO profile (derived): 8 categories: signing_algorithms_and_key_derivation, key_rotation_and_fallbacks, timestamp_and_expiry_rules, payload_serialization_and_compression, token_format_and_encoding, error_reporting_and_exceptions, unsafe_and_inspection_apis, serializer_configuration_and_salts
+13:16:41 INFO ideation: 14 candidate ideas
+13:16:44 INFO selected: default-signer-kwargs-attribute [serializer_configuration_and_salts], max-age-timedelta [timestamp_and_expiry_rules], signature-expired-age-attributes [error_reporting_and_exceptions], signer-key-index-lookup [key_rotation_and_fallbacks], max-payload-size-limit [payload_serialization_and_compression]
+13:16:44 INFO [signature-expired-age-attributes] implementing (error_reporting_and_exceptions)
+13:16:44 INFO [default-signer-kwargs-attribute] implementing (serializer_configuration_and_salts)
+13:16:44 INFO [max-age-timedelta] implementing (timestamp_and_expiry_rules)
+13:16:44 INFO [signer-key-index-lookup] implementing (key_rotation_and_fallbacks)
+13:17:38 INFO [signature-expired-age-attributes] verification round 1: PASS
+13:17:39 INFO [signature-expired-age-attributes] writing instruction
+13:17:56 INFO [signer-key-index-lookup] verification round 1: PASS
+13:17:57 INFO [signer-key-index-lookup] writing instruction
+13:17:59 INFO [signature-expired-age-attributes] packaged -> itsdangerous-signature-expired-age-attributes
+13:17:59 INFO [max-payload-size-limit] implementing (payload_serialization_and_compression)
+13:18:13 INFO [default-signer-kwargs-attribute] verification round 1: PASS
+13:18:13 INFO [default-signer-kwargs-attribute] writing instruction
+13:18:23 INFO [signer-key-index-lookup] packaged -> itsdangerous-signer-key-index-lookup
+13:18:36 INFO [max-age-timedelta] verification round 1: PASS
+13:18:37 INFO [max-age-timedelta] writing instruction
+13:18:40 INFO [default-signer-kwargs-attribute] packaged -> itsdangerous-default-signer-kwargs-attribute
+13:19:00 INFO [max-age-timedelta] packaged -> itsdangerous-max-age-timedelta
+13:20:08 INFO [max-payload-size-limit] verification round 1: PASS
+13:20:09 INFO [max-payload-size-limit] writing instruction
+13:20:38 INFO [max-payload-size-limit] packaged -> itsdangerous-max-payload-size-limit
+13:21:17 INFO harbor nop     itsdangerous-default-signer-kwargs-attribute  reward=0.0 expected=0.0 OK
+13:21:17 INFO harbor oracle  itsdangerous-default-signer-kwargs-attribute  reward=1.0 expected=1.0 OK
+13:21:17 INFO harbor nop     itsdangerous-max-age-timedelta                reward=0.0 expected=0.0 OK
+13:21:17 INFO harbor oracle  itsdangerous-max-age-timedelta                reward=1.0 expected=1.0 OK
+13:21:17 INFO harbor nop     itsdangerous-max-payload-size-limit           reward=0.0 expected=0.0 OK
+13:21:17 INFO harbor oracle  itsdangerous-max-payload-size-limit           reward=1.0 expected=1.0 OK
+13:21:17 INFO harbor nop     itsdangerous-signature-expired-age-attributes reward=0.0 expected=0.0 OK
+13:21:17 INFO harbor oracle  itsdangerous-signature-expired-age-attributes reward=1.0 expected=1.0 OK
+13:21:17 INFO harbor nop     itsdangerous-signer-key-index-lookup          reward=0.0 expected=0.0 OK
+13:21:17 INFO harbor oracle  itsdangerous-signer-key-index-lookup          reward=1.0 expected=1.0 OK
+13:21:21 INFO mutation itsdangerous-default-signer-kwargs-attribute  killed 5/5
+13:21:31 INFO mutation itsdangerous-max-age-timedelta                killed 16/21
+13:21:44 INFO mutation itsdangerous-max-payload-size-limit           killed 18/24
+13:21:46 INFO mutation itsdangerous-signature-expired-age-attributes killed 6/6
+13:21:56 INFO mutation itsdangerous-signer-key-index-lookup          killed 14/16
+13:23:21 INFO base commit 096c8d42545d3b68ea21a4f890fb2b2d8979c0bd (2.2.0)
+13:23:24 INFO environment image task-factory/itsdangerous:096c8d42545d (from python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016)
+13:23:24 INFO upstream image task-factory/itsdangerous:672971d66a2e (origin/main)
+13:23:24 INFO baseline: 297 tests collected, 297 pass_to_pass
+13:23:29 INFO mutation itsdangerous-default-signer-kwargs-attribute  killed 5/5
+13:23:37 INFO mutation itsdangerous-max-age-timedelta                killed 16/16
+13:23:51 INFO mutation itsdangerous-max-payload-size-limit           killed 23/24
+13:23:54 INFO mutation itsdangerous-signature-expired-age-attributes killed 6/6
+13:24:04 INFO mutation itsdangerous-signer-key-index-lookup          killed 14/16

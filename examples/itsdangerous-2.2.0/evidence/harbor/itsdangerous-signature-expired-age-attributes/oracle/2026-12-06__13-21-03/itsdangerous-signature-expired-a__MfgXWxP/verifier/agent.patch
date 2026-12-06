@@ -1,0 +1,61 @@
+diff --git a/src/itsdangerous/exc.py b/src/itsdangerous/exc.py
+index a75adcd..87ea1fc 100644
+--- a/src/itsdangerous/exc.py
++++ b/src/itsdangerous/exc.py
+@@ -60,8 +60,34 @@ class BadTimeSignature(BadSignature):
+ class SignatureExpired(BadTimeSignature):
+     """Raised if a signature timestamp is older than ``max_age``. This
+     is a subclass of :exc:`BadTimeSignature`.
++
++    .. versionchanged:: 2.3
++        Added the ``age`` and ``max_age`` attributes.
+     """
+ 
++    def __init__(
++        self,
++        message: str,
++        payload: t.Any | None = None,
++        date_signed: datetime | None = None,
++        age: int | None = None,
++        max_age: int | None = None,
++    ):
++        super().__init__(message, payload, date_signed)
++
++        #: The age of the signature in seconds, from the time it was
++        #: signed to the time it was checked. This is negative if the
++        #: timestamp is in the future.
++        #:
++        #: .. versionadded:: 2.3
++        self.age: int | None = age
++
++        #: The maximum age in seconds that was enforced when the
++        #: signature was rejected.
++        #:
++        #: .. versionadded:: 2.3
++        self.max_age: int | None = max_age
++
+ 
+ class BadHeader(BadSignature):
+     """Raised if a signed header is invalid in some form. This only
+diff --git a/src/itsdangerous/timed.py b/src/itsdangerous/timed.py
+index 7384375..3959b61 100644
+--- a/src/itsdangerous/timed.py
++++ b/src/itsdangerous/timed.py
+@@ -143,6 +143,8 @@ class TimestampSigner(Signer):
+                     f"Signature age {age} > {max_age} seconds",
+                     payload=value,
+                     date_signed=self.timestamp_to_datetime(ts_int),
++                    age=age,
++                    max_age=max_age,
+                 )
+ 
+             if age < 0:
+@@ -150,6 +152,8 @@ class TimestampSigner(Signer):
+                     f"Signature age {age} < 0 seconds",
+                     payload=value,
+                     date_signed=self.timestamp_to_datetime(ts_int),
++                    age=age,
++                    max_age=max_age,
+                 )
+ 
+         if return_timestamp:

@@ -75,4 +75,24 @@ show "$PY" -m factory validate output/tasks --evidence "runs/demo-validation-$(d
 step "5b. Mutation testing and the run report"
 show sed -n '/^## Mutation testing/,/^## Ideation/p' output/run/REPORT.md
 
+REUSE=examples/itsdangerous-2.2.0
+step "6. Same engine, another repository: only a config file changes"
+show cat configs/itsdangerous.toml
+step "6b. The factory derived this repository's variation categories itself"
+"$PY" - <<EOF
+import json
+p = json.load(open("$REUSE/run/profile.json"))
+print("  source:", p["source"], "| users:", p["profile"]["users"])
+for c in p["profile"]["categories"]:
+    print(f"  {c['id']:42} {c['help'][:70]}")
+EOF
+step "6c. The machinery on the new repository, live (no model needed)"
+show "$PY" -m factory selftest --config configs/itsdangerous.toml --run-dir runs/demo-selftest-itsdangerous
+step "6d. The full run on itsdangerous: tasks and their validation"
+"$PY" - <<EOF
+import json
+for r in json.load(open("$REUSE/evidence/validation.json")):
+    print(f"  {r['task']:52} {r['agent']:7} reward={r['reward']} expected={r['expected']} {'OK' if r['ok'] else 'MISMATCH'}")
+EOF
+
 step "Done"

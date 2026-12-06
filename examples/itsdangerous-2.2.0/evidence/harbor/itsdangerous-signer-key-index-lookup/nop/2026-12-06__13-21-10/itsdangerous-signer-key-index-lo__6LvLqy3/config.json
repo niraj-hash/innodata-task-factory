@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/Users/niraj/Documents/new-service/innodata-task-factory/runs/itsdangerous-2.2.0/tasks/itsdangerous-signer-key-index-lookup"
+    },
+    "trial_name": "itsdangerous-signer-key-index-lo__6LvLqy3",
+    "trials_dir": "/Users/niraj/Documents/new-service/innodata-task-factory/runs/itsdangerous-2.2.0/evidence/harbor/itsdangerous-signer-key-index-lookup/nop/2026-12-06__13-21-10",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "5ec137e8-7721-4f47-8981-ff4a18007ac0"
+}

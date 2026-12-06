@@ -1,0 +1,120 @@
+diff --git a/src/itsdangerous/serializer.py b/src/itsdangerous/serializer.py
+index 5ddf387..879fd29 100644
+--- a/src/itsdangerous/serializer.py
++++ b/src/itsdangerous/serializer.py
+@@ -344,6 +344,24 @@ class Serializer(t.Generic[_TSerialized]):
+ 
+         raise t.cast(BadSignature, last_exception)
+ 
++    def get_key_index(self, s: str | bytes, salt: str | bytes | None = None) -> int:
++        """Verify the signature of a value returned by :meth:`dumps`
++        and return the index in :attr:`secret_keys` of the key that
++        verified it. A value signed with the newest key returns
++        ``len(secret_keys) - 1``.
++
++        This uses the signer from :meth:`make_signer` only, the
++        ``fallback_signers`` are not tried. The payload is not loaded,
++        and timestamps are not checked for timed serializers.
++
++        :param s: The signed value.
++        :param salt: Override the serializer's salt.
++        :raise BadSignature: If the signature is not valid.
++
++        .. versionadded:: 2.3
++        """
++        return self.make_signer(salt).get_key_index(want_bytes(s))
++
+     def load(self, f: t.IO[t.Any], salt: str | bytes | None = None) -> t.Any:
+         """Like :meth:`loads` but loads from a file."""
+         return self.loads(f.read(), salt)
+diff --git a/src/itsdangerous/signer.py b/src/itsdangerous/signer.py
+index e324dc0..3e80968 100644
+--- a/src/itsdangerous/signer.py
++++ b/src/itsdangerous/signer.py
+@@ -224,37 +224,77 @@ class Signer:
+         value = want_bytes(value)
+         return value + self.sep + self.get_signature(value)
+ 
+-    def verify_signature(self, value: str | bytes, sig: str | bytes) -> bool:
+-        """Verifies the signature for the given value."""
++    def _find_key_index(self, value: str | bytes, sig: str | bytes) -> int | None:
++        """Return the index in :attr:`secret_keys` of the key that
++        verifies the signature for the given value, or ``None`` if no
++        key matches. Keys are tried newest first.
++        """
+         try:
+             sig = base64_decode(sig)
+         except Exception:
+-            return False
++            return None
+ 
+         value = want_bytes(value)
+ 
+-        for secret_key in reversed(self.secret_keys):
+-            key = self.derive_key(secret_key)
++        for index in reversed(range(len(self.secret_keys))):
++            key = self.derive_key(self.secret_keys[index])
+ 
+             if self.algorithm.verify_signature(key, value, sig):
+-                return True
++                return index
+ 
+-        return False
++        return None
+ 
+-    def unsign(self, signed_value: str | bytes) -> bytes:
+-        """Unsigns the given string."""
++    def verify_signature(self, value: str | bytes, sig: str | bytes) -> bool:
++        """Verifies the signature for the given value."""
++        return self._find_key_index(value, sig) is not None
++
++    def _split_signed_value(self, signed_value: str | bytes) -> tuple[bytes, bytes]:
+         signed_value = want_bytes(signed_value)
+ 
+         if self.sep not in signed_value:
+             raise BadSignature(f"No {self.sep!r} found in value")
+ 
+         value, sig = signed_value.rsplit(self.sep, 1)
++        return value, sig
++
++    def unsign(self, signed_value: str | bytes) -> bytes:
++        """Unsigns the given string."""
++        value, sig = self._split_signed_value(signed_value)
+ 
+         if self.verify_signature(value, sig):
+             return value
+ 
+         raise BadSignature(f"Signature {sig!r} does not match", payload=value)
+ 
++    def get_key_index(self, signed_value: str | bytes) -> int:
++        """Verify the signature of the given signed value and return the
++        index in :attr:`secret_keys` of the key that verified it. Index
++        ``0`` is the oldest key, the last index is the newest key, which
++        is used for signing. Keys are tried newest first.
++
++        This can be used during key rotation to detect values that were
++        signed with an old key, so they can be re-signed with the newest
++        key.
++
++        Only the signature is checked. For a
++        :class:`~itsdangerous.timed.TimestampSigner`, the timestamp is
++        treated as part of the signed value and its age is not checked.
++
++        :param signed_value: The signed value, as returned by
++            :meth:`sign`.
++        :raise BadSignature: If the separator is missing or the
++            signature doesn't match any key, the same as :meth:`unsign`.
++
++        .. versionadded:: 2.3
++        """
++        value, sig = self._split_signed_value(signed_value)
++        index = self._find_key_index(value, sig)
++
++        if index is None:
++            raise BadSignature(f"Signature {sig!r} does not match", payload=value)
++
++        return index
++
+     def validate(self, signed_value: str | bytes) -> bool:
+         """Only validates the given signed value. Returns ``True`` if
+         the signature exists and is valid.

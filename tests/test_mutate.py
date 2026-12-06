@@ -48,3 +48,21 @@ def test_deletion_sites_only_on_added_lines_and_not_docstrings():
     src = 'def f(x):\n    """Doc."""\n    y = x + 1\n    log(y)\n    return y\n'
     sites = _deletion_sites(src, {2, 3, 4})
     assert [s[0] for s in sites] == [3, 4]
+
+
+def test_parameter_and_return_annotations_are_behaviour_neutral():
+    from factory.mutate import normalized_ast
+
+    before = "def f(x: int, *a: str, k: int = 1, **kw: dict) -> int:\n    return x\n"
+    after = "def f(x, *a, k=1, **kw):\n    return x\n"
+    assert normalized_ast(before) == normalized_ast(after)
+    assert normalized_ast(before) != normalized_ast(before.replace("k: int = 1", "k: int = 2"))
+
+
+def test_overload_stubs_are_behaviour_neutral():
+    from factory.mutate import normalized_ast
+
+    real = "import typing as t\n\ndef f(x):\n    return x\n"
+    with_stub = ("import typing as t\n\n@t.overload\ndef f(x: int) -> int: ...\n\n"
+                 "def f(x):\n    return x\n")
+    assert normalized_ast(real) == normalized_ast(with_stub)

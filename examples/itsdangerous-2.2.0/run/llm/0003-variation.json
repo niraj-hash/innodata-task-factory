@@ -1,0 +1,42 @@
+{
+ "stage": "variation",
+ "seconds": 2.8,
+ "stop_reason": "end_turn",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 30338
+  },
+  "cache_creation_input_tokens": 30338,
+  "cache_read_input_tokens": 0,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 4,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 30338
+    },
+    "cache_creation_input_tokens": 30338,
+    "cache_read_input_tokens": 0,
+    "input_tokens": 4,
+    "model": null,
+    "output_tokens": 22,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 22,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "server_tool_use": null,
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "prompt": "Here are the feature tasks selected for one repository. Judge whether they are substantively\ndifferent from each other: different behaviour, rules or interactions, not just renamed or reworded\nversions of the same mechanism. List any pairs that are too similar.\n\n[default-signer-kwargs-attribute] (serializer_configuration_and_salts) Add default_signer_kwargs class attribute to Serializer\n- Serializer.default_signer_kwargs defaults to an empty dict, so behaviour is unchanged for existing code.\n- self.signer_kwargs == {**type(self).default_signer_kwargs, **(signer_kwargs or {})}.\n- Explicit signer_kwargs keys override keys from default_signer_kwargs.\n- self.signer_kwargs is a fresh dict; mutating it does not modify the class attribute.\n- make_signer passes the merged kwargs, so a subclass with {'digest_method': hashlib.sha256} produces SHA-256 signatures.\n- fallback_signers given as bare Signer classes use the merged signer_kwargs. Dict and tuple fallback entries still use only their own kwargs.\n- Works for TimedSerializer, URLSafeSerializer and URLSafeTimedSerializer subclasses.\n\n[max-age-timedelta] (timestamp_and_expiry_rules) Accept datetime.timedelta for max_age\n- TimestampSigner.unsign(value, max_age=timedelta(seconds=10)) behaves exactly like max_age=10.\n- Conversion uses max_age.total_seconds(), so fractional seconds are honoured: an age of 2 with max_age=timedelta(seconds=1.5) raises SignatureExpired.\n- The SignatureExpired message still starts with 'Signature age' and contains '>' when too old.\n- A negative timedelta (or negative number) for max_age raises ValueError with a message containing 'max_age'.\n- TimedSerializer.loads and loads_unsafe accept timedelta and pass it through to the signer.\n- TimestampSigner.validate(value, max_age=timedelta(...)) returns False for expired tokens and True otherwise.\n- max_age=None still disables the age check, and int values behave exactly as before.\n\n[signature-expired-age-attributes] (error_reporting_and_exceptions) Expose age and max_age on SignatureExpired\n- SignatureExpired(message, payload=None, date_signed=None, age=None, max_age=None) stores .age and .max_age. The existing positional arguments are unchanged.\n- When unsign rejects a token for age > max_age, the exception has age equal to get_timestamp() - token timestamp and max_age equal to the max_age argument.\n- When unsign rejects a token for age < 0, .age is the negative age and .max_age is the max_age argument.\n- date_signed, payload and message are unchanged ('Signature age ... seconds').\n- TimedSerializer.loads and URLSafeTimedSerializer.loads propagate the same exception object with the attributes set.\n- BadTimeSignature and other exceptions do not gain these attributes.\n\n[signer-key-index-lookup] (key_rotation_and_fallbacks) Report which secret key verified a signed value\n- Signer.get_key_index(signed_value) returns an int index into signer.secret_keys (0 is the oldest) for the key whose derived key verifies the signature.\n- Keys are tried newest first, and the first match is returned (relevant only if keys are duplicated).\n- A value without the separator raises BadSignature with a message containing 'No' and 'found in value', the same as unsign.\n- A bad signature raises BadSignature with 'does not match' in the message and payload set to the value part.\n- For TimestampSigner, get_key_index works on the full signed value (value + timestamp) and ignores max_age.\n- Serializer.get_key_index(s, salt=None) accepts str or bytes, uses make_signer(salt), and does not try fallback_signers.\n- A token produced by Serializer.dumps returns len(secret_keys) - 1.\n\n[max-payload-size-limit] (payload_serialization_and_compression) Add max_payload_size limit for loaded payloads\n- Serializer(key, max_payload_size=N) stores self.max_payload_size. If not given, default_max_payload_size (None) is used, meaning no limit.\n- A max_payload_size of zero or less raises ValueError with a message containing 'max_payload_size'.\n- load_payload raises BadPayload with a message containing 'exceeds the maximum size' when the payload bytes are longer than max_payload_size. The data serializer's loads is not called.\n- For URLSafeSerializer/URLSafeTimedSerializer, the limit applies to the decompressed bytes. Decompression stops after max_payload_size + 1 output bytes, so a highly compressible token never fully inflates.\n- The check runs after signature verification, so tampered tokens still raise BadSignature first.\n- loads_unsafe returns (False, None) when the payload exceeds the limit, whether or not the signature is valid.\n- Payloads exactly max_payload_size bytes long load successfully.\n- dumps output is unaffected by the limit.",
+ "output": {
+  "distinct": true,
+  "overlapping_pairs": []
+ }
+}

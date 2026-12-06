@@ -3,20 +3,9 @@
 from __future__ import annotations
 
 import json
+import math
 
-from .models import Category, FeatureIdea
-
-CATEGORY_HELP = {
-    Category.PARAM_TYPE: "a new ParamType or value conversion (parsing, normalising, validating one value)",
-    Category.PARAM_RULES: "rules that relate several options/arguments (exclusive, dependent, counted, grouped)",
-    Category.PARAM_SOURCES: "where values come from: environment variables, default_map, defaults, value sources",
-    Category.COMMAND_STRUCTURE: "groups, subcommands, chaining, aliases, command lookup and dispatch",
-    Category.HELP_OUTPUT: "help pages, usage lines, error messages and how they are formatted",
-    Category.SHELL_COMPLETION: "shell completion behaviour for bash/zsh/fish",
-    Category.TERMINAL_UI: "prompts, confirm, progress bars, pager, echo (not colours, themes or UI customisation)",
-    Category.TESTING_UTILS: "CliRunner and the testing helpers",
-    Category.CONTEXT_LIFECYCLE: "Context objects, callbacks, resources, invoke/forward, result processing",
-}
+from .models import FeatureIdea, RepoProfile
 
 
 def repo_context(repo_slug: str, ref: str, commit: str, source: str, tests: str, changelog: str,
@@ -53,12 +42,28 @@ engineer to add new behaviour to this library, starting from the commit above. B
 scope. The engineer only sees a written requirement; hidden tests then check the behaviour."""
 
 
-def ideate_prompt(n: int) -> str:
-    cats = "\n".join(f"- {c.value}: {h}" for c, h in CATEGORY_HELP.items())
+PROFILE_PROMPT = """Before any tasks are designed, describe this library's domain for the task factory.
+
+- users: who uses the library, as a short noun phrase.
+- test_helpers: the fixtures and helpers the existing tests use that new feature tests should reuse
+  (name them as they appear in the tests overview).
+- interaction_examples: 4-6 existing features that new features most often have to cooperate with.
+- categories: {k} variation axes for feature tasks. Each is a KIND of behaviour change in this library
+  (what changes for users), not a file or module, and broad enough to hold several clearly different
+  feature ideas. Together they should cover the library's public behaviour, and two tasks from different
+  categories should differ in behaviour, rules and interactions, not only in names. Leave out areas the
+  maintainers say they decline (see the docs and <upstream_after_base>). ids are snake_case."""
+
+
+def ideate_prompt(n: int, profile: RepoProfile) -> str:
+    cats = "\n".join(f"- {c.id}: {c.help}" for c in profile.categories)
+    spread = min(7, len(profile.categories))
+    per_cat = max(2, math.ceil(n / len(profile.categories)))
+    per_cat_text = "two" if per_cat == 2 else str(per_cat)
     return f"""Propose {n} candidate feature tasks for this library.
 
-Spread them across these categories (at least one idea in each of 7 or more categories, at most
-two in any one):
+Spread them across these categories (at least one idea in each of {spread} or more categories, at most
+{per_cat_text} in any one):
 {cats}
 
 Every idea must be:
@@ -66,9 +71,9 @@ Every idea must be:
 - Not already possible in the code above, and not something upstream added after the base commit
   (see <upstream_after_base>). Check the source before proposing.
 - Something a maintainer could plausibly merge: consistent with the library's design and naming,
-  useful to real CLI authors (give the user story), and inside the scope the maintainers state in
+  useful to real {profile.users} (give the user story), and inside the scope the maintainers state in
   the docs and in <upstream_after_base> (ideas they say they decline are not realistic).
-- Testable offline and deterministically with pytest (CliRunner, plain function calls); no network,
+- Testable offline and deterministically with pytest ({profile.test_helpers}, plain function calls); no network,
   no real terminal, no timing sensitivity, no credentials, nothing that creates or exploits a
   security weakness.
 - Small to medium: about 40-250 lines of library code, touching 1-3 source files.
@@ -78,7 +83,7 @@ Every idea must be:
 
 Make the ideas substantively different from each other: different behaviour, rules and interactions,
 not the same mechanism with different names. Include in `interactions` the existing features each one
-has to cooperate with (for example envvar, default_map, help rendering, shell completion, prompts).
+has to cooperate with (for example {', '.join(profile.interaction_examples)}).
 
 List in `new_identifiers` every new bare identifier the change introduces (class names, function
 names, new keyword-argument names); they are checked against upstream."""
@@ -93,7 +98,7 @@ versions of the same mechanism. List any pairs that are too similar.
 
 IMPLEMENT_ROLE = """You are implementing one feature in this repository as a clean, reviewable pull request. The
 repository is checked out at /repo (base commit as above). Tools:
-- str_replace_based_edit_tool: view and edit files (paths like /repo/src/click/types.py).
+- str_replace_based_edit_tool: view and edit files (paths like /repo/{source_dir}/...).
 - run_tests: run pytest in the project's Docker image against your working tree.
 - search_code: regex search.
 
@@ -102,14 +107,14 @@ Rules:
 - Write the tests in ONE new file: {test_file}. Do not edit docs or the changelog.
 - Follow the project's style, naming and typing conventions; keep the public API small and consistent.
 - Tests: 8-20 focused tests, each checking one observable behaviour from the brief. Use the existing
-  fixtures (for example the `runner` fixture) and CliRunner where a command is involved. They must be
+  fixtures and helpers ({test_helpers}). They must be
   deterministic and offline: no sleeps, network, real terminals or reliance on dict/set ordering.
 - Each new test must FAIL on the original code and PASS with your implementation. Reach new APIs through
-  the package (for example `click.NewThing` inside the test body, or a local import inside the test
+  the package (for example `{package}.NewThing` inside the test body, or a local import inside the test
   function) rather than a module-level import, so that on the original code each test fails on its own.
 - Assert on behaviour a written spec can pin down: return values, exit codes, raised exception types,
   and short stable fragments of messages. Do not assert whole help pages or long messages verbatim.
-- Run your new test file and then the whole suite (["tests", "-q"]) before you finish; everything must pass.
+- Run your new test file and then the whole suite (["{test_dir}", "-q"]) before you finish; everything must pass.
 - When done, reply with a short summary: the final public API (exact signatures and defaults) and each
   behaviour rule as implemented, including the exact message fragments your tests check."""
 
@@ -138,7 +143,7 @@ INSTRUCT_ROLE = """You write the task statement (instruction.md) for a coding be
 sees ONLY this statement and the repository at the base commit. Hidden tests will then check their work."""
 
 
-def instruct_prompt(idea: FeatureIdea, summary: str, solution_patch: str, tests: str) -> str:
+def instruct_prompt(idea: FeatureIdea, summary: str, solution_patch: str, tests: str, package: str) -> str:
     return f"""Write instruction.md for the feature below.
 
 <idea>
@@ -162,7 +167,7 @@ Requirements for instruction.md:
 - Write it like a well-specified GitHub feature request from a maintainer: a title line ("# ..."),
   the motivation in 2-4 sentences, then the required behaviour.
 - It must state everything the hidden tests check: public names and where they are exposed
-  (for example `click.Foo`), signatures, parameter names and defaults, return values, exit codes,
+  (for example `{package}.Foo`), signatures, parameter names and defaults, return values, exit codes,
   exception types, and the exact message fragments the tests assert on (quote them in backticks).
 - Every assertion in the hidden tests must follow from the statement. Do not leave a tested detail
   for the engineer to guess.

@@ -1,0 +1,37 @@
+# Reuse check: the same factory pointed at a second Python + pytest repository, pallets/itsdangerous.
+# Only [repo] and [environment] are written by hand. There is no [profile]: the factory derives the
+# library's users, test helpers and variation categories from the repository (profile.json in the run).
+# (Not one of the hackathon's starter repositories; the submitted tasks are the Click ones in output/.)
+
+[repo]
+name = "itsdangerous"
+slug = "pallets/itsdangerous"
+url = "https://github.com/pallets/itsdangerous.git"
+ref = "2.2.0"                 # release tag; resolved to a full 40-character commit hash
+upstream_branch = "main"
+license = "BSD-3-Clause"
+language = "python"
+source_dirs = ["src/itsdangerous"]
+test_dir = "tests"
+docs = ["CHANGES.rst", "docs"]
+
+[environment]
+base_image = "python:3.12-slim"
+system_packages = ["git"]
+pip_install = ["pytest==8.4.2", "freezegun"]   # freezegun: the suite's time-travel helper
+
+[model]
+name = "claude-opus-5-5"
+effort_ideate = "high"
+effort_implement = "high"
+effort_review = "high"
+
+[factory]
+tasks = 5
+candidates = 14
+max_agent_turns = 60
+max_repair_rounds = 3
+oracle_repeats = 3
+mutants_per_task = 24
+seed = 20261206
+workers = 4

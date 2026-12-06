@@ -1,0 +1,203 @@
+{
+ "task": "itsdangerous-signer-key-index-lookup",
+ "mutants": 16,
+ "killed": 14,
+ "score": 0.875,
+ "equivalent": [],
+ "by_kind": {
+  "hunk_drop": {
+   "mutants": 2,
+   "killed": 2
+  },
+  "operator": {
+   "mutants": 2,
+   "killed": 2
+  },
+  "deletion": {
+   "mutants": 12,
+   "killed": 10
+  }
+ },
+ "survivors": [
+  "delete `return` statement at src/itsdangerous/signer.py:235: 'return None'",
+  "delete `return` statement at src/itsdangerous/signer.py:245: 'return None'"
+ ],
+ "details": [
+  {
+   "mutant_id": "hunk-0-0",
+   "kind": "hunk_drop",
+   "file": "src/itsdangerous/serializer.py",
+   "line": 344,
+   "description": "drop hunk at src/itsdangerous/serializer.py:344 (first added line: 'def get_key_index(self, s: str | bytes, salt: str | bytes | None = None) -> int:')",
+   "equivalent": false,
+   "reward": 0.3913,
+   "killed": true,
+   "note": "9/23 feature tests passing"
+  },
+  {
+   "mutant_id": "hunk-1-0",
+   "kind": "hunk_drop",
+   "file": "src/itsdangerous/signer.py",
+   "line": 224,
+   "description": "drop hunk at src/itsdangerous/signer.py:224 (first added line: 'def _find_key_index(self, value: str | bytes, sig: str | bytes) -> int | None:')",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "0/23 feature tests passing"
+  },
+  {
+   "mutant_id": "del-serializer-363-0",
+   "kind": "deletion",
+   "file": "src/itsdangerous/serializer.py",
+   "line": 363,
+   "description": "delete `return` statement at src/itsdangerous/serializer.py:363: 'return self.make_signer(salt).get_key_index(want_bytes(s))'",
+   "equivalent": false,
+   "reward": 0.3913,
+   "killed": true,
+   "note": "9/23 feature tests passing"
+  },
+  {
+   "mutant_id": "op-signer-249-1",
+   "kind": "operator",
+   "file": "src/itsdangerous/signer.py",
+   "line": 249,
+   "description": "remove `not` at src/itsdangerous/signer.py:249: 'return self._find_key_index(value, sig) is not None' -> 'return self._find_key_index(value, sig) is None'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "253 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "op-signer-293-2",
+   "kind": "operator",
+   "file": "src/itsdangerous/signer.py",
+   "line": 293,
+   "description": "is -> is not at src/itsdangerous/signer.py:293: 'if index is None:' -> 'if index is not None:'",
+   "equivalent": false,
+   "reward": 0.1304,
+   "killed": true,
+   "note": "3/23 feature tests passing"
+  },
+  {
+   "mutant_id": "del-signer-235-0",
+   "kind": "deletion",
+   "file": "src/itsdangerous/signer.py",
+   "line": 235,
+   "description": "delete `return` statement at src/itsdangerous/signer.py:235: 'return None'",
+   "equivalent": false,
+   "reward": 1.0,
+   "killed": false,
+   "note": "23/23 feature tests passing"
+  },
+  {
+   "mutant_id": "del-signer-240-1",
+   "kind": "deletion",
+   "file": "src/itsdangerous/signer.py",
+   "line": 240,
+   "description": "delete `assign` statement at src/itsdangerous/signer.py:240: 'key = self.derive_key(self.secret_keys[index])'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "266 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "del-signer-243-2",
+   "kind": "deletion",
+   "file": "src/itsdangerous/signer.py",
+   "line": 243,
+   "description": "delete `return` statement at src/itsdangerous/signer.py:243: 'return index'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "245 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "del-signer-245-3",
+   "kind": "deletion",
+   "file": "src/itsdangerous/signer.py",
+   "line": 245,
+   "description": "delete `return` statement at src/itsdangerous/signer.py:245: 'return None'",
+   "equivalent": false,
+   "reward": 1.0,
+   "killed": false,
+   "note": "23/23 feature tests passing"
+  },
+  {
+   "mutant_id": "del-signer-249-4",
+   "kind": "deletion",
+   "file": "src/itsdangerous/signer.py",
+   "line": 249,
+   "description": "delete `return` statement at src/itsdangerous/signer.py:249: 'return self._find_key_index(value, sig) is not None'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "245 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "del-signer-258-5",
+   "kind": "deletion",
+   "file": "src/itsdangerous/signer.py",
+   "line": 258,
+   "description": "delete `return` statement at src/itsdangerous/signer.py:258: 'return value, sig'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "266 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "del-signer-262-6",
+   "kind": "deletion",
+   "file": "src/itsdangerous/signer.py",
+   "line": 262,
+   "description": "delete `assign` statement at src/itsdangerous/signer.py:262: 'value, sig = self._split_signed_value(signed_value)'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "268 regression test(s) not passing"
+  },
+  {
+   "mutant_id": "del-signer-290-7",
+   "kind": "deletion",
+   "file": "src/itsdangerous/signer.py",
+   "line": 290,
+   "description": "delete `assign` statement at src/itsdangerous/signer.py:290: 'value, sig = self._split_signed_value(signed_value)'",
+   "equivalent": false,
+   "reward": 0.0,
+   "killed": true,
+   "note": "0/23 feature tests passing"
+  },
+  {
+   "mutant_id": "del-signer-291-8",
+   "kind": "deletion",
+   "file": "src/itsdangerous/signer.py",
+   "line": 291,
+   "description": "delete `assign` statement at src/itsdangerous/signer.py:291: 'index = self._find_key_index(value, sig)'",
+   "equivalent": false,
+   "reward": 0.1304,
+   "killed": true,
+   "note": "3/23 feature tests passing"
+  },
+  {
+   "mutant_id": "del-signer-294-9",
+   "kind": "deletion",
+   "file": "src/itsdangerous/signer.py",
+   "line": 294,
+   "description": "delete `raise` statement at src/itsdangerous/signer.py:294: 'raise BadSignature(f\"Signature {sig!r} does not match\", payload=value)'",
+   "equivalent": false,
+   "reward": 0.6522,
+   "killed": true,
+   "note": "15/23 feature tests passing"
+  },
+  {
+   "mutant_id": "del-signer-296-10",
+   "kind": "deletion",
+   "file": "src/itsdangerous/signer.py",
+   "line": 296,
+   "description": "delete `return` statement at src/itsdangerous/signer.py:296: 'return index'",
+   "equivalent": false,
+   "reward": 0.3913,
+   "killed": true,
+   "note": "9/23 feature tests passing"
+  }
+ ]
+}

@@ -1,0 +1,363 @@
+........................................................................ [ 22%]
+........................................................................ [ 44%]
+........................................................................ [ 66%]
+........................................................................ [ 88%]
+.........FFFFFFFFFFFFFFFFFFFFFFFFFFFF                                    [100%]
+=================================== FAILURES ===================================
+________________________ test_default_is_no_limit[json] ________________________
+
+serializer_factory = functools.partial(<class 'itsdangerous.serializer.Serializer'>, secret_key='secret_key')
+
+    def test_default_is_no_limit(serializer_factory):
+>       assert itsdangerous.Serializer.default_max_payload_size is None
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: type object 'Serializer' has no attribute 'default_max_payload_size'
+
+tests/test_max_payload_size_limit.py:39: AttributeError
+_______________________ test_default_is_no_limit[pickle] _______________________
+
+serializer_factory = functools.partial(<class 'itsdangerous.serializer.Serializer'>, serializer=<module 'pickle' from '/usr/local/lib/python3.12/pickle.py'>, secret_key='secret_key')
+
+    def test_default_is_no_limit(serializer_factory):
+>       assert itsdangerous.Serializer.default_max_payload_size is None
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: type object 'Serializer' has no attribute 'default_max_payload_size'
+
+tests/test_max_payload_size_limit.py:39: AttributeError
+______________________ test_under_limit_round_trips[json] ______________________
+
+serializer_factory = functools.partial(<class 'itsdangerous.serializer.Serializer'>, secret_key='secret_key')
+value = {'id': 42, 'name': 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'}
+
+    def test_under_limit_round_trips(serializer_factory, value: Any):
+>       serializer = serializer_factory(max_payload_size=1000)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Serializer.__init__() got an unexpected keyword argument 'max_payload_size'
+
+tests/test_max_payload_size_limit.py:47: TypeError
+_____________________ test_under_limit_round_trips[pickle] _____________________
+
+serializer_factory = functools.partial(<class 'itsdangerous.serializer.Serializer'>, serializer=<module 'pickle' from '/usr/local/lib/python3.12/pickle.py'>, secret_key='secret_key')
+value = {'id': 42, 'name': 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'}
+
+    def test_under_limit_round_trips(serializer_factory, value: Any):
+>       serializer = serializer_factory(max_payload_size=1000)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Serializer.__init__() got an unexpected keyword argument 'max_payload_size'
+
+tests/test_max_payload_size_limit.py:47: TypeError
+___________________ test_over_limit_raises_bad_payload[json] ___________________
+
+serializer_factory = functools.partial(<class 'itsdangerous.serializer.Serializer'>, secret_key='secret_key')
+value = {'id': 42, 'name': 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'}
+
+    def test_over_limit_raises_bad_payload(serializer_factory, value: Any):
+>       serializer = serializer_factory(max_payload_size=10)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Serializer.__init__() got an unexpected keyword argument 'max_payload_size'
+
+tests/test_max_payload_size_limit.py:53: TypeError
+__________________ test_over_limit_raises_bad_payload[pickle] __________________
+
+serializer_factory = functools.partial(<class 'itsdangerous.serializer.Serializer'>, serializer=<module 'pickle' from '/usr/local/lib/python3.12/pickle.py'>, secret_key='secret_key')
+value = {'id': 42, 'name': 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'}
+
+    def test_over_limit_raises_bad_payload(serializer_factory, value: Any):
+>       serializer = serializer_factory(max_payload_size=10)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Serializer.__init__() got an unexpected keyword argument 'max_payload_size'
+
+tests/test_max_payload_size_limit.py:53: TypeError
+______________________ test_exact_limit_is_accepted[json] ______________________
+
+serializer_factory = functools.partial(<class 'itsdangerous.serializer.Serializer'>, secret_key='secret_key')
+value = {'id': 42, 'name': 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'}
+
+    def test_exact_limit_is_accepted(serializer_factory, value: Any):
+        size = len(serializer_factory().dump_payload(value))
+>       serializer = serializer_factory(max_payload_size=size)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Serializer.__init__() got an unexpected keyword argument 'max_payload_size'
+
+tests/test_max_payload_size_limit.py:64: TypeError
+_____________________ test_exact_limit_is_accepted[pickle] _____________________
+
+serializer_factory = functools.partial(<class 'itsdangerous.serializer.Serializer'>, serializer=<module 'pickle' from '/usr/local/lib/python3.12/pickle.py'>, secret_key='secret_key')
+value = {'id': 42, 'name': 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'}
+
+    def test_exact_limit_is_accepted(serializer_factory, value: Any):
+        size = len(serializer_factory().dump_payload(value))
+>       serializer = serializer_factory(max_payload_size=size)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Serializer.__init__() got an unexpected keyword argument 'max_payload_size'
+
+tests/test_max_payload_size_limit.py:64: TypeError
+____________________ test_data_serializer_loads_not_called _____________________
+
+    def test_data_serializer_loads_not_called():
+        calls = []
+    
+        class Recording:
+            @staticmethod
+            def dumps(obj: Any) -> str:
+                return "x" * 100
+    
+            @staticmethod
+            def loads(payload: str) -> Any:
+                calls.append(payload)
+                return payload
+    
+>       serializer = itsdangerous.Serializer(
+            "secret_key", serializer=Recording, max_payload_size=50
+        )
+E       TypeError: Serializer.__init__() got an unexpected keyword argument 'max_payload_size'
+
+tests/test_max_payload_size_limit.py:86: TypeError
+________________ test_non_positive_limit_raises_value_error[0] _________________
+
+size = 0
+
+    @pytest.mark.parametrize("size", (0, -1))
+    def test_non_positive_limit_raises_value_error(size: int):
+        with pytest.raises(ValueError, match="max_payload_size"):
+>           itsdangerous.Serializer("secret_key", max_payload_size=size)
+E           TypeError: Serializer.__init__() got an unexpected keyword argument 'max_payload_size'
+
+tests/test_max_payload_size_limit.py:100: TypeError
+________________ test_non_positive_limit_raises_value_error[-1] ________________
+
+size = -1
+
+    @pytest.mark.parametrize("size", (0, -1))
+    def test_non_positive_limit_raises_value_error(size: int):
+        with pytest.raises(ValueError, match="max_payload_size"):
+>           itsdangerous.Serializer("secret_key", max_payload_size=size)
+E           TypeError: Serializer.__init__() got an unexpected keyword argument 'max_payload_size'
+
+tests/test_max_payload_size_limit.py:100: TypeError
+________________________ test_subclass_default_applies _________________________
+
+    def test_subclass_default_applies():
+        class Limited(itsdangerous.Serializer):
+            default_max_payload_size = 10
+    
+        serializer = Limited("secret_key")
+>       assert serializer.max_payload_size == 10
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Limited' object has no attribute 'max_payload_size'
+
+tests/test_max_payload_size_limit.py:108: AttributeError
+_________________________ test_dumps_unaffected[json] __________________________
+
+serializer_factory = functools.partial(<class 'itsdangerous.serializer.Serializer'>, secret_key='secret_key')
+value = {'id': 42, 'name': 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'}
+
+    def test_dumps_unaffected(serializer_factory, value: Any):
+>       limited = serializer_factory(max_payload_size=1)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Serializer.__init__() got an unexpected keyword argument 'max_payload_size'
+
+tests/test_max_payload_size_limit.py:117: TypeError
+________________________ test_dumps_unaffected[pickle] _________________________
+
+serializer_factory = functools.partial(<class 'itsdangerous.serializer.Serializer'>, serializer=<module 'pickle' from '/usr/local/lib/python3.12/pickle.py'>, secret_key='secret_key')
+value = {'id': 42, 'name': 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'}
+
+    def test_dumps_unaffected(serializer_factory, value: Any):
+>       limited = serializer_factory(max_payload_size=1)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Serializer.__init__() got an unexpected keyword argument 'max_payload_size'
+
+tests/test_max_payload_size_limit.py:117: TypeError
+______________ test_tampered_oversized_raises_bad_signature[json] ______________
+
+serializer_factory = functools.partial(<class 'itsdangerous.serializer.Serializer'>, secret_key='secret_key')
+value = {'id': 42, 'name': 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'}
+
+    def test_tampered_oversized_raises_bad_signature(serializer_factory, value: Any):
+>       serializer = serializer_factory(max_payload_size=10)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Serializer.__init__() got an unexpected keyword argument 'max_payload_size'
+
+tests/test_max_payload_size_limit.py:123: TypeError
+_____________ test_tampered_oversized_raises_bad_signature[pickle] _____________
+
+serializer_factory = functools.partial(<class 'itsdangerous.serializer.Serializer'>, serializer=<module 'pickle' from '/usr/local/lib/python3.12/pickle.py'>, secret_key='secret_key')
+value = {'id': 42, 'name': 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'}
+
+    def test_tampered_oversized_raises_bad_signature(serializer_factory, value: Any):
+>       serializer = serializer_factory(max_payload_size=10)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Serializer.__init__() got an unexpected keyword argument 'max_payload_size'
+
+tests/test_max_payload_size_limit.py:123: TypeError
+______________ test_loads_unsafe_oversized_valid_signature[json] _______________
+
+serializer_factory = functools.partial(<class 'itsdangerous.serializer.Serializer'>, secret_key='secret_key')
+value = {'id': 42, 'name': 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'}
+
+    def test_loads_unsafe_oversized_valid_signature(serializer_factory, value: Any):
+>       serializer = serializer_factory(max_payload_size=10)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Serializer.__init__() got an unexpected keyword argument 'max_payload_size'
+
+tests/test_max_payload_size_limit.py:131: TypeError
+_____________ test_loads_unsafe_oversized_valid_signature[pickle] ______________
+
+serializer_factory = functools.partial(<class 'itsdangerous.serializer.Serializer'>, serializer=<module 'pickle' from '/usr/local/lib/python3.12/pickle.py'>, secret_key='secret_key')
+value = {'id': 42, 'name': 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'}
+
+    def test_loads_unsafe_oversized_valid_signature(serializer_factory, value: Any):
+>       serializer = serializer_factory(max_payload_size=10)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Serializer.__init__() got an unexpected keyword argument 'max_payload_size'
+
+tests/test_max_payload_size_limit.py:131: TypeError
+_______________ test_loads_unsafe_oversized_bad_signature[json] ________________
+
+serializer_factory = functools.partial(<class 'itsdangerous.serializer.Serializer'>, secret_key='secret_key')
+value = {'id': 42, 'name': 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'}
+
+    def test_loads_unsafe_oversized_bad_signature(serializer_factory, value: Any):
+>       serializer = serializer_factory(max_payload_size=10)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Serializer.__init__() got an unexpected keyword argument 'max_payload_size'
+
+tests/test_max_payload_size_limit.py:136: TypeError
+______________ test_loads_unsafe_oversized_bad_signature[pickle] _______________
+
+serializer_factory = functools.partial(<class 'itsdangerous.serializer.Serializer'>, serializer=<module 'pickle' from '/usr/local/lib/python3.12/pickle.py'>, secret_key='secret_key')
+value = {'id': 42, 'name': 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'}
+
+    def test_loads_unsafe_oversized_bad_signature(serializer_factory, value: Any):
+>       serializer = serializer_factory(max_payload_size=10)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Serializer.__init__() got an unexpected keyword argument 'max_payload_size'
+
+tests/test_max_payload_size_limit.py:136: TypeError
+________ test_url_safe_limit_applies_to_decompressed[URLSafeSerializer] ________
+
+url_safe_factory = functools.partial(<class 'itsdangerous.url_safe.URLSafeSerializer'>, secret_key='secret_key')
+
+    def test_url_safe_limit_applies_to_decompressed(url_safe_factory):
+        value = "a" * 1000
+        # The compressed token is far smaller than the decompressed payload.
+        signed = url_safe_factory().dumps(value)
+        assert signed.startswith(".")
+        assert len(signed) < 100
+    
+>       serializer = url_safe_factory(max_payload_size=100)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Serializer.__init__() got an unexpected keyword argument 'max_payload_size'
+
+tests/test_max_payload_size_limit.py:147: TypeError
+_____ test_url_safe_limit_applies_to_decompressed[URLSafeTimedSerializer] ______
+
+url_safe_factory = functools.partial(<class 'itsdangerous.url_safe.URLSafeTimedSerializer'>, secret_key='secret_key')
+
+    def test_url_safe_limit_applies_to_decompressed(url_safe_factory):
+        value = "a" * 1000
+        # The compressed token is far smaller than the decompressed payload.
+        signed = url_safe_factory().dumps(value)
+        assert signed.startswith(".")
+        assert len(signed) < 100
+    
+>       serializer = url_safe_factory(max_payload_size=100)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Serializer.__init__() got an unexpected keyword argument 'max_payload_size'
+
+tests/test_max_payload_size_limit.py:147: TypeError
+___________ test_url_safe_exact_limit_compressed[URLSafeSerializer] ____________
+
+url_safe_factory = functools.partial(<class 'itsdangerous.url_safe.URLSafeSerializer'>, secret_key='secret_key')
+
+    def test_url_safe_exact_limit_compressed(url_safe_factory):
+        value = "a" * 1000
+        # JSON adds the two quote characters.
+>       serializer = url_safe_factory(max_payload_size=1002)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Serializer.__init__() got an unexpected keyword argument 'max_payload_size'
+
+tests/test_max_payload_size_limit.py:156: TypeError
+_________ test_url_safe_exact_limit_compressed[URLSafeTimedSerializer] _________
+
+url_safe_factory = functools.partial(<class 'itsdangerous.url_safe.URLSafeTimedSerializer'>, secret_key='secret_key')
+
+    def test_url_safe_exact_limit_compressed(url_safe_factory):
+        value = "a" * 1000
+        # JSON adds the two quote characters.
+>       serializer = url_safe_factory(max_payload_size=1002)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Serializer.__init__() got an unexpected keyword argument 'max_payload_size'
+
+tests/test_max_payload_size_limit.py:156: TypeError
+___________ test_url_safe_zlib_bomb_not_inflated[URLSafeSerializer] ____________
+
+url_safe_factory = functools.partial(<class 'itsdangerous.url_safe.URLSafeSerializer'>, secret_key='secret_key')
+
+    def test_url_safe_zlib_bomb_not_inflated(url_safe_factory):
+>       serializer = url_safe_factory(max_payload_size=1000)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Serializer.__init__() got an unexpected keyword argument 'max_payload_size'
+
+tests/test_max_payload_size_limit.py:163: TypeError
+_________ test_url_safe_zlib_bomb_not_inflated[URLSafeTimedSerializer] _________
+
+url_safe_factory = functools.partial(<class 'itsdangerous.url_safe.URLSafeTimedSerializer'>, secret_key='secret_key')
+
+    def test_url_safe_zlib_bomb_not_inflated(url_safe_factory):
+>       serializer = url_safe_factory(max_payload_size=1000)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Serializer.__init__() got an unexpected keyword argument 'max_payload_size'
+
+tests/test_max_payload_size_limit.py:163: TypeError
+_____ test_url_safe_truncated_stream_still_bad_payload[URLSafeSerializer] ______
+
+url_safe_factory = functools.partial(<class 'itsdangerous.url_safe.URLSafeSerializer'>, secret_key='secret_key')
+
+    def test_url_safe_truncated_stream_still_bad_payload(url_safe_factory):
+>       serializer = url_safe_factory(max_payload_size=1000)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Serializer.__init__() got an unexpected keyword argument 'max_payload_size'
+
+tests/test_max_payload_size_limit.py:181: TypeError
+___ test_url_safe_truncated_stream_still_bad_payload[URLSafeTimedSerializer] ___
+
+url_safe_factory = functools.partial(<class 'itsdangerous.url_safe.URLSafeTimedSerializer'>, secret_key='secret_key')
+
+    def test_url_safe_truncated_stream_still_bad_payload(url_safe_factory):
+>       serializer = url_safe_factory(max_payload_size=1000)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Serializer.__init__() got an unexpected keyword argument 'max_payload_size'
+
+tests/test_max_payload_size_limit.py:181: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_max_payload_size_limit.py::test_default_is_no_limit[json]
+FAILED tests/test_max_payload_size_limit.py::test_default_is_no_limit[pickle]
+FAILED tests/test_max_payload_size_limit.py::test_under_limit_round_trips[json]
+FAILED tests/test_max_payload_size_limit.py::test_under_limit_round_trips[pickle]
+FAILED tests/test_max_payload_size_limit.py::test_over_limit_raises_bad_payload[json]
+FAILED tests/test_max_payload_size_limit.py::test_over_limit_raises_bad_payload[pickle]
+FAILED tests/test_max_payload_size_limit.py::test_exact_limit_is_accepted[json]
+FAILED tests/test_max_payload_size_limit.py::test_exact_limit_is_accepted[pickle]
+FAILED tests/test_max_payload_size_limit.py::test_data_serializer_loads_not_called
+FAILED tests/test_max_payload_size_limit.py::test_non_positive_limit_raises_value_error[0]
+FAILED tests/test_max_payload_size_limit.py::test_non_positive_limit_raises_value_error[-1]
+FAILED tests/test_max_payload_size_limit.py::test_subclass_default_applies - ...
+FAILED tests/test_max_payload_size_limit.py::test_dumps_unaffected[json] - Ty...
+FAILED tests/test_max_payload_size_limit.py::test_dumps_unaffected[pickle] - ...
+FAILED tests/test_max_payload_size_limit.py::test_tampered_oversized_raises_bad_signature[json]
+FAILED tests/test_max_payload_size_limit.py::test_tampered_oversized_raises_bad_signature[pickle]
+FAILED tests/test_max_payload_size_limit.py::test_loads_unsafe_oversized_valid_signature[json]
+FAILED tests/test_max_payload_size_limit.py::test_loads_unsafe_oversized_valid_signature[pickle]
+FAILED tests/test_max_payload_size_limit.py::test_loads_unsafe_oversized_bad_signature[json]
+FAILED tests/test_max_payload_size_limit.py::test_loads_unsafe_oversized_bad_signature[pickle]
+FAILED tests/test_max_payload_size_limit.py::test_url_safe_limit_applies_to_decompressed[URLSafeSerializer]
+FAILED tests/test_max_payload_size_limit.py::test_url_safe_limit_applies_to_decompressed[URLSafeTimedSerializer]
+FAILED tests/test_max_payload_size_limit.py::test_url_safe_exact_limit_compressed[URLSafeSerializer]
+FAILED tests/test_max_payload_size_limit.py::test_url_safe_exact_limit_compressed[URLSafeTimedSerializer]
+FAILED tests/test_max_payload_size_limit.py::test_url_safe_zlib_bomb_not_inflated[URLSafeSerializer]
+FAILED tests/test_max_payload_size_limit.py::test_url_safe_zlib_bomb_not_inflated[URLSafeTimedSerializer]
+FAILED tests/test_max_payload_size_limit.py::test_url_safe_truncated_stream_still_bad_payload[URLSafeSerializer]
+FAILED tests/test_max_payload_size_limit.py::test_url_safe_truncated_stream_still_bad_payload[URLSafeTimedSerializer]
+28 failed, 297 passed in 0.48s

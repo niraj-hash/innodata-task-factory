@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/Users/niraj/Documents/new-service/innodata-task-factory/runs/itsdangerous-2.2.0/tasks/itsdangerous-max-age-timedelta"
+    },
+    "trial_name": "itsdangerous-max-age-timedelta__X5vb7PF",
+    "trials_dir": "/Users/niraj/Documents/new-service/innodata-task-factory/runs/itsdangerous-2.2.0/evidence/harbor/itsdangerous-max-age-timedelta/oracle/2026-12-06__13-20-47",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "51d6e263-0365-4c46-a655-5501c6551378"
+}

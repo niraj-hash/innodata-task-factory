@@ -1,0 +1,345 @@
+........................................................................ [ 22%]
+........................................................................ [ 45%]
+........................................................................ [ 67%]
+........................................................................ [ 90%]
+.........FFFFFFFFFFFFFFFFFFFFFFF                                         [100%]
+=================================== FAILURES ===================================
+_______________ TestSignerGetKeyIndex.test_old_key_returns_zero ________________
+
+self = <test_signer_key_index_lookup.TestSignerGetKeyIndex object at 0xffffb4b0c590>
+
+    def test_old_key_returns_zero(self):
+        signed = Signer("a").sign("value")
+>       assert Signer(["a", "b"]).get_key_index(signed) == 0
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Signer' object has no attribute 'get_key_index'
+
+tests/test_signer_key_index_lookup.py:19: AttributeError
+___________ TestSignerGetKeyIndex.test_newest_key_returns_last_index ___________
+
+self = <test_signer_key_index_lookup.TestSignerGetKeyIndex object at 0xffffb47ddd00>
+
+    def test_newest_key_returns_last_index(self):
+        signer = Signer(["a", "b", "c"])
+>       assert signer.get_key_index(signer.sign("value")) == 2
+               ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Signer' object has no attribute 'get_key_index'
+
+tests/test_signer_key_index_lookup.py:23: AttributeError
+____________________ TestSignerGetKeyIndex.test_middle_key _____________________
+
+self = <test_signer_key_index_lookup.TestSignerGetKeyIndex object at 0xffffb47de810>
+
+    def test_middle_key(self):
+        signed = Signer("b").sign("value")
+>       assert Signer(["a", "b", "c"]).get_key_index(signed) == 1
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Signer' object has no attribute 'get_key_index'
+
+tests/test_signer_key_index_lookup.py:27: AttributeError
+_________________ TestSignerGetKeyIndex.test_str_signed_value __________________
+
+self = <test_signer_key_index_lookup.TestSignerGetKeyIndex object at 0xffffb47de540>
+
+    def test_str_signed_value(self):
+        signed = Signer("a").sign("value").decode()
+>       assert Signer(["a", "b"]).get_key_index(signed) == 0
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Signer' object has no attribute 'get_key_index'
+
+tests/test_signer_key_index_lookup.py:31: AttributeError
+____________ TestSignerGetKeyIndex.test_duplicate_keys_newest_first ____________
+
+self = <test_signer_key_index_lookup.TestSignerGetKeyIndex object at 0xffffb47de3f0>
+
+    def test_duplicate_keys_newest_first(self):
+        signed = Signer("a").sign("value")
+>       assert Signer(["a", "b", "a"]).get_key_index(signed) == 2
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Signer' object has no attribute 'get_key_index'
+
+tests/test_signer_key_index_lookup.py:35: AttributeError
+___________________ TestSignerGetKeyIndex.test_bad_signature ___________________
+
+self = <test_signer_key_index_lookup.TestSignerGetKeyIndex object at 0xffffb47de150>
+
+    def test_bad_signature(self):
+        signed = Signer("a").sign("value")
+    
+        with pytest.raises(BadSignature) as exc_info:
+>           Signer(["a", "b"]).get_key_index(signed[:-1])
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Signer' object has no attribute 'get_key_index'
+
+tests/test_signer_key_index_lookup.py:41: AttributeError
+____________________ TestSignerGetKeyIndex.test_unknown_key ____________________
+
+self = <test_signer_key_index_lookup.TestSignerGetKeyIndex object at 0xffffb47ddeb0>
+
+    def test_unknown_key(self):
+        signed = Signer("x").sign("value")
+    
+        with pytest.raises(BadSignature, match="does not match"):
+>           Signer(["a", "b"]).get_key_index(signed)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Signer' object has no attribute 'get_key_index'
+
+tests/test_signer_key_index_lookup.py:50: AttributeError
+_________________ TestSignerGetKeyIndex.test_missing_separator _________________
+
+self = <test_signer_key_index_lookup.TestSignerGetKeyIndex object at 0xffffb47dde20>
+
+    def test_missing_separator(self):
+        with pytest.raises(BadSignature) as exc_info:
+>           Signer(["a", "b"]).get_key_index(b"value")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Signer' object has no attribute 'get_key_index'
+
+tests/test_signer_key_index_lookup.py:54: AttributeError
+___________ TestSignerGetKeyIndex.test_timestamp_signer_ignores_age ____________
+
+self = <test_signer_key_index_lookup.TestSignerGetKeyIndex object at 0xffffb47ddbe0>
+
+    def test_timestamp_signer_ignores_age(self):
+        with freeze_time("2020-01-01"):
+            signed = TimestampSigner("a").sign("value")
+    
+        signer = TimestampSigner(["a", "b"])
+    
+        with freeze_time("2100-01-01"):
+>           assert signer.get_key_index(signed) == 0
+                   ^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'TimestampSigner' object has no attribute 'get_key_index'
+
+tests/test_signer_key_index_lookup.py:67: AttributeError
+____ TestSerializerGetKeyIndex.test_dumps_returns_newest_index[Serializer] _____
+
+self = <test_signer_key_index_lookup.TestSerializerGetKeyIndex object at 0xffffb47ddb80>
+serializer = <itsdangerous.serializer.Serializer object at 0xffffb48262d0>
+value = {'id': 42}
+
+    def test_dumps_returns_newest_index(self, serializer, value):
+        token = serializer.dumps(value)
+>       assert serializer.get_key_index(token) == len(serializer.secret_keys) - 1
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Serializer' object has no attribute 'get_key_index'
+
+tests/test_signer_key_index_lookup.py:85: AttributeError
+_ TestSerializerGetKeyIndex.test_dumps_returns_newest_index[serializer_factory1] _
+
+self = <test_signer_key_index_lookup.TestSerializerGetKeyIndex object at 0xffffb47ddcd0>
+serializer = <itsdangerous.serializer.Serializer object at 0xffffb47dc4d0>
+value = {'id': 42}
+
+    def test_dumps_returns_newest_index(self, serializer, value):
+        token = serializer.dumps(value)
+>       assert serializer.get_key_index(token) == len(serializer.secret_keys) - 1
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Serializer' object has no attribute 'get_key_index'
+
+tests/test_signer_key_index_lookup.py:85: AttributeError
+___________ TestSerializerGetKeyIndex.test_old_key_token[Serializer] ___________
+
+self = <test_signer_key_index_lookup.TestSerializerGetKeyIndex object at 0xffffb47dd9a0>
+serializer_factory = functools.partial(<class 'itsdangerous.serializer.Serializer'>, secret_key=['a', 'b', 'c'])
+value = {'id': 42}
+
+    def test_old_key_token(self, serializer_factory, value):
+        token = serializer_factory(secret_key="a").dumps(value)
+>       assert serializer_factory().get_key_index(token) == 0
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Serializer' object has no attribute 'get_key_index'
+
+tests/test_signer_key_index_lookup.py:89: AttributeError
+______ TestSerializerGetKeyIndex.test_old_key_token[serializer_factory1] _______
+
+self = <test_signer_key_index_lookup.TestSerializerGetKeyIndex object at 0xffffb47dda30>
+serializer_factory = functools.partial(<class 'itsdangerous.serializer.Serializer'>, serializer=<module 'pickle' from '/usr/local/lib/python3.12/pickle.py'>, secret_key=['a', 'b', 'c'])
+value = {'id': 42}
+
+    def test_old_key_token(self, serializer_factory, value):
+        token = serializer_factory(secret_key="a").dumps(value)
+>       assert serializer_factory().get_key_index(token) == 0
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Serializer' object has no attribute 'get_key_index'
+
+tests/test_signer_key_index_lookup.py:89: AttributeError
+_____________ TestSerializerGetKeyIndex.test_accepts_str_and_bytes _____________
+
+self = <test_signer_key_index_lookup.TestSerializerGetKeyIndex object at 0xffffb47dd7f0>
+value = {'id': 42}
+
+    def test_accepts_str_and_bytes(self, value):
+        serializer = Serializer(["a", "b", "c"])
+        token = serializer.dumps(value)
+        assert isinstance(token, str)
+>       assert serializer.get_key_index(token) == 2
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Serializer' object has no attribute 'get_key_index'
+
+tests/test_signer_key_index_lookup.py:95: AttributeError
+__________ TestSerializerGetKeyIndex.test_tampered_token[Serializer] ___________
+
+self = <test_signer_key_index_lookup.TestSerializerGetKeyIndex object at 0xffffb47dcda0>
+serializer = <itsdangerous.serializer.Serializer object at 0xffffb4352090>
+value = {'id': 42}
+
+    def test_tampered_token(self, serializer, value):
+        token = serializer.dumps(value)
+    
+        with pytest.raises(BadSignature) as exc_info:
+>           serializer.get_key_index(token[:-1])
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Serializer' object has no attribute 'get_key_index'
+
+tests/test_signer_key_index_lookup.py:102: AttributeError
+______ TestSerializerGetKeyIndex.test_tampered_token[serializer_factory1] ______
+
+self = <test_signer_key_index_lookup.TestSerializerGetKeyIndex object at 0xffffb47dcec0>
+serializer = <itsdangerous.serializer.Serializer object at 0xffffb4350da0>
+value = {'id': 42}
+
+    def test_tampered_token(self, serializer, value):
+        token = serializer.dumps(value)
+    
+        with pytest.raises(BadSignature) as exc_info:
+>           serializer.get_key_index(token[:-1])
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Serializer' object has no attribute 'get_key_index'
+
+tests/test_signer_key_index_lookup.py:102: AttributeError
+__________ TestSerializerGetKeyIndex.test_different_salt[Serializer] ___________
+
+self = <test_signer_key_index_lookup.TestSerializerGetKeyIndex object at 0xffffb47f8350>
+serializer = <itsdangerous.serializer.Serializer object at 0xffffb4351cd0>
+value = {'id': 42}
+
+    def test_different_salt(self, serializer, value):
+        token = serializer.dumps(value, salt="other")
+>       assert serializer.get_key_index(token, salt="other") == 2
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Serializer' object has no attribute 'get_key_index'
+
+tests/test_signer_key_index_lookup.py:108: AttributeError
+______ TestSerializerGetKeyIndex.test_different_salt[serializer_factory1] ______
+
+self = <test_signer_key_index_lookup.TestSerializerGetKeyIndex object at 0xffffb47fa240>
+serializer = <itsdangerous.serializer.Serializer object at 0xffffb4352a50>
+value = {'id': 42}
+
+    def test_different_salt(self, serializer, value):
+        token = serializer.dumps(value, salt="other")
+>       assert serializer.get_key_index(token, salt="other") == 2
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Serializer' object has no attribute 'get_key_index'
+
+tests/test_signer_key_index_lookup.py:108: AttributeError
+_________ TestSerializerGetKeyIndex.test_missing_separator[Serializer] _________
+
+self = <test_signer_key_index_lookup.TestSerializerGetKeyIndex object at 0xffffb47f86b0>
+serializer = <itsdangerous.serializer.Serializer object at 0xffffb4353950>
+value = {'id': 42}
+
+    def test_missing_separator(self, serializer, value):
+        no_sep = coerce_str(serializer.dumps(value), "value")
+    
+        with pytest.raises(BadSignature, match="found in value"):
+>           serializer.get_key_index(no_sep)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Serializer' object has no attribute 'get_key_index'
+
+tests/test_signer_key_index_lookup.py:117: AttributeError
+____ TestSerializerGetKeyIndex.test_missing_separator[serializer_factory1] _____
+
+self = <test_signer_key_index_lookup.TestSerializerGetKeyIndex object at 0xffffb47f8770>
+serializer = <itsdangerous.serializer.Serializer object at 0xffffb4353f20>
+value = {'id': 42}
+
+    def test_missing_separator(self, serializer, value):
+        no_sep = coerce_str(serializer.dumps(value), "value")
+    
+        with pytest.raises(BadSignature, match="found in value"):
+>           serializer.get_key_index(no_sep)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Serializer' object has no attribute 'get_key_index'
+
+tests/test_signer_key_index_lookup.py:117: AttributeError
+____ TestSerializerGetKeyIndex.test_fallback_signers_not_tried[Serializer] _____
+
+self = <test_signer_key_index_lookup.TestSerializerGetKeyIndex object at 0xffffb47f8980>
+serializer_factory = functools.partial(<class 'itsdangerous.serializer.Serializer'>, secret_key=['a', 'b', 'c'])
+value = {'id': 42}
+
+    def test_fallback_signers_not_tried(self, serializer_factory, value):
+        old = serializer_factory(signer_kwargs={"digest_method": hashlib.sha512})
+        token = old.dumps(value)
+        serializer = serializer_factory(
+            fallback_signers=[{"digest_method": hashlib.sha512}]
+        )
+        assert serializer.loads(token) == value
+    
+        with pytest.raises(BadSignature):
+>           serializer.get_key_index(token)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Serializer' object has no attribute 'get_key_index'
+
+tests/test_signer_key_index_lookup.py:128: AttributeError
+_ TestSerializerGetKeyIndex.test_fallback_signers_not_tried[serializer_factory1] _
+
+self = <test_signer_key_index_lookup.TestSerializerGetKeyIndex object at 0xffffb47dce00>
+serializer_factory = functools.partial(<class 'itsdangerous.serializer.Serializer'>, serializer=<module 'pickle' from '/usr/local/lib/python3.12/pickle.py'>, secret_key=['a', 'b', 'c'])
+value = {'id': 42}
+
+    def test_fallback_signers_not_tried(self, serializer_factory, value):
+        old = serializer_factory(signer_kwargs={"digest_method": hashlib.sha512})
+        token = old.dumps(value)
+        serializer = serializer_factory(
+            fallback_signers=[{"digest_method": hashlib.sha512}]
+        )
+        assert serializer.loads(token) == value
+    
+        with pytest.raises(BadSignature):
+>           serializer.get_key_index(token)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Serializer' object has no attribute 'get_key_index'
+
+tests/test_signer_key_index_lookup.py:128: AttributeError
+________________________ test_url_safe_timed_serializer ________________________
+
+    def test_url_safe_timed_serializer():
+        with freeze_time("2020-01-01"):
+            token = URLSafeTimedSerializer("a").dumps({"id": 42})
+    
+        serializer = URLSafeTimedSerializer(["a", "b"])
+    
+        with freeze_time("2100-01-01"):
+>           assert serializer.get_key_index(token) == 0
+                   ^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'URLSafeTimedSerializer' object has no attribute 'get_key_index'
+
+tests/test_signer_key_index_lookup.py:138: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_signer_key_index_lookup.py::TestSignerGetKeyIndex::test_old_key_returns_zero
+FAILED tests/test_signer_key_index_lookup.py::TestSignerGetKeyIndex::test_newest_key_returns_last_index
+FAILED tests/test_signer_key_index_lookup.py::TestSignerGetKeyIndex::test_middle_key
+FAILED tests/test_signer_key_index_lookup.py::TestSignerGetKeyIndex::test_str_signed_value
+FAILED tests/test_signer_key_index_lookup.py::TestSignerGetKeyIndex::test_duplicate_keys_newest_first
+FAILED tests/test_signer_key_index_lookup.py::TestSignerGetKeyIndex::test_bad_signature
+FAILED tests/test_signer_key_index_lookup.py::TestSignerGetKeyIndex::test_unknown_key
+FAILED tests/test_signer_key_index_lookup.py::TestSignerGetKeyIndex::test_missing_separator
+FAILED tests/test_signer_key_index_lookup.py::TestSignerGetKeyIndex::test_timestamp_signer_ignores_age
+FAILED tests/test_signer_key_index_lookup.py::TestSerializerGetKeyIndex::test_dumps_returns_newest_index[Serializer]
+FAILED tests/test_signer_key_index_lookup.py::TestSerializerGetKeyIndex::test_dumps_returns_newest_index[serializer_factory1]
+FAILED tests/test_signer_key_index_lookup.py::TestSerializerGetKeyIndex::test_old_key_token[Serializer]
+FAILED tests/test_signer_key_index_lookup.py::TestSerializerGetKeyIndex::test_old_key_token[serializer_factory1]
+FAILED tests/test_signer_key_index_lookup.py::TestSerializerGetKeyIndex::test_accepts_str_and_bytes
+FAILED tests/test_signer_key_index_lookup.py::TestSerializerGetKeyIndex::test_tampered_token[Serializer]
+FAILED tests/test_signer_key_index_lookup.py::TestSerializerGetKeyIndex::test_tampered_token[serializer_factory1]
+FAILED tests/test_signer_key_index_lookup.py::TestSerializerGetKeyIndex::test_different_salt[Serializer]
+FAILED tests/test_signer_key_index_lookup.py::TestSerializerGetKeyIndex::test_different_salt[serializer_factory1]
+FAILED tests/test_signer_key_index_lookup.py::TestSerializerGetKeyIndex::test_missing_separator[Serializer]
+FAILED tests/test_signer_key_index_lookup.py::TestSerializerGetKeyIndex::test_missing_separator[serializer_factory1]
+FAILED tests/test_signer_key_index_lookup.py::TestSerializerGetKeyIndex::test_fallback_signers_not_tried[Serializer]
+FAILED tests/test_signer_key_index_lookup.py::TestSerializerGetKeyIndex::test_fallback_signers_not_tried[serializer_factory1]
+FAILED tests/test_signer_key_index_lookup.py::test_url_safe_timed_serializer
+23 failed, 297 passed in 0.51s

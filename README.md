@@ -1,8 +1,9 @@
 # Innodata AI Hackathon, Track 1: Coding Task Factory
 
-A pipeline that reads one supplied repository at a real release commit and produces
+A reusable pipeline that reads a repository at a real release commit and produces
 **feature-development tasks** in the **Harbor 0.25** format, each proven valid by Harbor's
-validation matrix (nop → 0.0, oracle → 1.0) and by mutation testing.
+validation matrix (nop → 0.0, oracle → 1.0) and by mutation testing. Point it at another
+repository with a config file (see "Use it on another repository").
 
 Starting repository: **pallets/click** at release **8.5.1**,
 commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` (configurable in `configs/click.toml`).
@@ -10,7 +11,8 @@ commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` (configurable in `configs/clic
 ```
 repo @ release commit
   └─ snapshot     build the task image, run the suite twice → pass_to_pass (2,434 tests)
-  └─ ideate       Claude proposes 14 feature ideas across 9 categories
+  └─ profile      the library's users, test helpers and variation categories (config, or derived by Claude)
+  └─ ideate       Claude proposes 14 feature ideas across those categories
   └─ screen       drop bug fixes, existing/upstream features, large or unrealistic ideas
   └─ select       one idea per category, low overlap; Claude double-checks variation
   └─ implement    Claude agent edits a worktree + writes tests (tools: editor, run_tests, search)
@@ -41,6 +43,9 @@ One run on Click 8.5.1 with Claude Opus 5.5: about 25 minutes end to end, about 
   truthiness, so neither can change behaviour.
 - No manual fixes. The instruct + review stage was re-run once with a stricter prompt (instructions may
   not ask for a changelog entry the reference solution does not add); see `output/run/REPORT.md`.
+- The same code also ran on a second repository, pallets/itsdangerous 2.2.0, from a config file
+  with no hand-written profile: 5 tasks, all nop 0.0 / oracle 1.0, 64 of 67 mutants caught, about $4
+  (`examples/itsdangerous-2.2.0/`).
 - `output/tasks/` = the five task packages; `output/evidence/` = Harbor and mutation results;
   `output/run/` = report, ideas, selection, agent transcripts, every verification round, model-call log.
 
@@ -71,6 +76,24 @@ cp .env.example .env        # then put your ANTHROPIC_API_KEY in .env
 ```
 
 A run resumes where it stopped: each stage caches its output in the run folder.
+
+## Use it on another repository
+
+The factory is driven by a config file; no code names Click. Copy `configs/click.toml`, change
+`[repo]` (URL, release, source and test folders) and `[environment]` (packages the test suite needs), and
+leave out `[profile]`: the factory then derives the library's users, test helpers and variation categories
+from the repository and saves them as `profile.json` in the run. `configs/itsdangerous.toml` is a worked
+example (pallets/itsdangerous 2.2.0); its run is in `examples/itsdangerous-2.2.0/`.
+
+```bash
+.venv/bin/python -m factory selftest --config configs/itsdangerous.toml --run-dir runs/selftest-itsdangerous
+```
+
+```bash
+.venv/bin/python -m factory run --config configs/itsdangerous.toml --run-dir runs/itsdangerous-2.2.0
+```
+
+Any Python + pytest repository works this way. Other languages need a test adapter (docs/TECHNICAL.md, 3a).
 
 ## Run in Docker
 
