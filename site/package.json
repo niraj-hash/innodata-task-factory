@@ -1,0 +1,9 @@
+{
+  "name": "task-factory-explorer",
+  "private": true,
+  "type": "module",
+  "description": "Build-time cross-check of the in-browser verifier (see check.mjs)",
+  "devDependencies": {
+    "pyodide": "0.27.7"
+  }
+}
